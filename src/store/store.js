@@ -1,0 +1,273 @@
+import { STATUSES } from '../data/schema.js'
+import { createSeed } from '../data/seed.js'
+import { resolveTagType } from '../data/tags.js'
+import { createStore } from '../lib/emitter.js'
+import { nowISO, uid } from '../lib/util.js'
+import { normalizeUrl } from '../lib/url.js'
+
+const KEY = 'boookmark:data:v1'
+
+/** @returns {import('../data/schema.js').Data | null} */
+function load() {
+  try {
+    const raw = globalThis.localStorage?.getItem(KEY)
+    if (!raw) return null
+    const data = JSON.parse(raw)
+    return data?.version === 1 ? data : null
+  } catch {
+    return null
+  }
+}
+
+/** @param {import('../data/schema.js').Data} data */
+function save(data) {
+  try {
+    globalThis.localStorage?.setItem(KEY, JSON.stringify(data))
+  } catch {
+    // private mode or quota: keep working from memory
+  }
+}
+
+const store = createStore(load() ?? createSeed())
+
+/**
+ * @param {(d: import('../data/schema.js').Data) => void} fn
+ */
+function mutate(fn) {
+  const d = store.get()
+  fn(d)
+  save(d)
+  store.notify()
+}
+
+const byId = (d, id) => d.resources.find((r) => r.id === id)
+
+function touch(r) {
+  r.updatedAt = nowISO()
+  return r
+}
+
+/** Find a tag by name or create it. */
+function ensureTag(d, raw) {
+  const { name, type } = resolveTagType(raw)
+  if (!name) return null
+  const k = name.toLowerCase()
+  let tag = d.tags.find((t) => t.name.toLowerCase() === k)
+  if (!tag) {
+    const now = nowISO()
+    tag = { id: `t_${uid()}`, name, type, createdAt: now, updatedAt: now }
+    d.tags.push(tag)
+  }
+  return tag
+}
+
+/** Drop tags no resource uses anymore. */
+function pruneTags(d) {
+  const used = new Set(d.resourceTags.map((rt) => rt.tagId))
+  d.tags = d.tags.filter((t) => used.has(t.id))
+}
+
+export const data = {
+  get: store.get,
+  subscribe: store.subscribe,
+
+  /**
+   * @param {{ url: string, title: string, tags?: string }} input
+   * @returns {import('../data/schema.js').Resource}
+   * @throws {Error & { resource?: import('../data/schema.js').Resource }} on duplicate url
+   */
+  addResource({ url, title, tags = '' }) {
+    const normalized = normalizeUrl(url)
+    if (!normalized) throw new Error('That does not look like a url')
+    const dup = store.get().resources.find((r) => r.url === normalized)
+    if (dup) {
+      throw Object.assign(new Error('Already saved'), { resource: dup })
+    }
+    /** @type {import('../data/schema.js').Resource} */
+    let created
+    mutate((d) => {
+      const now = nowISO()
+      created = {
+        id: `r_${uid()}`,
+        url: normalized,
+        title: title.trim() || normalized,
+        coverUrl: null,
+        status: 'unread',
+        reflections: [],
+        completedAt: null,
+        createdAt: now,
+        updatedAt: now,
+      }
+      d.resources.push(created)
+      for (const raw of tags.split(/[,，\s]+/).filter(Boolean)) {
+        const tag = ensureTag(d, raw)
+        if (tag) d.resourceTags.push({ resourceId: created.id, tagId: tag.id })
+      }
+    })
+    return created
+  },
+
+  /** @param {Partial<import('../data/schema.js').Resource>} patch */
+  updateResource(id, patch) {
+    mutate((d) => {
+      const r = byId(d, id)
+      if (r) Object.assign(touch(r), patch)
+    })
+  },
+
+  /** @param {import('../data/schema.js').ResourceStatus} status */
+  setStatus(id, status) {
+    if (!STATUSES.includes(status)) return
+    mutate((d) => {
+      const r = byId(d, id)
+      if (!r) return
+      touch(r)
+      r.status = status
+      r.completedAt = status === 'completed' ? r.updatedAt : null
+    })
+  },
+
+  deleteResource(id) {
+    mutate((d) => {
+      d.resources = d.resources.filter((r) => r.id !== id)
+      d.resourceTags = d.resourceTags.filter((rt) => rt.resourceId !== id)
+      d.relations = d.relations.filter(
+        (rel) => rel.sourceId !== id && rel.targetId !== id,
+      )
+      pruneTags(d)
+    })
+  },
+
+  /** @param {string} raw "#vue", "@evan" or "Video" */
+  addTag(resourceId, raw) {
+    mutate((d) => {
+      const tag = ensureTag(d, raw)
+      if (!tag) return
+      if (!d.resourceTags.some((rt) => rt.resourceId === resourceId && rt.tagId === tag.id)) {
+        d.resourceTags.push({ resourceId, tagId: tag.id })
+        touch(byId(d, resourceId))
+      }
+    })
+  },
+
+  removeTag(resourceId, tagId) {
+    mutate((d) => {
+      d.resourceTags = d.resourceTags.filter(
+        (rt) => !(rt.resourceId === resourceId && rt.tagId === tagId),
+      )
+      pruneTags(d)
+      const r = byId(d, resourceId)
+      if (r) touch(r)
+    })
+  },
+
+  /** @param {{ title: string, content: string }} note */
+  addReflection(resourceId, note) {
+    if (!note.content.trim()) return
+    mutate((d) => {
+      const r = byId(d, resourceId)
+      if (!r) return
+      r.reflections.push({
+        id: uid(),
+        title: note.title.trim(),
+        content: note.content.trim(),
+        createdAt: nowISO(),
+      })
+      touch(r)
+    })
+  },
+
+  removeReflection(resourceId, noteId) {
+    mutate((d) => {
+      const r = byId(d, resourceId)
+      if (!r) return
+      r.reflections = r.reflections.filter((n) => n.id !== noteId)
+      touch(r)
+    })
+  },
+
+  addRelation(sourceId, targetId) {
+    if (sourceId === targetId) return
+    mutate((d) => {
+      const exists = d.relations.some(
+        (rel) =>
+          (rel.sourceId === sourceId && rel.targetId === targetId) ||
+          (rel.sourceId === targetId && rel.targetId === sourceId),
+      )
+      if (exists) return
+      d.relations.push({ sourceId, targetId, createdAt: nowISO() })
+    })
+  },
+
+  removeRelation(a, b) {
+    mutate((d) => {
+      d.relations = d.relations.filter(
+        (rel) =>
+          !((rel.sourceId === a && rel.targetId === b) || (rel.sourceId === b && rel.targetId === a)),
+      )
+    })
+  },
+
+  /** Whole library as pretty JSON, same shape as the DB tables. */
+  exportData() {
+    return JSON.stringify({ ...store.get(), exportedAt: nowISO() }, null, 2)
+  },
+
+  /**
+   * Merge a JSON export into the current library.
+   * @returns {{ added: number, updated: number }}
+   */
+  importData(text) {
+    const incoming = JSON.parse(text)
+    if (!Array.isArray(incoming?.resources) || !Array.isArray(incoming?.tags)) {
+      throw new Error('Not a boookmark export')
+    }
+    /** @type {{ added: number, updated: number }} */
+    const result = { added: 0, updated: 0 }
+    mutate((d) => {
+      const tagIds = new Map(d.tags.map((t) => [t.id, t.id]))
+      const tagNames = new Map(d.tags.map((t) => [t.name.toLowerCase(), t.id]))
+      for (const t of incoming.tags) {
+        const byName = tagNames.get(t.name.toLowerCase())
+        if (byName) {
+          tagIds.set(t.id, byName)
+          continue
+        }
+        d.tags.push(t)
+        tagIds.set(t.id, t.id)
+        tagNames.set(t.name.toLowerCase(), t.id)
+      }
+      for (const r of incoming.resources) {
+        const i = d.resources.findIndex((x) => x.id === r.id)
+        if (i >= 0) {
+          d.resources[i] = r
+          result.updated++
+        } else {
+          d.resources.push(r)
+          result.added++
+        }
+      }
+      for (const rt of incoming.resourceTags ?? []) {
+        const tagId = tagIds.get(rt.tagId)
+        if (tagId && !d.resourceTags.some((x) => x.resourceId === rt.resourceId && x.tagId === tagId)) {
+          d.resourceTags.push({ resourceId: rt.resourceId, tagId })
+        }
+      }
+      for (const rel of incoming.relations ?? []) {
+        const exists = d.relations.some(
+          (x) => (x.sourceId === rel.sourceId && x.targetId === rel.targetId) ||
+            (x.sourceId === rel.targetId && x.targetId === rel.sourceId),
+        )
+        if (!exists) d.relations.push(rel)
+      }
+      pruneTags(d)
+    })
+    return result
+  },
+
+  /** Back to the demo data. */
+  reset() {
+    store.set(createSeed())
+    save(store.get())
+  },
+}
