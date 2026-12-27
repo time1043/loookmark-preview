@@ -4,6 +4,7 @@ import { toggleTheme } from '../lib/theme.js'
 import { debounce } from '../lib/util.js'
 import { actions } from '../lib/dom.js'
 import { patchUI, ui } from '../store/ui.js'
+import { mountDrawer } from './drawer.js'
 import { mountLibrary } from './library.js'
 
 /** label + mount function per view; nav and tab bar list whatever is registered here */
@@ -109,6 +110,7 @@ export function mountShell(root) {
   ui.subscribe(() => {
     searchWrap.className = ui.get().searchOpen ? SEARCH_OPEN : SEARCH_CLOSED
   })
+  mountDrawer(root.querySelector('#overlay-root'))
   route.subscribe(renderView)
   renderView()
 
