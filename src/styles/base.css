@@ -67,6 +67,46 @@ html {
   background-size: 14px 14px;
 }
 
+/* Relation graph */
+.graph-edge {
+  transition: opacity 0.2s;
+}
+.graph-edge-tag {
+  stroke: var(--c-line);
+  stroke-width: 1;
+}
+.graph-edge-rel {
+  stroke: var(--c-accent);
+  stroke-width: 1.2;
+  opacity: 0.75;
+}
+.graph-node {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.graph-node circle {
+  transition: r 0.2s;
+}
+.graph-label {
+  text-anchor: middle;
+  fill: var(--c-muted);
+  font-size: 11px;
+  paint-order: stroke;
+  stroke: var(--c-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.graph-label-tag {
+  font-family: var(--ff-mono);
+  font-size: 10px;
+}
+.graph-hit {
+  fill: transparent;
+}
+.g-dim {
+  opacity: 0.1;
+}
+
 @keyframes slide-enter {
   from { transform: translateY(8px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }

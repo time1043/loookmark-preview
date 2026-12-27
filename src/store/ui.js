@@ -9,6 +9,8 @@ export const ui = createStore({
   q: '',
   layout: readLayout(),
   searchOpen: false,
+  graphTags: true,
+  graphArchived: false,
 })
 
 export const patchUI = (patch) => ui.set((u) => ({ ...u, ...patch }))
