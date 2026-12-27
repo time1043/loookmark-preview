@@ -29,11 +29,11 @@ export function mountReview(el) {
       ${statusBar(d)}
       <div class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">${STATUSES.map((s) => statCard(d, s)).join('')}</div>
       <div class="mt-6 grid gap-6 md:grid-cols-2 md:items-start">
-        <div class="flex flex-col gap-6">
+        <div class="flex min-w-0 flex-col gap-6">
           ${nowSection(d, doing, focusTags(d, monday))}
           ${activitySection(weeks)}
         </div>
-        <div class="flex flex-col gap-6">
+        <div class="flex min-w-0 flex-col gap-6">
           ${weekSection(d, savedThisWeek, doneThisWeek)}
           <section>
             <h2 class="${TITLE}">Top topics</h2>

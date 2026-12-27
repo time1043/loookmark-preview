@@ -24,8 +24,8 @@ export function createSeed(now = Date.now()) {
       title: 'Vue Vapor：重新发明 —— 探索无虚拟 DOM 的 Vue',
       cover: hdslb('54bc89a1efd54f9f36d6a73c4aa889e91d83fdf6'),
       status: 'in_progress',
-      saved: 2,
-      updated: 0.3,
+      saved: 0.25,
+      updated: 0.05,
       tags: ['Video', 'Bilibili', '#VueConf2024', '#Vapor', '#Vue', '@EvanYou'],
       notes: [
         [
@@ -40,7 +40,7 @@ export function createSeed(now = Date.now()) {
       url: 'https://www.bilibili.com/video/BV1q1421b7YR/',
       title: 'Vue.js 作者尤雨溪最新演讲：面向未来的 Vue 和 Vite',
       cover: hdslb('1da4808871c12592c67be32f5444799f892aae04'),
-      saved: 2,
+      saved: 0.3,
       tags: ['Video', 'Bilibili', '#VueConf2024', '#Vite', '#Vue', '@EvanYou'],
     },
     {
@@ -59,7 +59,7 @@ export function createSeed(now = Date.now()) {
       key: 'colin_post',
       url: 'https://x.com/colinhacks/status/2134758816894062724',
       title: 'Post by @colinhacks',
-      saved: 1.2,
+      saved: 0.008,
       tags: ['Post', 'X', '#TypeScript', '@ColinMcDonnell'],
     },
     {
@@ -182,7 +182,7 @@ export function createSeed(now = Date.now()) {
       key: 'voidzero',
       url: 'https://voidzero.dev',
       title: 'VoidZero — the company behind Vite',
-      saved: 1.6,
+      saved: 0.03,
       tags: ['Article', 'Blog', '#Vite', '@EvanYou'],
     },
     {
