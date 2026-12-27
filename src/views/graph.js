@@ -60,7 +60,7 @@ export function mountGraph(el) {
         <span class="flex items-center gap-1.5"><i class="inline-block h-2 w-2 rounded-full bg-pass"></i>done<i class="ml-2 inline-block h-2 w-2 rounded-full bg-muted"></i>archived</span>
         <span class="mt-1 flex items-center gap-1.5 border-t border-line pt-1"><i class="inline-block h-px w-3 bg-line"></i>tagged<i class="ml-2 text-accent">→</i>linked</span>
       </div>
-      <p class="pointer-events-none absolute right-3 top-3 font-mono text-[11px] text-muted opacity-70">drag · scroll to zoom · click to open</p>
+      <p class="pointer-events-none absolute right-3 top-3 hidden rounded bg-bg/80 px-1.5 py-0.5 font-mono text-[11px] text-muted opacity-70 sm:block">drag · scroll to zoom · click to open</p>
     </div>`
 
   const stage = el.querySelector('#graph-stage')
@@ -97,7 +97,8 @@ export function mountGraph(el) {
     applyView()
   }
 
-  function fit() {
+  /** Show everything, or on a small screen zoom in on what is in progress. */
+  function fit({ all = false } = {}) {
     if (!nodes.length) return
     let minX = Infinity
     let minY = Infinity
@@ -111,9 +112,20 @@ export function mountGraph(el) {
     }
     const bw = maxX - minX || 1
     const bh = maxY - minY || 1
-    view.k = clamp(Math.min((width - 40) / bw, (height - 90) / bh), 0.35, 1.6)
-    view.tx = (width - bw * view.k) / 2 - minX * view.k
-    view.ty = (height - 40 - bh * view.k) / 2 - minY * view.k
+    const k = Math.min((width - 40) / bw, (height - 90) / bh)
+    const active = nodes.filter((n) => n.kind === 'res' && n.r.status === 'in_progress')
+    if (!all && k < 0.6 && active.length) {
+      // everything would be unreadable on a phone: start around the doing nodes instead
+      const cx = active.reduce((sum, n) => sum + n.x, 0) / active.length
+      const cy = active.reduce((sum, n) => sum + n.y, 0) / active.length
+      view.k = 0.85
+      view.tx = width / 2 - cx * view.k
+      view.ty = height / 2 - cy * view.k
+    } else {
+      view.k = clamp(k, 0.35, 1.6)
+      view.tx = (width - bw * view.k) / 2 - minX * view.k
+      view.ty = (height - 40 - bh * view.k) / 2 - minY * view.k
+    }
     applyView()
   }
 
@@ -444,7 +456,7 @@ export function mountGraph(el) {
         break
       }
       case 'fit':
-        fit()
+        fit({ all: true })
         break
       case 'toggle-tags':
         showTags = !showTags
