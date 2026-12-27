@@ -7,6 +7,7 @@ import { patchUI, ui } from '../store/ui.js'
 import { mountDrawer } from './drawer.js'
 import { mountGraph } from './graph.js'
 import { mountLibrary } from './library.js'
+import { mountMenu } from './menu.js'
 import { mountQuickSave, openQuickSave } from './quick-save.js'
 import { mountReview } from './review.js'
 import { mountTags } from './tags.js'
@@ -56,6 +57,7 @@ export function mountShell(root) {
           <button class="icon-btn md:hidden" data-action="toggle-search" aria-label="Search">${icon('search')}</button>
           <button class="btn hidden md:inline-flex" data-action="save">${icon('plus')} Save</button>
           <button class="icon-btn md:hidden" data-action="save" aria-label="Save a link">${icon('plus')}</button>
+          <span id="menu-root"></span>
           <button class="icon-btn" data-action="theme" aria-label="Toggle theme">
             ${icon('moon', 'h-4 w-4 dark:hidden')}${icon('sun', 'h-4 w-4 hidden dark:block')}
           </button>
@@ -127,6 +129,7 @@ export function mountShell(root) {
   const overlay = root.querySelector('#overlay-root')
   mountDrawer(overlay)
   mountQuickSave(overlay)
+  mountMenu(root.querySelector('#menu-root'))
   route.subscribe(renderView)
   renderView()
 
