@@ -10,7 +10,13 @@ import { countsByStatus, filterResources, tagById } from '../store/select.js'
 
 /** 'all' + the four statuses, rendered as pills */
 const FILTERS = ['all', ...STATUSES]
-const FILTER_LABEL = { all: 'All', unread: 'Unread', in_progress: 'Doing', completed: 'Done', archived: 'Archived' }
+const FILTER_LABEL = {
+  all: 'All',
+  unread: 'Unread',
+  in_progress: 'Doing',
+  completed: 'Done',
+  archived: 'Archived',
+}
 
 export function mountLibrary(el) {
   let lastKey = null
@@ -74,12 +80,16 @@ export function mountLibrary(el) {
 
 const gridHTML = (d, list, animate) =>
   `<div class="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">${list
-    .map((r, i) => cardHTML(d, r, { delay: animate ? Math.min(i, 9) * 40 : null }))
+    .map((r, i) =>
+      cardHTML(d, r, { delay: animate ? Math.min(i, 9) * 40 : null }),
+    )
     .join('')}</div>`
 
 const listHTML = (d, list, animate) =>
   `<div class="divide-y divide-line overflow-hidden rounded-md border border-line">${list
-    .map((r, i) => rowHTML(d, r, { delay: animate ? Math.min(i, 9) * 30 : null }))
+    .map((r, i) =>
+      rowHTML(d, r, { delay: animate ? Math.min(i, 9) * 30 : null }),
+    )
     .join('')}</div>`
 
 function emptyHTML(u) {

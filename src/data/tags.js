@@ -62,14 +62,19 @@ export function guessTags(url) {
   }
   const tags = []
   const has = (...s) => s.some((x) => host === x || host.endsWith('.' + x))
-  if (has('bilibili.com', 'b23.tv')) tags.push({ name: 'Bilibili', type: 'source' })
-  else if (has('youtube.com', 'youtu.be')) tags.push({ name: 'YouTube', type: 'source' })
+  if (has('bilibili.com', 'b23.tv'))
+    tags.push({ name: 'Bilibili', type: 'source' })
+  else if (has('youtube.com', 'youtu.be'))
+    tags.push({ name: 'YouTube', type: 'source' })
   else if (has('x.com', 'twitter.com')) tags.push({ name: 'X', type: 'source' })
   else if (has('github.com')) tags.push({ name: 'GitHub', type: 'source' })
 
   if (tags[0]?.name === 'X' && /\/status\//.test(path)) {
     tags.push({ name: 'Post', type: 'format' })
-  } else if (tags[0]?.name === 'GitHub' && path.split('/').filter(Boolean).length >= 2) {
+  } else if (
+    tags[0]?.name === 'GitHub' &&
+    path.split('/').filter(Boolean).length >= 2
+  ) {
     tags.push({ name: 'Repo', type: 'format' })
   } else if (
     (tags[0]?.name === 'Bilibili' && /\/video\//.test(path)) ||

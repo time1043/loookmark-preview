@@ -31,7 +31,9 @@ const types = {
 createServer(async (req, res) => {
   const headers = { 'cache-control': 'no-store' }
   try {
-    let pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
+    let pathname = decodeURIComponent(
+      new URL(req.url, 'http://localhost').pathname,
+    )
     let file = resolve(join(root, pathname))
     if (file !== root && !file.startsWith(root + sep)) {
       res.writeHead(403, headers)
@@ -45,10 +47,16 @@ createServer(async (req, res) => {
       pathname += 'index.html'
       file = join(file, 'index.html')
     }
-    res.writeHead(200, { ...headers, 'content-type': types[extname(file)] ?? 'application/octet-stream' })
+    res.writeHead(200, {
+      ...headers,
+      'content-type': types[extname(file)] ?? 'application/octet-stream',
+    })
     res.end(await readFile(file))
   } catch {
-    res.writeHead(404, { ...headers, 'content-type': 'text/plain; charset=utf-8' })
+    res.writeHead(404, {
+      ...headers,
+      'content-type': 'text/plain; charset=utf-8',
+    })
     res.end('Not found')
   }
 }).listen(port, host, () => {

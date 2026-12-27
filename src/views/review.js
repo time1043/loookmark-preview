@@ -6,10 +6,16 @@ import { timeAgo, weekLabel } from '../lib/util.js'
 import { STATUSES } from '../data/schema.js'
 import { STATUS_COLOR, statusIcon } from '../components/meta.js'
 import { tagText } from '../components/card.js'
-import { tagUsage, thisMonday, topTags, weeklyActivity } from '../store/select.js'
+import {
+  tagUsage,
+  thisMonday,
+  topTags,
+  weeklyActivity,
+} from '../store/select.js'
 
 const WEEKS = 12
-const TITLE = 'mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted'
+const TITLE =
+  'mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted'
 
 /** 场景 3: what am I focusing on now, what did I do this week. */
 export function mountReview(el) {
@@ -17,8 +23,12 @@ export function mountReview(el) {
     const d = data.get()
     const monday = thisMonday()
     const doing = d.resources.filter((r) => r.status === 'in_progress')
-    const savedThisWeek = d.resources.filter((r) => new Date(r.createdAt) >= monday)
-    const doneThisWeek = d.resources.filter((r) => r.completedAt && new Date(r.completedAt) >= monday)
+    const savedThisWeek = d.resources.filter(
+      (r) => new Date(r.createdAt) >= monday,
+    )
+    const doneThisWeek = d.resources.filter(
+      (r) => r.completedAt && new Date(r.completedAt) >= monday,
+    )
     const weeks = weeklyActivity(d, WEEKS)
 
     el.innerHTML = `
@@ -95,10 +105,12 @@ function activitySection(weeks) {
 /** 2px segmented bar, the proportions of the four statuses. */
 const statusBar = (d) => {
   const n = d.resources.length || 1
-  return `<div class="flex h-0.5 overflow-hidden rounded-full bg-active" aria-hidden="true">${STATUSES.map((s) => {
-    const count = d.resources.filter((r) => r.status === s).length
-    return `<span class="${s === 'unread' ? 'bg-fg/60' : s === 'in_progress' ? 'bg-accent' : s === 'completed' ? 'bg-pass' : 'bg-muted'}" style="width:${(count / n) * 100}%"></span>`
-  }).join('')}</div>`
+  return `<div class="flex h-0.5 overflow-hidden rounded-full bg-active" aria-hidden="true">${STATUSES.map(
+    (s) => {
+      const count = d.resources.filter((r) => r.status === s).length
+      return `<span class="${s === 'unread' ? 'bg-fg/60' : s === 'in_progress' ? 'bg-accent' : s === 'completed' ? 'bg-pass' : 'bg-muted'}" style="width:${(count / n) * 100}%"></span>`
+    },
+  ).join('')}</div>`
 }
 
 const statCard = (d, s) => {
@@ -150,7 +162,9 @@ function chart(weeks) {
     out += `<rect x="${x + 6}" y="${H - hs}" width="${bw}" height="${hs}" rx="1" class="fill-fg/70"><title>${title}</title></rect>`
     out += `<rect x="${x + 6 + bw + 3}" y="${H - hd}" width="${bw}" height="${hd}" rx="1" class="fill-pass"><title>${title}</title></rect>`
     if (current || i === 0 || i === Math.floor(weeks.length / 2)) {
-      const label = current ? 'this wk' : `${weekLabel(w.start).split(' ')[0]} ${w.start.getDate()}`
+      const label = current
+        ? 'this wk'
+        : `${weekLabel(w.start).split(' ')[0]} ${w.start.getDate()}`
       out += `<text x="${x + W / 2}" y="${H + 12}" text-anchor="middle" class="fill-muted font-mono" font-size="9">${label}</text>`
     }
   })

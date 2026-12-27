@@ -33,7 +33,10 @@ function truncateMiddle(s, max) {
  */
 export function crumbOf(url, max = 36) {
   try {
-    const parts = [hostnameOf(url), ...new URL(url).pathname.split('/').filter(Boolean)]
+    const parts = [
+      hostnameOf(url),
+      ...new URL(url).pathname.split('/').filter(Boolean),
+    ]
     const full = parts.join('/')
     if (full.length <= max) return full
     const head = parts.slice(0, -1).join('/')

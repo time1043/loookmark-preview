@@ -3,7 +3,9 @@ export const esc = (s) =>
   String(s ?? '').replace(
     /[&<>"']/g,
     (c) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        c
+      ],
   )
 
 export const $ = (sel, root = document) => root.querySelector(sel)
@@ -27,4 +29,5 @@ export function actions(root, handlers) {
 }
 
 /** Put the caret at the end of an input. */
-export const caretToEnd = (input) => input.setSelectionRange(input.value.length, input.value.length)
+export const caretToEnd = (input) =>
+  input.setSelectionRange(input.value.length, input.value.length)

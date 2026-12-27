@@ -24,10 +24,17 @@ export function mountTags(el) {
             <span class="ml-auto font-mono text-[11px] text-muted opacity-70">${esc(type.prefix || '·')} ${esc(type.hint)}</span>
           </header>
           <div class="flex flex-wrap gap-1.5 p-3">
-            ${tags.map(({ t, count }) => `<button data-action="tag" data-tag="${t.id}" class="pill text-muted transition-colors hover:border-accent/40 hover:text-accent">
+            ${tags
+              .map(
+                ({
+                  t,
+                  count,
+                }) => `<button data-action="tag" data-tag="${t.id}" class="pill text-muted transition-colors hover:border-accent/40 hover:text-accent">
               <span class="text-fg">${esc(tagText(t))}</span>
               <span class="tnum font-mono text-[11px] opacity-60">${count}</span>
-            </button>`).join('')}
+            </button>`,
+              )
+              .join('')}
           </div>
         </section>`
     }).join('')

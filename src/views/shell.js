@@ -21,7 +21,8 @@ const VIEWS = {
 }
 
 const SEARCH_CLOSED = 'hidden md:flex md:ml-auto md:w-44 md:focus-within:w-64'
-const SEARCH_OPEN = 'flex order-last basis-full md:order-none md:ml-auto md:basis-auto md:w-44 md:focus-within:w-64'
+const SEARCH_OPEN =
+  'flex order-last basis-full md:order-none md:ml-auto md:basis-auto md:w-44 md:focus-within:w-64'
 
 export function mountShell(root) {
   const navButtons = Object.entries(VIEWS)
@@ -92,7 +93,9 @@ export function mountShell(root) {
   }, 120)
 
   const onKey = (e) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(
+      document.activeElement?.tagName,
+    )
     if (e.key === '/' && !typing) {
       e.preventDefault()
       patchUI({ searchOpen: true })

@@ -84,10 +84,17 @@ export function mountGraph(el) {
 
   const world = (clientX, clientY) => {
     const rect = svg.getBoundingClientRect()
-    return { x: (clientX - rect.left - view.tx) / view.k, y: (clientY - rect.top - view.ty) / view.k }
+    return {
+      x: (clientX - rect.left - view.tx) / view.k,
+      y: (clientY - rect.top - view.ty) / view.k,
+    }
   }
 
-  const applyView = () => gViewport.setAttribute('transform', `translate(${view.tx} ${view.ty}) scale(${view.k})`)
+  const applyView = () =>
+    gViewport.setAttribute(
+      'transform',
+      `translate(${view.tx} ${view.ty}) scale(${view.k})`,
+    )
 
   function setZoom(k, cx = width / 2, cy = height / 2) {
     k = clamp(k, 0.35, 2.5)
@@ -113,7 +120,9 @@ export function mountGraph(el) {
     const bw = maxX - minX || 1
     const bh = maxY - minY || 1
     const k = Math.min((width - 40) / bw, (height - 90) / bh)
-    const active = nodes.filter((n) => n.kind === 'res' && n.r.status === 'in_progress')
+    const active = nodes.filter(
+      (n) => n.kind === 'res' && n.r.status === 'in_progress',
+    )
     if (!all && k < 0.6 && active.length) {
       // everything would be unreadable on a phone: start around the doing nodes instead
       const cx = active.reduce((sum, n) => sum + n.x, 0) / active.length
@@ -146,7 +155,9 @@ export function mountGraph(el) {
     if (!initialized) return
     const d = data.get()
     const old = new Map(nodes.map((n) => [n.id, n]))
-    const resources = d.resources.filter((r) => showArchived || r.status !== 'archived')
+    const resources = d.resources.filter(
+      (r) => showArchived || r.status !== 'archived',
+    )
     const usage = tagUsage(d)
     const cx = width / 2
     const cy = height / 2
@@ -168,7 +179,17 @@ export function mountGraph(el) {
     byId.clear()
     let tagCount = 0
     resources.forEach((r, i) => {
-      const n = { id: r.id, kind: 'res', r, x: 0, y: 0, vx: 0, vy: 0, deg: 0, rad: 5 }
+      const n = {
+        id: r.id,
+        kind: 'res',
+        r,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        deg: 0,
+        rad: 5,
+      }
       place(n, i, resources.length, 0.8)
       nodes.push(n)
       byId.set(n.id, n)
@@ -177,7 +198,18 @@ export function mountGraph(el) {
       const tags = d.tags.filter((t) => usage.get(t.id))
       tagCount = tags.length
       tags.forEach((t, i) => {
-        const n = { id: t.id, kind: 'tag', t, count: usage.get(t.id), x: 0, y: 0, vx: 0, vy: 0, deg: 0, rad: 0 }
+        const n = {
+          id: t.id,
+          kind: 'tag',
+          t,
+          count: usage.get(t.id),
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          deg: 0,
+          rad: 0,
+        }
         place(n, i, tags.length, 1.5)
         nodes.push(n)
         byId.set(n.id, n)
@@ -324,14 +356,18 @@ export function mountGraph(el) {
       l.el.setAttribute('x2', x2)
       l.el.setAttribute('y2', y2)
     }
-    for (const n of nodes) n.el.setAttribute('transform', `translate(${n.x} ${n.y})`)
+    for (const n of nodes)
+      n.el.setAttribute('transform', `translate(${n.x} ${n.y})`)
   }
 
   function loop() {
     tick()
     draw()
     alpha *= 0.985
-    raf = alpha > 0.02 || nodes.some((n) => n.fixed) ? requestAnimationFrame(loop) : 0
+    raf =
+      alpha > 0.02 || nodes.some((n) => n.fixed)
+        ? requestAnimationFrame(loop)
+        : 0
     if (!raf && pendingFit) {
       pendingFit = false
       fit()
@@ -360,7 +396,8 @@ export function mountGraph(el) {
     const near = new Set([n])
     for (const l of links) if (l.a === n || l.b === n) near.add(l.a).add(l.b)
     for (const x of nodes) if (!near.has(x)) x.el.classList.add('g-dim')
-    for (const l of links) if (!near.has(l.a) || !near.has(l.b)) l.el.classList.add('g-dim')
+    for (const l of links)
+      if (!near.has(l.a) || !near.has(l.b)) l.el.classList.add('g-dim')
   }
 
   svg.addEventListener('pointerdown', (e) => {
@@ -368,7 +405,14 @@ export function mountGraph(el) {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (pointers.size === 2) {
       const [p1, p2] = [...pointers.values()]
-      pinch = { d: Math.hypot(p1.x - p2.x, p1.y - p2.y), k: view.k, mx: (p1.x + p2.x) / 2, my: (p1.y + p2.y) / 2, tx: view.tx, ty: view.ty }
+      pinch = {
+        d: Math.hypot(p1.x - p2.x, p1.y - p2.y),
+        k: view.k,
+        mx: (p1.x + p2.x) / 2,
+        my: (p1.y + p2.y) / 2,
+        tx: view.tx,
+        ty: view.ty,
+      }
       if (dragNode) dragNode.fixed = false
       dragNode = null
       mode = 'pinch'
@@ -396,12 +440,18 @@ export function mountGraph(el) {
     if (mode === 'pinch' && pointers.size === 2) {
       const [p1, p2] = [...pointers.values()]
       const rect = svg.getBoundingClientRect()
-      const k = clamp((pinch.k * Math.hypot(p1.x - p2.x, p1.y - p2.y)) / pinch.d, 0.35, 2.5)
+      const k = clamp(
+        (pinch.k * Math.hypot(p1.x - p2.x, p1.y - p2.y)) / pinch.d,
+        0.35,
+        2.5,
+      )
       const cx = pinch.mx - rect.left
       const cy = pinch.my - rect.top
       view.k = k
-      view.tx = cx - (cx - pinch.tx) * (k / pinch.k) + (p1.x + p2.x) / 2 - pinch.mx
-      view.ty = cy - (cy - pinch.ty) * (k / pinch.k) + (p1.y + p2.y) / 2 - pinch.my
+      view.tx =
+        cx - (cx - pinch.tx) * (k / pinch.k) + (p1.x + p2.x) / 2 - pinch.mx
+      view.ty =
+        cy - (cy - pinch.ty) * (k / pinch.k) + (p1.y + p2.y) / 2 - pinch.my
       applyView()
       return
     }
@@ -441,7 +491,11 @@ export function mountGraph(el) {
     (e) => {
       e.preventDefault()
       const rect = svg.getBoundingClientRect()
-      setZoom(view.k * Math.exp(-e.deltaY * 0.0012), e.clientX - rect.left, e.clientY - rect.top)
+      setZoom(
+        view.k * Math.exp(-e.deltaY * 0.0012),
+        e.clientX - rect.left,
+        e.clientY - rect.top,
+      )
     },
     { passive: false },
   )
@@ -452,7 +506,11 @@ export function mountGraph(el) {
     switch (btn.dataset.action) {
       case 'zoom': {
         const rect = svg.getBoundingClientRect()
-        setZoom(view.k * Number(btn.dataset.factor), rect.width / 2, rect.height / 2)
+        setZoom(
+          view.k * Number(btn.dataset.factor),
+          rect.width / 2,
+          rect.height / 2,
+        )
         break
       }
       case 'fit':

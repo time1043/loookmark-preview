@@ -147,7 +147,11 @@ export const data = {
     mutate((d) => {
       const tag = ensureTag(d, raw)
       if (!tag) return
-      if (!d.resourceTags.some((rt) => rt.resourceId === resourceId && rt.tagId === tag.id)) {
+      if (
+        !d.resourceTags.some(
+          (rt) => rt.resourceId === resourceId && rt.tagId === tag.id,
+        )
+      ) {
         d.resourceTags.push({ resourceId, tagId: tag.id })
         touch(byId(d, resourceId))
       }
@@ -207,7 +211,10 @@ export const data = {
     mutate((d) => {
       d.relations = d.relations.filter(
         (rel) =>
-          !((rel.sourceId === a && rel.targetId === b) || (rel.sourceId === b && rel.targetId === a)),
+          !(
+            (rel.sourceId === a && rel.targetId === b) ||
+            (rel.sourceId === b && rel.targetId === a)
+          ),
       )
     })
   },
@@ -253,13 +260,19 @@ export const data = {
       }
       for (const rt of incoming.resourceTags ?? []) {
         const tagId = tagIds.get(rt.tagId)
-        if (tagId && !d.resourceTags.some((x) => x.resourceId === rt.resourceId && x.tagId === tagId)) {
+        if (
+          tagId &&
+          !d.resourceTags.some(
+            (x) => x.resourceId === rt.resourceId && x.tagId === tagId,
+          )
+        ) {
           d.resourceTags.push({ resourceId: rt.resourceId, tagId })
         }
       }
       for (const rel of incoming.relations ?? []) {
         const exists = d.relations.some(
-          (x) => (x.sourceId === rel.sourceId && x.targetId === rel.targetId) ||
+          (x) =>
+            (x.sourceId === rel.sourceId && x.targetId === rel.targetId) ||
             (x.sourceId === rel.targetId && x.targetId === rel.sourceId),
         )
         if (!exists) d.relations.push(rel)

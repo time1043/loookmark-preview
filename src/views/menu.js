@@ -3,7 +3,8 @@ import { icon } from '../lib/icons.js'
 import { $, actions } from '../lib/dom.js'
 import { toast } from '../lib/toast.js'
 
-const ITEM = 'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] text-muted transition-colors hover:bg-active hover:text-fg'
+const ITEM =
+  'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] text-muted transition-colors hover:bg-active hover:text-fg'
 
 /** Import / export / reset, as a small menu anchored to a "more" button. */
 export function mountMenu(root) {
@@ -59,7 +60,10 @@ export function mountMenu(root) {
     if (!f) return
     try {
       const result = data.importData(await f.text())
-      toast(`Imported: ${result.added} added, ${result.updated} updated`, 'pass')
+      toast(
+        `Imported: ${result.added} added, ${result.updated} updated`,
+        'pass',
+      )
     } catch {
       toast('Not a boookmark export', 'fail')
     }

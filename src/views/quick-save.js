@@ -77,7 +77,8 @@ export function mountQuickSave(root) {
 
   function onUrl() {
     const normalized = normalizeUrl(url.value)
-    const dup = normalized && data.get().resources.find((r) => r.url === normalized)
+    const dup =
+      normalized && data.get().resources.find((r) => r.url === normalized)
     if (dup) {
       hint.innerHTML = `<button type="button" data-action="existing" class="text-fail underline decoration-fail/40 underline-offset-2">Already saved</button><span> · ${esc(dup.title)}</span>`
       url.closest('label').classList.add('text-fail')
@@ -123,14 +124,17 @@ export function mountQuickSave(root) {
   actions(panel, {
     close: () => patchUI({ dialog: null }),
     existing: () => {
-      const dup = data.get().resources.find((r) => r.url === normalizeUrl(url.value))
+      const dup = data
+        .get()
+        .resources.find((r) => r.url === normalizeUrl(url.value))
       patchUI({ dialog: null })
       if (dup) navigate({ id: dup.id })
     },
   })
   backdrop.addEventListener('click', () => patchUI({ dialog: null }))
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && ui.get().dialog === 'save') patchUI({ dialog: null })
+    if (e.key === 'Escape' && ui.get().dialog === 'save')
+      patchUI({ dialog: null })
   })
 
   ui.subscribe(sync)

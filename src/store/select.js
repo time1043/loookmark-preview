@@ -27,9 +27,7 @@ export const firstTagOf = (d, id, type) =>
 
 export const resourcesWithTag = (d, tagId) =>
   d.resources.filter((r) =>
-    d.resourceTags.some(
-      (rt) => rt.tagId === tagId && rt.resourceId === r.id,
-    ),
+    d.resourceTags.some((rt) => rt.tagId === tagId && rt.resourceId === r.id),
   )
 
 /** Everything linked to `id`, with the direction of the stored relation. */
@@ -70,7 +68,13 @@ export function tagUsage(d) {
 
 export function countsByStatus(d) {
   /** @type {Record<string, number>} */
-  const counts = { all: 0, unread: 0, in_progress: 0, completed: 0, archived: 0 }
+  const counts = {
+    all: 0,
+    unread: 0,
+    in_progress: 0,
+    completed: 0,
+    archived: 0,
+  }
   for (const r of d.resources) {
     counts[r.status]++
     if (r.status !== 'archived') counts.all++
@@ -88,7 +92,10 @@ function matchesQuery(d, r, needle) {
  * The library list. "all" means everything except archived,
  * newest saved first.
  */
-export function filterResources(d, { status = 'all', tagId = null, q = '' } = {}) {
+export function filterResources(
+  d,
+  { status = 'all', tagId = null, q = '' } = {},
+) {
   const needle = q.trim().toLowerCase()
   return d.resources
     .filter((r) => {
@@ -120,13 +127,12 @@ export function suggestLinks(d, id, limit = 3) {
   if (!mine.size) return []
   const out = []
   for (const r of d.resources) {
-    if (r.id === id || r.status === 'archived' || areLinked(d, id, r.id)) continue
+    if (r.id === id || r.status === 'archived' || areLinked(d, id, r.id))
+      continue
     const shared = tagsOf(d, r.id).filter((t) => mine.has(t.id))
     if (shared.length) out.push({ resource: r, shared })
   }
-  return out
-    .sort((a, b) => b.shared.length - a.shared.length)
-    .slice(0, limit)
+  return out.sort((a, b) => b.shared.length - a.shared.length).slice(0, limit)
 }
 
 /** Saved / completed counts per week, oldest first, `weeks` including this one. */

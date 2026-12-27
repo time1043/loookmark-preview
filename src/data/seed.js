@@ -53,7 +53,13 @@ export function createSeed(now = Date.now()) {
       updated: 3,
       done: 3,
       tags: ['Video', 'Bilibili', '#TypeScript', '@HDAlexJohn'],
-      notes: [['结论', 'TS 7 是 Go 重写的原生编译器，卖点是 10x 速度。跟进 tsgo。', 3]],
+      notes: [
+        [
+          '结论',
+          'TS 7 是 Go 重写的原生编译器，卖点是 10x 速度。跟进 tsgo。',
+          3,
+        ],
+      ],
     },
     {
       key: 'colin_post',
@@ -65,7 +71,8 @@ export function createSeed(now = Date.now()) {
     {
       key: 'master_1',
       url: 'https://www.bilibili.com/video/BV1XVrsYvECm/',
-      title: 'Vue.js大师课程-2024版 - part 1 - vueschool.io - The Vue.js Master Class 2024 Edition',
+      title:
+        'Vue.js大师课程-2024版 - part 1 - vueschool.io - The Vue.js Master Class 2024 Edition',
       cover: hdslb('9bfe5da240c7e06157023f0babadc47652d8b25a'),
       status: 'in_progress',
       saved: 14,
@@ -76,7 +83,8 @@ export function createSeed(now = Date.now()) {
     {
       key: 'master_2',
       url: 'https://www.bilibili.com/video/BV15xrWYBEoS/',
-      title: 'Vue.js大师课程-2024版 - part 2 - vueschool.io - The Vue.js Master Class 2024 Edition',
+      title:
+        'Vue.js大师课程-2024版 - part 2 - vueschool.io - The Vue.js Master Class 2024 Edition',
       cover: hdslb('9bfe5da240c7e06157023f0babadc47652d8b25a'),
       saved: 14,
       tags: ['Video', 'Bilibili', '#Vue'],
@@ -107,7 +115,9 @@ export function createSeed(now = Date.now()) {
       updated: 20,
       done: 20,
       tags: ['Repo', 'GitHub', '#TypeScript', '@ColinMcDonnell'],
-      notes: [['', 'zod 4 的 API 变化：error.custom、更好的 tree shaking。', 20]],
+      notes: [
+        ['', 'zod 4 的 API 变化：error.custom、更好的 tree shaking。', 20],
+      ],
     },
     {
       key: 'antfu_prettier',
@@ -266,7 +276,9 @@ export function createSeed(now = Date.now()) {
     return {
       sourceId: a.id,
       targetId: b.id,
-      createdAt: new Date(new Date(later.createdAt).getTime() + HOUR).toISOString(),
+      createdAt: new Date(
+        new Date(later.createdAt).getTime() + HOUR,
+      ).toISOString(),
     }
   })
 

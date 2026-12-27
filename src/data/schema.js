@@ -93,6 +93,16 @@ export const STATUS_META = {
 export const TAG_TYPES = [
   { id: 'topic', name: 'Topic', prefix: '#', hint: 'what it is about' },
   { id: 'people', name: 'People', prefix: '@', hint: 'who made it' },
-  { id: 'format', name: 'Format', prefix: '', hint: 'video · post · article · repo' },
-  { id: 'source', name: 'Source', prefix: '', hint: 'bilibili · youtube · x · github' },
+  {
+    id: 'format',
+    name: 'Format',
+    prefix: '',
+    hint: 'video · post · article · repo',
+  },
+  {
+    id: 'source',
+    name: 'Source',
+    prefix: '',
+    hint: 'bilibili · youtube · x · github',
+  },
 ]

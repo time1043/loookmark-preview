@@ -14,7 +14,8 @@ import { coverHTML } from '../components/cover.js'
 import { tagText } from '../components/card.js'
 
 /** icon button as plain classes, so responsive display variants work on it */
-const IB = 'inline-flex items-center justify-center rounded-md transition-colors hover:bg-active w-[30px] h-[30px] opacity-60 hover:opacity-100'
+const IB =
+  'inline-flex items-center justify-center rounded-md transition-colors hover:bg-active w-[30px] h-[30px] opacity-60 hover:opacity-100'
 const STATUS_ON = {
   unread: 'bg-active text-fg',
   in_progress: 'bg-accent-soft text-accent',
@@ -175,11 +176,14 @@ export function mountDrawer(root) {
           tags
             .filter((t) => t.type === type)
             .map(
-              (t) => `<span class="pill group/chip${type === 'people' ? ' text-fg/80' : ''}">
+              (
+                t,
+              ) => `<span class="pill group/chip${type === 'people' ? ' text-fg/80' : ''}">
                 ${esc(tagText(t))}
                 <button data-action="remove-tag" data-tag="${t.id}" class="opacity-40 transition-opacity hover:opacity-100 group-hover/chip:opacity-70" aria-label="Remove ${esc(t.name)}">${icon('x', 'h-3 w-3')}</button>
               </span>`,
-            ).join(''),
+            )
+            .join(''),
         ).join('')}
         <input data-keep="tag" list="tag-suggestions" placeholder="+ tag" autocomplete="off" spellcheck="false" aria-label="Add tag" class="h-6 w-20 bg-transparent font-mono text-xs outline-none placeholder:text-muted/50" />
       </div>
@@ -223,9 +227,12 @@ export function mountDrawer(root) {
     }
     const active = document.activeElement
     const keep = {}
-    content.querySelectorAll('[data-keep]').forEach((i) => (keep[i.dataset.keep] = i.value))
+    content
+      .querySelectorAll('[data-keep]')
+      .forEach((i) => (keep[i.dataset.keep] = i.value))
     const focused = active?.dataset?.keep
-    const range = active && focused ? [active.selectionStart, active.selectionEnd] : null
+    const range =
+      active && focused ? [active.selectionStart, active.selectionEnd] : null
     content.innerHTML = bodyHTML(data.get(), res)
     for (const [k, v] of Object.entries(keep)) {
       const input = content.querySelector(`[data-keep="${k}"]`)
@@ -263,12 +270,15 @@ export function mountDrawer(root) {
       data.addReflection(res.id, note)
       $('[data-keep="note-content"]', content)?.focus()
     })
-    $('[data-keep="note-content"]', content)?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
-        $('form[data-form="note"]', content)?.requestSubmit()
-      }
-    })
+    $('[data-keep="note-content"]', content)?.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault()
+          $('form[data-form="note"]', content)?.requestSubmit()
+        }
+      },
+    )
     $('[data-keep="link"]', content)?.addEventListener('input', (e) => {
       linkQuery = e.currentTarget.value
       $('#link-results', content).innerHTML = linkResults(data.get(), res)
@@ -304,7 +314,8 @@ export function mountDrawer(root) {
     close,
     'edit-title': () => editTitle(r()),
     status: (ds) => data.setStatus(r().id, ds.status),
-    copy: async () => toast((await copyText(r().url)) ? 'Url copied' : 'Could not copy'),
+    copy: async () =>
+      toast((await copyText(r().url)) ? 'Url copied' : 'Could not copy'),
     'remove-tag': (ds) => data.removeTag(r().id, ds.tag),
     'remove-note': (ds) => data.removeReflection(r().id, ds.note),
     open: (ds) => navigate({ id: ds.id }),

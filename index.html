@@ -2,22 +2,43 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <meta name="color-scheme" content="light dark" />
     <title>boookmark</title>
     <script>
       // Apply the saved theme before first paint to avoid a flash.
       try {
         const t = localStorage.getItem('boookmark:theme')
-        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches))
+        if (
+          t === 'dark' ||
+          (!t && matchMedia('(prefers-color-scheme: dark)').matches)
+        )
           document.documentElement.classList.add('dark')
       } catch {}
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <!-- Fonts load non-blocking, system fonts are the fallback. -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css" media="print" onload="this.media='all'" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-mono@5/index.css" media="print" onload="this.media='all'" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-mono@5/500.css" media="print" onload="this.media='all'" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/dm-mono@5/index.css"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/dm-mono@5/500.css"
+      media="print"
+      onload="this.media = 'all'"
+    />
     <link rel="stylesheet" href="./src/styles/base.css" />
     <style type="text/tailwindcss">
       @custom-variant dark (&:where(.dark, .dark *));
@@ -58,9 +79,19 @@
         cursor: pointer;
         user-select: none;
         white-space: nowrap;
-        transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-        &:hover { opacity: 1; background: var(--c-active); }
-        &:disabled { opacity: 0.35; pointer-events: none; }
+        transition:
+          opacity 0.2s ease,
+          background-color 0.2s ease,
+          color 0.2s ease,
+          border-color 0.2s ease;
+        &:hover {
+          opacity: 1;
+          background: var(--c-active);
+        }
+        &:disabled {
+          opacity: 0.35;
+          pointer-events: none;
+        }
       }
 
       @utility icon-btn {
@@ -72,9 +103,18 @@
         border-radius: 0.375rem;
         opacity: 0.6;
         cursor: pointer;
-        transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-        &:hover { opacity: 1; background: var(--c-active); }
-        &:disabled { opacity: 0.3; pointer-events: none; }
+        transition:
+          opacity 0.2s ease,
+          background-color 0.2s ease,
+          color 0.2s ease;
+        &:hover {
+          opacity: 1;
+          background: var(--c-active);
+        }
+        &:disabled {
+          opacity: 0.3;
+          pointer-events: none;
+        }
       }
 
       @utility field {
@@ -85,9 +125,17 @@
         color: inherit;
         min-width: 0;
         outline: none;
-        transition: border-color 0.15s, box-shadow 0.15s;
-        &:focus { border-color: var(--c-accent); box-shadow: 0 0 0 2px var(--c-accent-soft); }
-        &::placeholder { color: var(--c-muted); opacity: 0.6; }
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+        &:focus {
+          border-color: var(--c-accent);
+          box-shadow: 0 0 0 2px var(--c-accent-soft);
+        }
+        &::placeholder {
+          color: var(--c-muted);
+          opacity: 0.6;
+        }
       }
 
       @utility badge {
@@ -116,8 +164,13 @@
         cursor: pointer;
         white-space: nowrap;
         user-select: none;
-        transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-        &:hover { background: var(--c-active); }
+        transition:
+          background-color 0.15s,
+          border-color 0.15s,
+          color 0.15s;
+        &:hover {
+          background: var(--c-active);
+        }
       }
 
       @utility kbd {

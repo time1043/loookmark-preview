@@ -18,7 +18,8 @@ export const tagText = (tag) =>
 export function cardHTML(d, r, { delay = null } = {}) {
   const tags = tagsOf(d, r.id)
   const chips = tags.filter((t) => t.type === 'topic' || t.type === 'people')
-  const source = tags.find((t) => t.type === 'source')?.name ?? hostnameOf(r.url)
+  const source =
+    tags.find((t) => t.type === 'source')?.name ?? hostnameOf(r.url)
   const isVideo = firstTagOf(d, r.id, 'format')?.name === 'Video'
   const links = linkedOf(d, r.id).length
   const dim =
@@ -62,7 +63,8 @@ export function cardHTML(d, r, { delay = null } = {}) {
 export function rowHTML(d, r, { delay = null } = {}) {
   const tags = tagsOf(d, r.id)
   const chips = tags.filter((t) => t.type === 'topic' || t.type === 'people')
-  const source = tags.find((t) => t.type === 'source')?.name ?? hostnameOf(r.url)
+  const source =
+    tags.find((t) => t.type === 'source')?.name ?? hostnameOf(r.url)
   const links = linkedOf(d, r.id).length
   const dim = r.status === 'archived' ? ' opacity-50 grayscale' : ''
 
