@@ -46,7 +46,13 @@ export function cardHTML(d, r, { delay = null } = {}) {
         ${r.reflections.length ? `<span class="inline-flex items-center gap-0.5" title="${r.reflections.length} reflections">${icon('note', 'h-3 w-3')}${r.reflections.length}</span>` : ''}
       </p>
       <p class="flex flex-wrap gap-x-2 gap-y-0.5 text-xs leading-4 text-muted">
-        ${chips.slice(0, 3).map((t) => `<span${t.type === 'people' ? ' class="text-fg/70"' : ''}>${esc(tagText(t))}</span>`).join('')}
+        ${chips
+          .slice(0, 3)
+          .map(
+            (t) =>
+              `<button data-action="tag" data-tag="${t.id}" class="transition-colors hover:text-accent${t.type === 'people' ? ' text-fg/70' : ''}">${esc(tagText(t))}</button>`,
+          )
+          .join('')}
         ${chips.length > 3 ? `<span>+${chips.length - 3}</span>` : ''}
       </p>
     </article>`
