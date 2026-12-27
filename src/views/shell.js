@@ -7,6 +7,7 @@ import { patchUI, ui } from '../store/ui.js'
 import { mountDrawer } from './drawer.js'
 import { mountGraph } from './graph.js'
 import { mountLibrary } from './library.js'
+import { mountReview } from './review.js'
 import { mountTags } from './tags.js'
 
 /** label + mount function per view; nav and tab bar list whatever is registered here */
@@ -14,6 +15,7 @@ const VIEWS = {
   library: ['Library', mountLibrary],
   graph: ['Graph', mountGraph],
   tags: ['Tags', mountTags],
+  review: ['Review', mountReview],
 }
 
 const SEARCH_CLOSED = 'hidden md:flex md:ml-auto md:w-44 md:focus-within:w-64'
