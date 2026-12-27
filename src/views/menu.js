@@ -1,0 +1,78 @@
+import { data } from '../store/store.js'
+import { icon } from '../lib/icons.js'
+import { $, actions } from '../lib/dom.js'
+import { toast } from '../lib/toast.js'
+
+const ITEM =
+  'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] text-muted transition-colors hover:bg-active hover:text-fg'
+
+/** Import / export / reset, as a small menu anchored to a "more" button. */
+export function mountMenu(root) {
+  root.className = 'relative'
+  root.innerHTML = `
+    <button class="icon-btn" data-action="menu" aria-label="More" aria-haspopup="menu">${icon('more')}</button>
+    <div id="menu" class="absolute right-0 top-full z-50 mt-1 hidden w-52 rounded-md border border-line bg-bg p-1 shadow-lg animate-fade-in" role="menu">
+      <button class="${ITEM}" data-action="import" role="menuitem">${icon('upload')} Import JSON…</button>
+      <button class="${ITEM}" data-action="export" role="menuitem">${icon('download')} Export JSON</button>
+      <div class="my-1 h-px bg-line"></div>
+      <button class="${ITEM} text-fail hover:text-fail" data-action="reset" role="menuitem">${icon('reset')} <span>Reset demo data</span></button>
+    </div>
+    <input id="import-file" type="file" accept="application/json,.json" class="hidden" />`
+
+  const menu = $('#menu', root)
+  const file = $('#import-file', root)
+  const close = () => menu.classList.add('hidden')
+  const isOpen = () => !menu.classList.contains('hidden')
+
+  actions(root, {
+    menu: () => menu.classList.toggle('hidden'),
+    export: () => {
+      const blob = new Blob([data.exportData()], { type: 'application/json' })
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = `boookmark-${new Date().toISOString().slice(0, 10)}.json`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+      close()
+      toast('Exported')
+    },
+    import: () => file.click(),
+    reset: (_, btn) => {
+      const label = $('span', btn)
+      if (btn.dataset.confirm === '1') {
+        data.reset()
+        close()
+        toast('Demo data restored')
+      } else {
+        btn.dataset.confirm = '1'
+        label.textContent = 'Really reset everything?'
+        setTimeout(() => {
+          delete btn.dataset.confirm
+          label.textContent = 'Reset demo data'
+        }, 3000)
+      }
+    },
+  })
+
+  file.addEventListener('change', async () => {
+    const f = file.files?.[0]
+    file.value = ''
+    if (!f) return
+    try {
+      const result = data.importData(await f.text())
+      toast(
+        `Imported: ${result.added} added, ${result.updated} updated`,
+        'pass',
+      )
+    } catch {
+      toast('Not a boookmark export', 'fail')
+    }
+  })
+
+  document.addEventListener('click', (e) => {
+    if (isOpen() && !root.contains(e.target)) close()
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen()) close()
+  })
+}

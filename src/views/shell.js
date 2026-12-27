@@ -1,0 +1,143 @@
+import { icon } from '../lib/icons.js'
+import { navigate, route } from '../lib/router.js'
+import { toggleTheme } from '../lib/theme.js'
+import { debounce } from '../lib/util.js'
+import { actions } from '../lib/dom.js'
+import { patchUI, ui } from '../store/ui.js'
+import { mountDrawer } from './drawer.js'
+import { mountGraph } from './graph.js'
+import { mountLibrary } from './library.js'
+import { mountMenu } from './menu.js'
+import { mountQuickSave, openQuickSave } from './quick-save.js'
+import { mountReview } from './review.js'
+import { mountTags } from './tags.js'
+
+/** label + mount function per view; nav and tab bar list whatever is registered here */
+const VIEWS = {
+  library: ['Library', mountLibrary],
+  graph: ['Graph', mountGraph],
+  tags: ['Tags', mountTags],
+  review: ['Review', mountReview],
+}
+
+const SEARCH_CLOSED = 'hidden md:flex md:ml-auto md:w-44 md:focus-within:w-64'
+const SEARCH_OPEN =
+  'flex order-last basis-full md:order-none md:ml-auto md:basis-auto md:w-44 md:focus-within:w-64'
+
+export function mountShell(root) {
+  const navButtons = Object.entries(VIEWS)
+    .map(
+      ([view, [label]]) =>
+        `<button data-action="nav" data-view="${view}" data-nav="${view}" class="text-sm opacity-60 transition-opacity duration-200 hover:opacity-100">${label}</button>`,
+    )
+    .join('')
+
+  const tabButtons = Object.entries(VIEWS)
+    .map(
+      ([view, [label]]) => `
+        <button data-action="nav" data-view="${view}" data-nav="${view}" class="flex flex-1 flex-col items-center gap-0.5 py-2 text-muted transition-colors">
+          ${icon(view, 'h-5 w-5')}
+          <span class="font-mono text-[10px] leading-3">${label}</span>
+        </button>`,
+    )
+    .join('')
+
+  root.innerHTML = `
+    <header class="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 md:px-6">
+        <a href="#/" data-action="nav" data-view="library" class="shrink-0 text-sm font-semibold tracking-tight">b<span class="text-accent">oo</span>okmark</a>
+        <nav class="hidden items-center gap-4 md:flex">${navButtons}</nav>
+        <div id="search-wrap" class="${SEARCH_CLOSED}">
+          <label class="flex h-8 w-full items-center gap-2 rounded-md border border-line px-2 transition-colors focus-within:border-accent">
+            ${icon('search', 'h-3.5 w-3.5 shrink-0 text-muted')}
+            <input id="search" type="text" autocomplete="off" spellcheck="false" placeholder="Search title, url, #tag" class="w-full bg-transparent font-mono text-xs outline-none placeholder:text-muted/60" />
+            <kbd class="kbd hidden md:inline-block">/</kbd>
+          </label>
+        </div>
+        <div class="ml-auto flex items-center gap-1 md:ml-0">
+          <button class="icon-btn md:hidden" data-action="toggle-search" aria-label="Search">${icon('search')}</button>
+          <button class="btn hidden md:inline-flex" data-action="save">${icon('plus')} Save</button>
+          <button class="icon-btn md:hidden" data-action="save" aria-label="Save a link">${icon('plus')}</button>
+          <span id="menu-root"></span>
+          <button class="icon-btn" data-action="theme" aria-label="Toggle theme">
+            ${icon('moon', 'h-4 w-4 dark:hidden')}${icon('sun', 'h-4 w-4 hidden dark:block')}
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="view" class="mx-auto w-full max-w-6xl px-4 pb-24 md:px-6 md:pb-12"></main>
+    <nav class="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">${tabButtons}</nav>
+    <div id="overlay-root"></div>
+  `
+
+  const search = root.querySelector('#search')
+  const searchWrap = root.querySelector('#search-wrap')
+  const viewEl = root.querySelector('#view')
+
+  let cleanup = null
+  const renderView = () => {
+    const { view } = route.get()
+    cleanup?.()
+    viewEl.innerHTML = ''
+    cleanup = VIEWS[view][1](viewEl)
+    root.querySelectorAll('[data-nav]').forEach((el) => {
+      const active = el.dataset.nav === view
+      el.classList.toggle('opacity-100', active)
+      el.classList.toggle('text-accent', active)
+    })
+  }
+
+  const onSearch = debounce(() => {
+    patchUI({ q: search.value })
+    if (route.get().view !== 'library') navigate({ view: 'library', id: null })
+  }, 120)
+
+  const onKey = (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(
+      document.activeElement?.tagName,
+    )
+    if (e.key === '/' && !typing) {
+      e.preventDefault()
+      patchUI({ searchOpen: true })
+      requestAnimationFrame(() => search.focus())
+    }
+    if (e.key === 'n' && !typing && !ui.get().dialog) {
+      e.preventDefault()
+      openQuickSave()
+    }
+  }
+
+  search.addEventListener('input', onSearch)
+  search.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      search.value = ''
+      patchUI({ q: '', searchOpen: false })
+    }
+  })
+  document.addEventListener('keydown', onKey)
+
+  actions(root, {
+    nav: (ds) => navigate({ view: ds.view, id: null }),
+    theme: toggleTheme,
+    save: openQuickSave,
+    'toggle-search': () => {
+      patchUI({ searchOpen: !ui.get().searchOpen })
+      if (ui.get().searchOpen) requestAnimationFrame(() => search.focus())
+    },
+  })
+
+  ui.subscribe(() => {
+    searchWrap.className = ui.get().searchOpen ? SEARCH_OPEN : SEARCH_CLOSED
+  })
+  const overlay = root.querySelector('#overlay-root')
+  mountDrawer(overlay)
+  mountQuickSave(overlay)
+  mountMenu(root.querySelector('#menu-root'))
+  route.subscribe(renderView)
+  renderView()
+
+  return () => {
+    cleanup?.()
+    document.removeEventListener('keydown', onKey)
+  }
+}

@@ -1,0 +1,172 @@
+import { TAG_TYPES } from '../data/schema.js'
+import { monday, weeksBetween } from '../lib/util.js'
+
+const TYPE_ORDER = TAG_TYPES.map((t) => t.id)
+
+export const resourceById = (d, id) => d.resources.find((r) => r.id === id)
+
+export const tagById = (d, id) => d.tags.find((t) => t.id === id)
+
+export const tagByType = (d, type) => d.tags.filter((t) => t.type === type)
+
+/** Tags of a resource, ordered topic -> people -> format -> source. */
+export function tagsOf(d, id) {
+  return d.resourceTags
+    .filter((rt) => rt.resourceId === id)
+    .map((rt) => tagById(d, rt.tagId))
+    .filter(Boolean)
+    .sort(
+      (a, b) =>
+        TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) ||
+        a.name.localeCompare(b.name),
+    )
+}
+
+export const firstTagOf = (d, id, type) =>
+  tagsOf(d, id).find((t) => t.type === type) ?? null
+
+export const resourcesWithTag = (d, tagId) =>
+  d.resources.filter((r) =>
+    d.resourceTags.some((rt) => rt.tagId === tagId && rt.resourceId === r.id),
+  )
+
+/** Everything linked to `id`, with the direction of the stored relation. */
+export function linkedOf(d, id) {
+  const out = []
+  for (const rel of d.relations) {
+    if (rel.sourceId === id) {
+      const r = resourceById(d, rel.targetId)
+      if (r) out.push({ resource: r, dir: 'out', createdAt: rel.createdAt })
+    } else if (rel.targetId === id) {
+      const r = resourceById(d, rel.sourceId)
+      if (r) out.push({ resource: r, dir: 'in', createdAt: rel.createdAt })
+    }
+  }
+  return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+}
+
+export const areLinked = (d, a, b) =>
+  d.relations.some(
+    (rel) =>
+      (rel.sourceId === a && rel.targetId === b) ||
+      (rel.sourceId === b && rel.targetId === a),
+  )
+
+/** Number of live (non-archived) resources per tag. */
+export function tagUsage(d) {
+  /** @type {Map<string, number>} */
+  const usage = new Map()
+  const archived = new Set(
+    d.resources.filter((r) => r.status === 'archived').map((r) => r.id),
+  )
+  for (const rt of d.resourceTags) {
+    if (archived.has(rt.resourceId)) continue
+    usage.set(rt.tagId, (usage.get(rt.tagId) ?? 0) + 1)
+  }
+  return usage
+}
+
+export function countsByStatus(d) {
+  /** @type {Record<string, number>} */
+  const counts = {
+    all: 0,
+    unread: 0,
+    in_progress: 0,
+    completed: 0,
+    archived: 0,
+  }
+  for (const r of d.resources) {
+    counts[r.status]++
+    if (r.status !== 'archived') counts.all++
+  }
+  return counts
+}
+
+function matchesQuery(d, r, needle) {
+  if (r.title.toLowerCase().includes(needle)) return true
+  if (r.url.toLowerCase().includes(needle)) return true
+  return tagsOf(d, r.id).some((t) => t.name.toLowerCase().includes(needle))
+}
+
+/**
+ * The library list. "all" means everything except archived,
+ * newest saved first.
+ */
+export function filterResources(
+  d,
+  { status = 'all', tagId = null, q = '' } = {},
+) {
+  const needle = q.trim().toLowerCase()
+  return d.resources
+    .filter((r) => {
+      if (status === 'all' ? r.status === 'archived' : r.status !== status)
+        return false
+      if (
+        tagId &&
+        !d.resourceTags.some(
+          (rt) => rt.resourceId === r.id && rt.tagId === tagId,
+        )
+      )
+        return false
+      if (needle && !matchesQuery(d, r, needle)) return false
+      return true
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+}
+
+/**
+ * Unlinked resources that share topic/people tags with `id`.
+ * Format and source tags are too generic to count.
+ */
+export function suggestLinks(d, id, limit = 3) {
+  const mine = new Set(
+    tagsOf(d, id)
+      .filter((t) => t.type === 'topic' || t.type === 'people')
+      .map((t) => t.id),
+  )
+  if (!mine.size) return []
+  const out = []
+  for (const r of d.resources) {
+    if (r.id === id || r.status === 'archived' || areLinked(d, id, r.id))
+      continue
+    const shared = tagsOf(d, r.id).filter((t) => mine.has(t.id))
+    if (shared.length) out.push({ resource: r, shared })
+  }
+  return out.sort((a, b) => b.shared.length - a.shared.length).slice(0, limit)
+}
+
+/** Saved / completed counts per week, oldest first, `weeks` including this one. */
+export function weeklyActivity(d, weeks = 12) {
+  const thisMonday = monday(new Date())
+  const buckets = Array.from({ length: weeks }, (_, i) => {
+    const start = new Date(thisMonday)
+    start.setDate(start.getDate() - (weeks - 1 - i) * 7)
+    return { start, saved: 0, completed: 0 }
+  })
+  const indexOf = (iso) => {
+    const i = weeks - 1 - weeksBetween(thisMonday, iso)
+    return i >= 0 && i < weeks ? i : -1
+  }
+  for (const r of d.resources) {
+    const i = indexOf(r.createdAt)
+    if (i >= 0) buckets[i].saved++
+    if (r.completedAt) {
+      const j = indexOf(r.completedAt)
+      if (j >= 0) buckets[j].completed++
+    }
+  }
+  return buckets
+}
+
+export const thisMonday = () => monday(new Date())
+
+/** Tag usage sorted by count, optionally limited to one type. */
+export function topTags(d, type = null, limit = 8) {
+  const usage = tagUsage(d)
+  return d.tags
+    .filter((t) => !type || t.type === type)
+    .map((t) => ({ tag: t, count: usage.get(t.id) ?? 0 }))
+    .filter((x) => x.count > 0)
+    .sort((a, b) => b.count - a.count || a.tag.name.localeCompare(b.tag.name))
+    .slice(0, limit)
+}

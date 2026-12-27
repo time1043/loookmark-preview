@@ -1,0 +1,167 @@
+/*
+ * Design tokens, antfu style:
+ * near-black background, 1px borders as low-alpha gray, text hierarchy
+ * by opacity, one warm accent for "what I'm doing now", green for done.
+ * Color values follow the Vitest UI palette.
+ */
+
+:root {
+  color-scheme: light;
+  --ff-sans:
+    'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system,
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
+    sans-serif;
+  --ff-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --c-bg: #ffffff;
+  --c-soft: #fafafa;
+  --c-fg: #27272a;
+  --c-muted: #666970;
+  --c-line: #8884;
+  --c-active: #8881;
+  --c-active-strong: #8882;
+  --c-accent: #996100;
+  --c-accent-soft: #9961001a;
+  --c-pass: #087c51;
+  --c-pass-soft: #087c511a;
+  --c-fail: #cd3245;
+}
+
+.dark {
+  color-scheme: dark;
+  --c-bg: #050505;
+  --c-soft: #0e0e0e;
+  --c-fg: #e4e4e5;
+  --c-muted: #a1a1a6;
+  --c-active: #8883;
+  --c-active-strong: #8884;
+  --c-accent: #f3b94d;
+  --c-accent-soft: #f3b94d1f;
+  --c-pass: #50d796;
+  --c-pass-soft: #50d7961f;
+  --c-fail: #ff7081;
+}
+
+body {
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #8884;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #8885 transparent;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #8884 transparent;
+}
+
+/* Placeholders use a faint plus-grid, like the background of antfu's slides. */
+.plus-grid {
+  background-image: radial-gradient(circle, #8883 0.6px, transparent 0.8px);
+  background-size: 14px 14px;
+}
+
+/* Relation graph */
+.graph-edge {
+  transition: opacity 0.2s;
+}
+.graph-edge-tag {
+  stroke: var(--c-line);
+  stroke-width: 1;
+}
+.graph-edge-rel {
+  stroke: var(--c-accent);
+  stroke-width: 1.2;
+  opacity: 0.75;
+}
+.graph-node {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.graph-node circle {
+  transition: r 0.2s;
+}
+.graph-label {
+  text-anchor: middle;
+  fill: var(--c-muted);
+  font-size: 11px;
+  paint-order: stroke;
+  stroke: var(--c-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.graph-label-tag {
+  font-family: var(--ff-mono);
+  font-size: 10px;
+}
+.graph-hit {
+  fill: transparent;
+}
+.g-dim {
+  opacity: 0.1;
+}
+
+@keyframes slide-enter {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Number tabular figures wherever counts are shown. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
