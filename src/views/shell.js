@@ -43,7 +43,7 @@ export function mountShell(root) {
     .join('')
 
   root.innerHTML = `
-    <header class="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
+    <header class="sticky top-0 z-40 border-b border-line bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 md:px-6">
         <a href="#/" data-action="nav" data-view="library" class="shrink-0 text-sm font-semibold tracking-tight">b<span class="text-accent">oo</span>okmark</a>
         <nav class="hidden items-center gap-4 md:flex">${navButtons}</nav>
