@@ -6,9 +6,11 @@ import { toast } from '../lib/toast.js'
 import { copyText } from '../lib/clipboard.js'
 import { crumbOf } from '../lib/url.js'
 import { dateLong, timeAgo } from '../lib/util.js'
+import { tagsOf } from '../store/select.js'
 import { STATUSES } from '../data/schema.js'
 import { statusIcon } from '../components/meta.js'
 import { coverHTML } from '../components/cover.js'
+import { tagText } from '../components/card.js'
 
 /** icon button as plain classes, so responsive display variants work on it */
 const IB = 'inline-flex items-center justify-center rounded-md transition-colors hover:bg-active w-[30px] h-[30px] opacity-60 hover:opacity-100'
@@ -24,7 +26,7 @@ const LABEL = { in_progress: 'Doing' }
 export function mountDrawer(root) {
   root.innerHTML = `
     <div id="drawer-backdrop" class="fixed inset-0 z-40 hidden bg-black/60 transition-opacity duration-200 md:bg-transparent"></div>
-    <aside id="drawer" class="fixed inset-y-0 right-0 z-50 hidden w-full translate-x-full flex-col border-l border-line bg-bg transition-transform duration-200 ease-out md:w-[26rem]" aria-label="Resource">
+    <aside id="drawer" class="fixed inset-y-0 right-0 z-50 hidden w-full translate-x-full flex flex-col border-l border-line bg-bg transition-transform duration-200 ease-out md:w-[26rem]" aria-label="Resource">
       <div id="drawer-content" class="flex min-h-0 flex-1 flex-col"></div>
     </aside>`
 
@@ -71,11 +73,69 @@ export function mountDrawer(root) {
         <span class="min-w-0 flex-1 truncate rounded-md border border-line px-2 py-1.5 font-mono text-xs text-muted" title="${esc(res.url)}">${esc(res.url)}</span>
         <button class="${IB}" data-action="copy" aria-label="Copy url">${icon('copy')}</button>
       </div>
+      ${section('Tags', tagsOf(d, res.id).length, tagsHTML(d, res))}
+      ${section('Reflections', res.reflections.length, notesHTML(res))}
       <footer class="mt-auto flex items-center justify-between border-t border-line pt-3 text-xs text-muted">
         <span class="font-mono">${esc(res.id)}</span>
         <button data-action="delete" class="text-fail opacity-70 transition-opacity hover:opacity-100">Delete</button>
       </footer>
     </div>`
+
+  /** mono label + count, like the panel headers of the Vitest UI */
+  const section = (label, count, body) => `
+    <section class="border-t border-line pt-4">
+      <h3 class="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted">${label}${count ? ` <span class="tnum opacity-60">${count}</span>` : ''}</h3>
+      ${body}
+    </section>`
+
+  const TAG_GROUPS = ['topic', 'people', 'format', 'source']
+
+  const tagsHTML = (d, res) => {
+    const tags = tagsOf(d, res.id)
+    return `
+      <div class="flex flex-wrap items-center gap-1.5">
+        ${TAG_GROUPS.map((type) =>
+          tags
+            .filter((t) => t.type === type)
+            .map(
+              (t) => `<span class="pill group/chip${type === 'people' ? ' text-fg/80' : ''}">
+                ${esc(tagText(t))}
+                <button data-action="remove-tag" data-tag="${t.id}" class="opacity-40 transition-opacity hover:opacity-100 group-hover/chip:opacity-70" aria-label="Remove ${esc(t.name)}">${icon('x', 'h-3 w-3')}</button>
+              </span>`,
+            ).join(''),
+        ).join('')}
+        <input data-keep="tag" list="tag-suggestions" placeholder="+ tag" autocomplete="off" spellcheck="false" aria-label="Add tag" class="h-6 w-20 bg-transparent font-mono text-xs outline-none placeholder:text-muted/50" />
+      </div>
+      <datalist id="tag-suggestions">${d.tags.map((t) => `<option value="${esc(tagText(t))}"></option>`).join('')}</datalist>
+      <p class="mt-2 font-mono text-[11px] text-muted opacity-70">#topic&nbsp;&nbsp;@people&nbsp;&nbsp;video · post · article · repo&nbsp;&nbsp;bilibili · youtube · x · github</p>`
+  }
+
+  const notesHTML = (res) => `
+    ${
+      res.reflections.length
+        ? `<ul class="flex flex-col gap-2">${res.reflections
+            .map(
+              (n) => `
+          <li class="group/note rounded-md border border-line bg-soft p-3">
+            <div class="flex items-center gap-2">
+              <span class="min-w-0 flex-1 text-[13px] font-medium leading-snug">${esc(n.title)}</span>
+              <span class="shrink-0 font-mono text-[11px] text-muted">${timeAgo(n.createdAt)}</span>
+              <button data-action="remove-note" data-note="${n.id}" class="shrink-0 opacity-30 transition-opacity hover:opacity-100 group-hover/note:opacity-70" aria-label="Delete reflection">${icon('x', 'h-3.5 w-3.5')}</button>
+            </div>
+            <p class="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-fg/80">${esc(n.content)}</p>
+          </li>`,
+            )
+            .join('')}</ul>`
+        : `<p class="text-xs text-muted">No reflections yet. One line is enough.</p>`
+    }
+    <form data-form="note" class="mt-3 flex flex-col gap-1.5">
+      <input data-keep="note-title" placeholder="Title (optional)" autocomplete="off" aria-label="Reflection title" class="field w-full" />
+      <textarea data-keep="note-content" rows="2" placeholder="What did you take away?" aria-label="Reflection" class="w-full resize-y rounded-md border border-line bg-transparent px-2 py-1.5 text-[13px] outline-none transition-colors placeholder:text-muted/50 focus:border-accent focus:ring-2 focus:ring-accent-soft"></textarea>
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-[11px] text-muted opacity-70">⌘↵ to add</span>
+        <button type="submit" class="btn">${icon('note')} Add reflection</button>
+      </div>
+    </form>`
 
   /** Full re-render that keeps whatever the user was typing. */
   function render() {
@@ -102,7 +162,37 @@ export function mountDrawer(root) {
     wire(res)
   }
 
-  function wire() {}
+  function wire(res) {
+    // typed values are restored across re-renders via data-keep,
+    // so clear an input before the mutation that triggers the re-render
+    $('[data-keep="tag"]', content)?.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return
+      e.preventDefault()
+      const input = e.currentTarget
+      if (!input.value.trim()) return
+      const value = input.value
+      input.value = ''
+      data.addTag(res.id, value)
+      $('[data-keep="tag"]', content)?.focus()
+    })
+    $('form[data-form="note"]', content)?.addEventListener('submit', (e) => {
+      e.preventDefault()
+      const title = $('[data-keep="note-title"]', content)
+      const body = $('[data-keep="note-content"]', content)
+      if (!body.value.trim()) return
+      const note = { title: title.value, content: body.value }
+      title.value = ''
+      body.value = ''
+      data.addReflection(res.id, note)
+      $('[data-keep="note-content"]', content)?.focus()
+    })
+    $('[data-keep="note-content"]', content)?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault()
+        $('form[data-form="note"]', content)?.requestSubmit()
+      }
+    })
+  }
 
   function editTitle(res) {
     const h = $('[data-role="title"]', content)
@@ -134,6 +224,8 @@ export function mountDrawer(root) {
     'edit-title': () => editTitle(r()),
     status: (ds) => data.setStatus(r().id, ds.status),
     copy: async () => toast((await copyText(r().url)) ? 'Url copied' : 'Could not copy'),
+    'remove-tag': (ds) => data.removeTag(r().id, ds.tag),
+    'remove-note': (ds) => data.removeReflection(r().id, ds.note),
     delete: (_, btn) => {
       if (content.dataset.confirm === '1') {
         data.deleteResource(r().id)
