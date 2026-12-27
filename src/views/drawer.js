@@ -61,9 +61,11 @@ export function mountDrawer(root) {
       <button class="${IB} hidden md:inline-flex" data-action="close" aria-label="Close">${icon('x')}</button>
     </div>
     <div id="drawer-body" class="scroll-thin flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 md:p-5">
-      <a href="${esc(res.url)}" target="_blank" rel="noopener" class="group relative block aspect-video overflow-hidden rounded-md border border-line bg-active transition-colors hover:border-fg/30">
-        ${coverHTML(d, res, { iconSize: 'h-8 w-8' })}
-      </a>
+      <div>
+        <a href="${esc(res.url)}" target="_blank" rel="noopener" class="group relative block aspect-video overflow-hidden rounded-md border border-line bg-active transition-colors hover:border-fg/30">
+          ${coverHTML(d, res, { iconSize: 'h-8 w-8' })}
+        </a>
+      </div>
       <div>
         <div class="flex items-start gap-2">
           <h2 data-role="title" class="min-w-0 flex-1 text-lg font-semibold leading-snug tracking-tight">${esc(res.title)}</h2>
