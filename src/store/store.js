@@ -72,11 +72,11 @@ export const data = {
   subscribe: store.subscribe,
 
   /**
-   * @param {{ url: string, title: string, tags?: string }} input
+   * @param {{ url: string, title: string, tags?: string, coverUrl?: string | null }} input
    * @returns {import('../data/schema.js').Resource}
    * @throws {Error & { resource?: import('../data/schema.js').Resource }} on duplicate url
    */
-  addResource({ url, title, tags = '' }) {
+  addResource({ url, title, tags = '', coverUrl = null }) {
     const normalized = normalizeUrl(url)
     if (!normalized) throw new Error('That does not look like a url')
     const dup = store.get().resources.find((r) => r.url === normalized)
@@ -91,7 +91,7 @@ export const data = {
         id: `r_${uid()}`,
         url: normalized,
         title: title.trim() || normalized,
-        coverUrl: null,
+        coverUrl,
         status: 'unread',
         reflections: [],
         completedAt: null,
@@ -99,9 +99,13 @@ export const data = {
         updatedAt: now,
       }
       d.resources.push(created)
+      const seen = new Set()
       for (const raw of tags.split(/[,，\s]+/).filter(Boolean)) {
         const tag = ensureTag(d, raw)
-        if (tag) d.resourceTags.push({ resourceId: created.id, tagId: tag.id })
+        if (tag && !seen.has(tag.id)) {
+          seen.add(tag.id)
+          d.resourceTags.push({ resourceId: created.id, tagId: tag.id })
+        }
       }
     })
     return created

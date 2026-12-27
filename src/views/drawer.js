@@ -1,6 +1,7 @@
 import { data } from '../store/store.js'
 import { navigate, route } from '../lib/router.js'
 import { $, actions, esc } from '../lib/dom.js'
+import { ui } from '../store/ui.js'
 import { icon } from '../lib/icons.js'
 import { toast } from '../lib/toast.js'
 import { copyText } from '../lib/clipboard.js'
@@ -158,7 +159,7 @@ export function mountDrawer(root) {
              <ul class="flex flex-col gap-1">${suggestions.map(({ resource: x, shared }) => suggestRow(d, x, shared)).join('')}</ul>`
           : ''
       }
-      <input data-keep="link" value="${esc(linkQuery)}" placeholder="Link a resource…" autocomplete="off" spellcheck="false" aria-label="Link a resource" class="field mt-3 w-full" />
+      <input data-keep="link" value="${esc(linkQuery)}" placeholder="Link a resource…" autocomplete="off" spellcheck="false" aria-label="Link a resource" class="field mt-3 h-8 w-full font-mono text-xs" />
       <div id="link-results">${linkResults(d, res)}</div>`
   }
 
@@ -203,7 +204,7 @@ export function mountDrawer(root) {
         : `<p class="text-xs text-muted">No reflections yet. One line is enough.</p>`
     }
     <form data-form="note" class="mt-3 flex flex-col gap-1.5">
-      <input data-keep="note-title" placeholder="Title (optional)" autocomplete="off" aria-label="Reflection title" class="field w-full" />
+      <input data-keep="note-title" placeholder="Title (optional)" autocomplete="off" aria-label="Reflection title" class="field h-8 w-full text-[13px]" />
       <textarea data-keep="note-content" rows="2" placeholder="What did you take away?" aria-label="Reflection" class="w-full resize-y rounded-md border border-line bg-transparent px-2 py-1.5 text-[13px] outline-none transition-colors placeholder:text-muted/50 focus:border-accent focus:ring-2 focus:ring-accent-soft"></textarea>
       <div class="flex items-center justify-between">
         <span class="font-mono text-[11px] text-muted opacity-70">⌘↵ to add</span>
@@ -367,7 +368,7 @@ export function mountDrawer(root) {
 
   backdrop.addEventListener('click', close)
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && shownId) close()
+    if (e.key === 'Escape' && shownId && !ui.get().dialog) close()
   })
   mq.addEventListener('change', () => {
     document.body.style.overflow = shownId && !mq.matches ? 'hidden' : ''

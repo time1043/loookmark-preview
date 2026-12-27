@@ -9,6 +9,8 @@ export const ui = createStore({
   q: '',
   layout: readLayout(),
   searchOpen: false,
+  /** open dialog: null | 'save' */
+  dialog: null,
   graphTags: true,
   graphArchived: false,
 })

@@ -7,6 +7,7 @@ import { patchUI, ui } from '../store/ui.js'
 import { mountDrawer } from './drawer.js'
 import { mountGraph } from './graph.js'
 import { mountLibrary } from './library.js'
+import { mountQuickSave, openQuickSave } from './quick-save.js'
 import { mountReview } from './review.js'
 import { mountTags } from './tags.js'
 
@@ -53,6 +54,8 @@ export function mountShell(root) {
         </div>
         <div class="ml-auto flex items-center gap-1 md:ml-0">
           <button class="icon-btn md:hidden" data-action="toggle-search" aria-label="Search">${icon('search')}</button>
+          <button class="btn hidden md:inline-flex" data-action="save">${icon('plus')} Save</button>
+          <button class="icon-btn md:hidden" data-action="save" aria-label="Save a link">${icon('plus')}</button>
           <button class="icon-btn" data-action="theme" aria-label="Toggle theme">
             ${icon('moon', 'h-4 w-4 dark:hidden')}${icon('sun', 'h-4 w-4 hidden dark:block')}
           </button>
@@ -93,6 +96,10 @@ export function mountShell(root) {
       patchUI({ searchOpen: true })
       requestAnimationFrame(() => search.focus())
     }
+    if (e.key === 'n' && !typing && !ui.get().dialog) {
+      e.preventDefault()
+      openQuickSave()
+    }
   }
 
   search.addEventListener('input', onSearch)
@@ -107,6 +114,7 @@ export function mountShell(root) {
   actions(root, {
     nav: (ds) => navigate({ view: ds.view, id: null }),
     theme: toggleTheme,
+    save: openQuickSave,
     'toggle-search': () => {
       patchUI({ searchOpen: !ui.get().searchOpen })
       if (ui.get().searchOpen) requestAnimationFrame(() => search.focus())
@@ -116,7 +124,9 @@ export function mountShell(root) {
   ui.subscribe(() => {
     searchWrap.className = ui.get().searchOpen ? SEARCH_OPEN : SEARCH_CLOSED
   })
-  mountDrawer(root.querySelector('#overlay-root'))
+  const overlay = root.querySelector('#overlay-root')
+  mountDrawer(overlay)
+  mountQuickSave(overlay)
   route.subscribe(renderView)
   renderView()
 
