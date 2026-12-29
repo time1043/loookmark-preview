@@ -103,11 +103,6 @@
     },
     {
       "createdAt": "2026-12-28T10:00:00.000Z",
-      "resourceAId": "resource-007",
-      "resourceBId": "resource-001"
-    },
-    {
-      "createdAt": "2026-12-28T10:00:00.000Z",
       "resourceAId": "resource-001",
       "resourceBId": "resource-008"
     },

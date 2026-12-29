@@ -41,11 +41,8 @@ export const resourceRelationsTable = sqliteTable(
     primaryKey({
       columns: [table.resourceAId, table.resourceBId],
     }),
-    // 1. (A, B); 2. (B, A)
-    check(
-      'resource_relations_no_self_reference',
-      sql`${table.resourceAId} <> ${table.resourceBId}`,
-    ),
+    // 1. (A, B) = (B, A)
+    check('resource_relations_ordered_pair', sql`${table.resourceAId} < ${table.resourceBId}`),
     index('resource_relations_resource_b_idx').on(table.resourceBId),
   ],
 )
