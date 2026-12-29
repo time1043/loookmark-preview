@@ -6,12 +6,13 @@ import { toast } from '../lib/toast.js'
 const ITEM =
   'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] text-muted transition-colors hover:bg-active hover:text-fg'
 
-/** Import / export / reset, as a small menu anchored to a "more" button. */
+/** Import / export / reset / install, as a small menu anchored to a "more" button. */
 export function mountMenu(root) {
   root.className = 'relative'
   root.innerHTML = `
     <button class="icon-btn" data-action="menu" aria-label="More" aria-haspopup="menu">${icon('more')}</button>
     <div id="menu" class="absolute right-0 top-full z-50 mt-1 hidden w-52 rounded-md border border-line bg-bg p-1 shadow-lg animate-fade-in" role="menu">
+      <button class="${ITEM} hidden" data-action="install" role="menuitem">${icon('install')} Install app</button>
       <button class="${ITEM}" data-action="import" role="menuitem">${icon('upload')} Import JSON…</button>
       <button class="${ITEM}" data-action="export" role="menuitem">${icon('download')} Export JSON</button>
       <div class="my-1 h-px bg-line"></div>
@@ -21,11 +22,33 @@ export function mountMenu(root) {
 
   const menu = $('#menu', root)
   const file = $('#import-file', root)
+  const installItem = $('[data-action="install"]', root)
   const close = () => menu.classList.add('hidden')
   const isOpen = () => !menu.classList.contains('hidden')
 
+  // Chrome / Edge fire this once the app is installable; Safari on iOS never
+  // does, there it is Share → Add to Home Screen.
+  let installPrompt = null
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault()
+    installPrompt = e
+    installItem.classList.remove('hidden')
+  })
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null
+    installItem.classList.add('hidden')
+  })
+
   actions(root, {
     menu: () => menu.classList.toggle('hidden'),
+    install: async () => {
+      close()
+      if (!installPrompt) return
+      installPrompt.prompt()
+      await installPrompt.userChoice
+      installPrompt = null
+      installItem.classList.add('hidden')
+    },
     export: () => {
       const blob = new Blob([data.exportData()], { type: 'application/json' })
       const a = document.createElement('a')

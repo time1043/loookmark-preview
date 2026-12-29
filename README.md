@@ -15,6 +15,19 @@ node scripts/serve.mjs --host   # 同时给出局域网地址，手机连同一�
 
 `scripts/serve.mjs` 是零依赖的静态服务器（禁用缓存，改完刷新即可）。用任何别的静态服务器也可以，但要留意缓存。
 
+## 装到手机上（PWA）
+
+这是一个可安装的 PWA：装上之后是全屏 standalone，没有地址栏，并且**离线可用**（页面、Tailwind、字体、封面都由 Service Worker 缓存）。
+
+- **Android / 桌面 Chrome、Edge**：满足条件后 `···` 菜单里会出现 **Install app**，或者地址栏右侧出现安装图标。
+- **iOS Safari**：分享 → **添加到主屏幕**。iOS 不提供安装提示，只能这样装。
+
+**必须是 HTTPS**（`localhost` 例外）。Service Worker 和安装都要求安全来源，所以手机通过局域网 `http://192.168.x.x` 打开时只是一个普通网页，装不上。部署到 GitHub Pages / Vercel / Netlify / Cloudflare Pages 就行，都是现成的 HTTPS；本地想用手机真机测，可以走一个隧道（`cloudflared tunnel --url http://localhost:5173`）。
+
+缓存策略在 `sw.js` 里：同源的页面和模块 **网络优先**（在线时始终拿到最新代码，离线时退回缓存），jsDelivr 上的 Tailwind 和字体 **先用缓存后台更新**，封面图 **缓存优先**（最多留 150 张）。第一次打开后页面会把自己加载过的模块报给 Service Worker，所以**访问一次就够离线了**。改了代码不需要做任何事；想彻底清掉缓存，把 `sw.js` 顶部的 `VERSION` 加一。
+
+图标是 `scripts/icons.mjs` 生成的（零依赖，画的是字标「booo」），想改样式就改那个脚本再跑一遍。
+
 ## 四个视图
 
 | 视图        | 对应场景                             | 做什么                                                    |
@@ -45,7 +58,10 @@ vue           → 默认 topic
 ## 目录
 
 ```
-index.html              页面骨架、设计 token（Tailwind browser build）、@utility 快捷类
+index.html              页面骨架、设计 token（Tailwind browser build）、@utility 快捷类、PWA meta
+manifest.webmanifest    PWA 清单
+sw.js                   Service Worker（离线缓存）
+icons/                  PWA 图标，由 scripts/icons.mjs 生成
 src/styles/base.css     颜色变量、明暗主题、少量动画
 src/data/               schema、标签规则、演示数据
 src/store/              数据 store（localStorage）、UI 状态、selectors
@@ -53,6 +69,7 @@ src/lib/                路由、图标、工具函数、toast、主题
 src/views/              shell、library、drawer、graph、tags、review、quick-save、menu
 src/components/         卡片、封面、状态/格式元信息
 scripts/serve.mjs       零依赖静态服务器
+scripts/icons.mjs       生成 PWA 图标
 ```
 
 ## 快捷键
@@ -62,4 +79,4 @@ scripts/serve.mjs       零依赖静态服务器
 ## 原型里是假的、正式版要做的
 
 - 标题和封面：现在只有 GitHub 仓库会自动拿到封面，其余靠演示数据或占位。正式版由 Chrome 扩展（clipper）抓 `og:title` / `og:image`，bilibili 走接口。
-- 数据在 `localStorage`，换设备不同步；正式版换 Supabase。
+- 数据在 `localStorage`，换设备不同步；正式版换 Supabase。装成 PWA 之后数据也只在那台设备、那个浏览器里。

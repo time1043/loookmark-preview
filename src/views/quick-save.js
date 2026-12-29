@@ -16,7 +16,7 @@ export function mountQuickSave(root) {
     `
     <div id="qs-backdrop" class="fixed inset-0 z-[60] hidden bg-black/30 backdrop-blur-[2px] transition-opacity duration-200 dark:bg-black/60"></div>
     <div id="qs" class="fixed inset-0 z-[61] hidden items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Save a link">
-      <form id="qs-form" class="animate-rise w-full max-w-md rounded-t-2xl border border-line bg-bg p-4 shadow-xl sm:rounded-xl">
+      <form id="qs-form" class="animate-rise w-full max-w-md rounded-t-2xl border border-line bg-bg p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl sm:rounded-xl sm:pb-4">
         <div class="mb-3 flex items-center justify-between">
           <h2 class="text-sm font-semibold">Save a link</h2>
           <button type="button" class="icon-btn" data-action="close" aria-label="Close">${icon('x')}</button>

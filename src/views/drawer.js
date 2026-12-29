@@ -28,7 +28,7 @@ const LABEL = { in_progress: 'Doing' }
 export function mountDrawer(root) {
   root.innerHTML = `
     <div id="drawer-backdrop" class="fixed inset-0 z-40 hidden bg-black/60 transition-opacity duration-200 md:bg-transparent"></div>
-    <aside id="drawer" class="fixed inset-y-0 right-0 z-50 hidden w-full translate-x-full flex flex-col border-l border-line bg-bg transition-transform duration-200 ease-out md:w-[26rem]" aria-label="Resource">
+    <aside id="drawer" class="fixed inset-y-0 right-0 z-50 hidden w-full translate-x-full flex flex-col border-l border-line bg-bg pt-[env(safe-area-inset-top)] transition-transform duration-200 ease-out md:w-[26rem]" aria-label="Resource">
       <div id="drawer-content" class="flex min-h-0 flex-1 flex-col"></div>
     </aside>`
 
