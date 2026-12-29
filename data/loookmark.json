@@ -1,0 +1,120 @@
+{
+  "users": [
+    {
+      "id": "user-001",
+      "name": "Oswin",
+      "age": 22,
+      "email": "oswin@example.com"
+    },
+    {
+      "id": "user-002",
+      "name": "Oswald",
+      "age": 22,
+      "email": "oswald@example.com"
+    }
+  ],
+  "resources": [
+    {
+      "id": "resource-001",
+      "createdAt": "2026-12-20T10:00:00.000Z",
+      "updatedAt": "2026-12-21T12:00:00.000Z",
+      "url": "https://antfu.me/",
+      "title": "Anthony Fu - Personal Blog",
+      "coverUrl": null,
+      "status": "completed",
+      "userId": "user-001"
+    },
+    {
+      "id": "resource-002",
+      "createdAt": "2026-12-21T10:00:00.000Z",
+      "updatedAt": "2026-12-22T10:00:00.000Z",
+      "url": "https://vuejs.org/",
+      "title": "Vue.js Official Documentation",
+      "coverUrl": null,
+      "status": "in_progress",
+      "userId": "user-001"
+    },
+    {
+      "id": "resource-003",
+      "createdAt": "2026-12-22T10:00:00.000Z",
+      "updatedAt": "2026-12-23T10:00:00.000Z",
+      "url": "https://orm.drizzle.team/",
+      "title": "Drizzle ORM Documentation",
+      "coverUrl": null,
+      "status": "in_progress",
+      "userId": "user-001"
+    },
+    {
+      "id": "resource-004",
+      "createdAt": "2026-12-23T10:00:00.000Z",
+      "updatedAt": "2026-12-23T10:00:00.000Z",
+      "url": "https://supabase.com/docs",
+      "title": "Supabase Documentation",
+      "coverUrl": null,
+      "status": "unread",
+      "userId": "user-001"
+    },
+    {
+      "id": "resource-005",
+      "createdAt": "2026-12-24T10:00:00.000Z",
+      "updatedAt": "2026-12-25T10:00:00.000Z",
+      "url": "https://docs.nestjs.com/",
+      "title": "NestJS Official Documentation",
+      "coverUrl": null,
+      "status": "completed",
+      "userId": "user-002"
+    },
+    {
+      "id": "resource-006",
+      "createdAt": "2026-12-25T10:00:00.000Z",
+      "updatedAt": "2026-12-25T10:00:00.000Z",
+      "url": "https://langchain-ai.github.io/langgraph/",
+      "title": "LangGraph Documentation",
+      "coverUrl": null,
+      "status": "unread",
+      "userId": "user-001"
+    },
+    {
+      "id": "resource-007",
+      "createdAt": "2026-12-26T10:00:00.000Z",
+      "updatedAt": "2026-12-26T10:00:00.000Z",
+      "url": "https://www.typescriptlang.org/docs/",
+      "title": "TypeScript Documentation",
+      "coverUrl": null,
+      "status": "archived",
+      "userId": "user-001"
+    },
+    {
+      "id": "resource-008",
+      "createdAt": "2026-12-27T10:00:00.000Z",
+      "updatedAt": "2026-12-28T10:00:00.000Z",
+      "url": "https://github.com/antfu-collective",
+      "title": "Anthony Fu - Open Source Projects",
+      "coverUrl": null,
+      "status": "in_progress",
+      "userId": "user-001"
+    }
+  ],
+  "resourceRelations": [
+    {
+      "createdAt": "2026-12-28T10:00:00.000Z",
+      "resourceAId": "resource-001",
+      "resourceBId": "resource-007"
+    },
+    {
+      "createdAt": "2026-12-28T10:00:00.000Z",
+      "resourceAId": "resource-001",
+      "resourceBId": "resource-008"
+    },
+    {
+      "createdAt": "2026-12-28T11:00:00.000Z",
+      "resourceAId": "resource-002",
+      "resourceBId": "resource-007"
+    },
+    {
+      "createdAt": "2026-12-28T12:00:00.000Z",
+      "resourceAId": "resource-003",
+      "resourceBId": "resource-004"
+    }
+  ]
+}

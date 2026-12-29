@@ -3,6 +3,7 @@
   "compilerOptions": {
     "types": ["vitest/globals"],
     "paths": {
+      "@/data/*": ["./data/*"],
       "@/*": ["./src/*"]
     },
     "module": "ESNext",
