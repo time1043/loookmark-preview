@@ -7,3 +7,8 @@ dist/
 
 # Vitest reports and artifacts
 .vitest/
+
+.env*
+!.env.example
+
+*.db
