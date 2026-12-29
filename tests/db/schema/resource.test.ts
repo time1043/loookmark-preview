@@ -1,7 +1,7 @@
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 
 import loookmarkData from '@/data/loookmark.json' with { type: 'json' }
-import { resourcesTable } from '@/db/schema/resource'
+import { resourceRelationsTable, resourcesTable } from '@/db/schema/resource'
 import { usersTable } from '@/db/schema/user'
 import { seedData } from '@/db/seed'
 
@@ -118,6 +118,115 @@ describe('resources_table', () => {
       const remaining = await db.select().from(resourcesTable)
       expect(remaining).toHaveLength(1)
       expect(remaining[0]?.userId).toBe('user-002')
+    } finally {
+      client.close()
+    }
+  })
+})
+
+describe('resource_relations_table', () => {
+  it('allows both (A, B) and (B, A)', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      const [ab] = await db
+        .select()
+        .from(resourceRelationsTable)
+        .where(
+          and(
+            eq(resourceRelationsTable.resourceAId, 'resource-001'),
+            eq(resourceRelationsTable.resourceBId, 'resource-007'),
+          ),
+        )
+      const [ba] = await db
+        .select()
+        .from(resourceRelationsTable)
+        .where(
+          and(
+            eq(resourceRelationsTable.resourceAId, 'resource-007'),
+            eq(resourceRelationsTable.resourceBId, 'resource-001'),
+          ),
+        )
+
+      expect(ab).toBeDefined()
+      expect(ba).toBeDefined()
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects self-reference (A, A)', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(resourceRelationsTable).values({
+          createdAt: '2026-12-29T00:00:00.000Z',
+          resourceAId: 'resource-001',
+          resourceBId: 'resource-001',
+        }),
+        /CHECK constraint failed: resource_relations_no_self_reference/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects duplicate pair (A, B)', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(resourceRelationsTable).values({
+          createdAt: '2026-12-29T00:00:00.000Z',
+          resourceAId: 'resource-001',
+          resourceBId: 'resource-007',
+        }),
+        /UNIQUE constraint failed: resource_relations_table\.resource_a_id, resource_relations_table\.resource_b_id/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects relations referencing a missing resource', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(resourceRelationsTable).values({
+          createdAt: '2026-12-29T00:00:00.000Z',
+          resourceAId: 'resource-001',
+          resourceBId: 'resource-999',
+        }),
+        /FOREIGN KEY constraint failed/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('cascades delete when either endpoint resource is deleted', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      // Delete resource-007: removes (001, 007), (007, 001), (002, 007)
+      await db.delete(resourcesTable).where(eq(resourcesTable.id, 'resource-007'))
+      expect(await db.select().from(resourceRelationsTable)).toHaveLength(2)
+
+      // Delete resource-001: removes (001, 008)
+      await db.delete(resourcesTable).where(eq(resourcesTable.id, 'resource-001'))
+      const remaining = await db.select().from(resourceRelationsTable)
+      expect(remaining).toHaveLength(1)
+      expect(remaining[0]).toMatchObject({
+        resourceAId: 'resource-003',
+        resourceBId: 'resource-004',
+      })
     } finally {
       client.close()
     }
