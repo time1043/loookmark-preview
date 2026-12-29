@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 
 import { db } from './db/db'
-import { usersTable } from './db/schema'
+import { usersTable } from './db/schema/user'
 
 async function main() {
   const user: typeof usersTable.$inferInsert = {
