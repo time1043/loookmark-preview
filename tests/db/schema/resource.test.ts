@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 
 import loookmarkData from '@/data/loookmark.json' with { type: 'json' }
 import { resourceRelationsTable, resourcesTable } from '@/db/schema/resource'
@@ -125,32 +125,19 @@ describe('resources_table', () => {
 })
 
 describe('resource_relations_table', () => {
-  it('allows both (A, B) and (B, A)', async () => {
+  it('rejects reversed pair (B, A)', async () => {
     const { db, client } = await createTestDb()
     try {
       await seedData(db)
 
-      const [ab] = await db
-        .select()
-        .from(resourceRelationsTable)
-        .where(
-          and(
-            eq(resourceRelationsTable.resourceAId, 'resource-001'),
-            eq(resourceRelationsTable.resourceBId, 'resource-007'),
-          ),
-        )
-      const [ba] = await db
-        .select()
-        .from(resourceRelationsTable)
-        .where(
-          and(
-            eq(resourceRelationsTable.resourceAId, 'resource-007'),
-            eq(resourceRelationsTable.resourceBId, 'resource-001'),
-          ),
-        )
-
-      expect(ab).toBeDefined()
-      expect(ba).toBeDefined()
+      await expectCauseMessage(
+        db.insert(resourceRelationsTable).values({
+          createdAt: '2026-12-29T00:00:00.000Z',
+          resourceAId: 'resource-007',
+          resourceBId: 'resource-001',
+        }),
+        /CHECK constraint failed: resource_relations_ordered_pair/,
+      )
     } finally {
       client.close()
     }
@@ -167,7 +154,7 @@ describe('resource_relations_table', () => {
           resourceAId: 'resource-001',
           resourceBId: 'resource-001',
         }),
-        /CHECK constraint failed: resource_relations_no_self_reference/,
+        /CHECK constraint failed: resource_relations_ordered_pair/,
       )
     } finally {
       client.close()
@@ -215,7 +202,7 @@ describe('resource_relations_table', () => {
     try {
       await seedData(db)
 
-      // Delete resource-007: removes (001, 007), (007, 001), (002, 007)
+      // Delete resource-007: removes (001, 007), (002, 007)
       await db.delete(resourcesTable).where(eq(resourcesTable.id, 'resource-007'))
       expect(await db.select().from(resourceRelationsTable)).toHaveLength(2)
 
