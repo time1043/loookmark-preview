@@ -25,6 +25,7 @@ export const resourcesTable = sqliteTable(
   (table) => [unique().on(table.userId, table.url)],
 )
 
+// RLS
 export const resourceRelationsTable = sqliteTable(
   'resource_relations_table',
   {
