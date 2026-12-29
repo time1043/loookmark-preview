@@ -94,5 +94,32 @@
       "status": "in_progress",
       "userId": "user-001"
     }
+  ],
+  "resourceRelations": [
+    {
+      "createdAt": "2026-12-28T10:00:00.000Z",
+      "resourceAId": "resource-001",
+      "resourceBId": "resource-007"
+    },
+    {
+      "createdAt": "2026-12-28T10:00:00.000Z",
+      "resourceAId": "resource-007",
+      "resourceBId": "resource-001"
+    },
+    {
+      "createdAt": "2026-12-28T10:00:00.000Z",
+      "resourceAId": "resource-001",
+      "resourceBId": "resource-008"
+    },
+    {
+      "createdAt": "2026-12-28T11:00:00.000Z",
+      "resourceAId": "resource-002",
+      "resourceBId": "resource-007"
+    },
+    {
+      "createdAt": "2026-12-28T12:00:00.000Z",
+      "resourceAId": "resource-003",
+      "resourceBId": "resource-004"
+    }
   ]
 }

@@ -1,4 +1,5 @@
-import { sqliteTable, text, unique } from 'drizzle-orm/sqlite-core'
+import { sql } from 'drizzle-orm'
+import { check, index, primaryKey, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core'
 
 import { usersTable } from './user'
 
@@ -22,4 +23,29 @@ export const resourcesTable = sqliteTable(
       .references(() => usersTable.id, { onDelete: 'cascade' }),
   },
   (table) => [unique().on(table.userId, table.url)],
+)
+
+export const resourceRelationsTable = sqliteTable(
+  'resource_relations_table',
+  {
+    createdAt: text('created_at').notNull(),
+
+    resourceAId: text('resource_a_id')
+      .notNull()
+      .references(() => resourcesTable.id, { onDelete: 'cascade' }),
+    resourceBId: text('resource_b_id')
+      .notNull()
+      .references(() => resourcesTable.id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.resourceAId, table.resourceBId],
+    }),
+    // 1. (A, B); 2. (B, A)
+    check(
+      'resource_relations_no_self_reference',
+      sql`${table.resourceAId} <> ${table.resourceBId}`,
+    ),
+    index('resource_relations_resource_b_idx').on(table.resourceBId),
+  ],
 )
