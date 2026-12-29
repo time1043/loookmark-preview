@@ -1,6 +1,7 @@
 import { reset } from 'drizzle-seed'
 
 import { db } from '@/db/db'
+import { notesTable } from '@/db/schema/note'
 import { resourceRelationsTable, resourcesTable } from '@/db/schema/resource'
 import { resourceTagsTable, tagsTable, tagTypesTable, tagUrlRulesTable } from '@/db/schema/tag'
 import { usersTable } from '@/db/schema/user'
@@ -15,6 +16,7 @@ async function main() {
     tagsTable,
     resourceTagsTable,
     tagUrlRulesTable,
+    notesTable,
   })
 
   await seedData(db)

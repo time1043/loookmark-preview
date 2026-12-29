@@ -291,5 +291,31 @@
       "tagId": "tag-002",
       "domain": "vuejs.org"
     }
+  ],
+  "notes": [
+    {
+      "id": "note-001",
+      "createdAt": "2026-12-21T10:00:00.000Z",
+      "updatedAt": "2026-12-21T10:00:00.000Z",
+      "title": "reading-notes.md",
+      "content": "# Key Takeaways\n\n- Keep tools small and composable.",
+      "resourceId": "resource-001"
+    },
+    {
+      "id": "note-002",
+      "createdAt": "2026-12-21T12:00:00.000Z",
+      "updatedAt": "2026-12-21T12:00:00.000Z",
+      "title": "follow-up.md",
+      "content": "Check out `@antfu/ni` and Vitest config posts.",
+      "resourceId": "resource-001"
+    },
+    {
+      "id": "note-003",
+      "createdAt": "2026-12-23T09:00:00.000Z",
+      "updatedAt": "2026-12-23T09:00:00.000Z",
+      "title": "drizzle-notes.md",
+      "content": "Use `onDelete: 'cascade'` and explicit `snake_case` columns.",
+      "resourceId": "resource-003"
+    }
   ]
 }
