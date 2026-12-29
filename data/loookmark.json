@@ -116,5 +116,180 @@
       "resourceAId": "resource-003",
       "resourceBId": "resource-004"
     }
+  ],
+  "tagTypes": [
+    {
+      "id": "tt-001",
+      "createdAt": "2026-12-20T08:00:00.000Z",
+      "updatedAt": "2026-12-20T08:00:00.000Z",
+      "name": "Topic",
+      "prefix": "#",
+      "userId": "user-001"
+    },
+    {
+      "id": "tt-002",
+      "createdAt": "2026-12-20T08:00:00.000Z",
+      "updatedAt": "2026-12-20T08:00:00.000Z",
+      "name": "Author",
+      "prefix": "@",
+      "userId": "user-001"
+    },
+    {
+      "id": "tt-003",
+      "createdAt": "2026-12-20T08:00:00.000Z",
+      "updatedAt": "2026-12-20T08:00:00.000Z",
+      "name": "Source",
+      "prefix": ":",
+      "userId": "user-001"
+    },
+    {
+      "id": "tt-004",
+      "createdAt": "2026-12-20T08:00:00.000Z",
+      "updatedAt": "2026-12-20T08:00:00.000Z",
+      "name": "Format",
+      "prefix": ".",
+      "userId": "user-001"
+    },
+    {
+      "id": "tt-005",
+      "createdAt": "2026-12-24T08:00:00.000Z",
+      "updatedAt": "2026-12-24T08:00:00.000Z",
+      "name": "Topic",
+      "prefix": "#",
+      "userId": "user-002"
+    }
+  ],
+  "tags": [
+    {
+      "id": "tag-001",
+      "createdAt": "2026-12-20T09:00:00.000Z",
+      "updatedAt": "2026-12-20T09:00:00.000Z",
+      "name": "Vue",
+      "tagTypeId": "tt-001",
+      "userId": "user-001"
+    },
+    {
+      "id": "tag-002",
+      "createdAt": "2026-12-20T09:05:00.000Z",
+      "updatedAt": "2026-12-20T09:05:00.000Z",
+      "name": "TypeScript",
+      "tagTypeId": "tt-001",
+      "userId": "user-001"
+    },
+    {
+      "id": "tag-003",
+      "createdAt": "2026-12-20T09:10:00.000Z",
+      "updatedAt": "2026-12-20T09:10:00.000Z",
+      "name": "Anthony Fu",
+      "tagTypeId": "tt-002",
+      "userId": "user-001"
+    },
+    {
+      "id": "tag-004",
+      "createdAt": "2026-12-20T09:15:00.000Z",
+      "updatedAt": "2026-12-20T09:15:00.000Z",
+      "name": "Backend",
+      "tagTypeId": "tt-001",
+      "userId": "user-001"
+    },
+    {
+      "id": "tag-005",
+      "createdAt": "2026-12-24T09:00:00.000Z",
+      "updatedAt": "2026-12-24T09:00:00.000Z",
+      "name": "Backend",
+      "tagTypeId": "tt-005",
+      "userId": "user-002"
+    }
+  ],
+  "resourceTags": [
+    {
+      "createdAt": "2026-12-20T10:00:00.000Z",
+      "resourceId": "resource-001",
+      "tagId": "tag-002"
+    },
+    {
+      "createdAt": "2026-12-20T10:00:00.000Z",
+      "resourceId": "resource-001",
+      "tagId": "tag-003"
+    },
+    {
+      "createdAt": "2026-12-21T10:00:00.000Z",
+      "resourceId": "resource-002",
+      "tagId": "tag-001"
+    },
+    {
+      "createdAt": "2026-12-21T10:00:00.000Z",
+      "resourceId": "resource-002",
+      "tagId": "tag-002"
+    },
+    {
+      "createdAt": "2026-12-22T10:00:00.000Z",
+      "resourceId": "resource-003",
+      "tagId": "tag-004"
+    },
+    {
+      "createdAt": "2026-12-23T10:00:00.000Z",
+      "resourceId": "resource-004",
+      "tagId": "tag-004"
+    },
+    {
+      "createdAt": "2026-12-24T10:00:00.000Z",
+      "resourceId": "resource-005",
+      "tagId": "tag-005"
+    },
+    {
+      "createdAt": "2026-12-26T10:00:00.000Z",
+      "resourceId": "resource-007",
+      "tagId": "tag-002"
+    },
+    {
+      "createdAt": "2026-12-27T10:00:00.000Z",
+      "resourceId": "resource-008",
+      "tagId": "tag-003"
+    }
+  ],
+  "tagUrlRules": [
+    {
+      "id": "tur-001",
+      "createdAt": "2026-12-20T09:30:00.000Z",
+      "updatedAt": "2026-12-20T09:30:00.000Z",
+      "tagId": "tag-001",
+      "domain": "vuejs.org"
+    },
+    {
+      "id": "tur-002",
+      "createdAt": "2026-12-20T09:35:00.000Z",
+      "updatedAt": "2026-12-20T09:35:00.000Z",
+      "tagId": "tag-002",
+      "domain": "typescriptlang.org"
+    },
+    {
+      "id": "tur-003",
+      "createdAt": "2026-12-20T09:40:00.000Z",
+      "updatedAt": "2026-12-20T09:40:00.000Z",
+      "tagId": "tag-003",
+      "domain": "antfu.me"
+    },
+    {
+      "id": "tur-004",
+      "createdAt": "2026-12-20T09:45:00.000Z",
+      "updatedAt": "2026-12-20T09:45:00.000Z",
+      "tagId": "tag-004",
+      "domain": "supabase.com"
+    },
+    {
+      "id": "tur-005",
+      "createdAt": "2026-12-24T09:30:00.000Z",
+      "updatedAt": "2026-12-24T09:30:00.000Z",
+      "tagId": "tag-005",
+      "domain": "supabase.com"
+    },
+    {
+      "id": "tur-006",
+      "createdAt": "2026-12-20T09:50:00.000Z",
+      "updatedAt": "2026-12-20T09:50:00.000Z",
+      "tagId": "tag-002",
+      "domain": "vuejs.org"
+    }
   ]
 }
