@@ -1,12 +1,13 @@
 import loookmarkData from '@/data/loookmark.json' with { type: 'json' }
 import { resourceRelationsTable, resourcesTable } from '@/db/schema/resource'
+import { resourceTagsTable, tagsTable } from '@/db/schema/tag'
 import { usersTable } from '@/db/schema/user'
 import { seedData } from '@/db/seed'
 
 import { createTestDb } from './helpers'
 
 describe('loookmark.json seed data', () => {
-  it('loads users, resources, and resource relations cleanly', async () => {
+  it('loads users, resources, resource relations, tags, and resource tags cleanly', async () => {
     const { db, client } = await createTestDb()
     try {
       await seedData(db)
@@ -14,10 +15,14 @@ describe('loookmark.json seed data', () => {
       const users = await db.select().from(usersTable)
       const resources = await db.select().from(resourcesTable)
       const relations = await db.select().from(resourceRelationsTable)
+      const tags = await db.select().from(tagsTable)
+      const resourceTags = await db.select().from(resourceTagsTable)
 
       expect(users).toHaveLength(loookmarkData.users.length)
       expect(resources).toHaveLength(loookmarkData.resources.length)
       expect(relations).toHaveLength(loookmarkData.resourceRelations.length)
+      expect(tags).toHaveLength(loookmarkData.tags.length)
+      expect(resourceTags).toHaveLength(loookmarkData.resourceTags.length)
     } finally {
       client.close()
     }
