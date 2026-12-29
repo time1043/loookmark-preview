@@ -3,6 +3,23 @@ import { index, primaryKey, sqliteTable, text, unique } from 'drizzle-orm/sqlite
 import { resourcesTable } from './resource'
 import { usersTable } from './user'
 
+export const tagTypesTable = sqliteTable(
+  'tag_types_table',
+  {
+    id: text().primaryKey(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+
+    name: text().notNull(),
+    prefix: text().notNull().default(''),
+
+    userId: text('user_id')
+      .notNull()
+      .references(() => usersTable.id, { onDelete: 'cascade' }),
+  },
+  (table) => [unique().on(table.userId, table.name, table.prefix)],
+)
+
 export const tagsTable = sqliteTable(
   'tags_table',
   {
@@ -12,11 +29,17 @@ export const tagsTable = sqliteTable(
 
     name: text().notNull(),
 
+    tagTypeId: text('tag_type_id')
+      .notNull()
+      .references(() => tagTypesTable.id, { onDelete: 'cascade' }),
     userId: text('user_id')
       .notNull()
       .references(() => usersTable.id, { onDelete: 'cascade' }),
   },
-  (table) => [unique().on(table.userId, table.name)],
+  (table) => [
+    unique().on(table.userId, table.tagTypeId, table.name),
+    index('tags_tag_type_idx').on(table.tagTypeId),
+  ],
 )
 
 // RLS

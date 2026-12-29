@@ -117,12 +117,55 @@
       "resourceBId": "resource-004"
     }
   ],
+  "tagTypes": [
+    {
+      "id": "tt-001",
+      "createdAt": "2026-12-20T08:00:00.000Z",
+      "updatedAt": "2026-12-20T08:00:00.000Z",
+      "name": "Topic",
+      "prefix": "#",
+      "userId": "user-001"
+    },
+    {
+      "id": "tt-002",
+      "createdAt": "2026-12-20T08:00:00.000Z",
+      "updatedAt": "2026-12-20T08:00:00.000Z",
+      "name": "Author",
+      "prefix": "@",
+      "userId": "user-001"
+    },
+    {
+      "id": "tt-003",
+      "createdAt": "2026-12-20T08:00:00.000Z",
+      "updatedAt": "2026-12-20T08:00:00.000Z",
+      "name": "Source",
+      "prefix": ":",
+      "userId": "user-001"
+    },
+    {
+      "id": "tt-004",
+      "createdAt": "2026-12-20T08:00:00.000Z",
+      "updatedAt": "2026-12-20T08:00:00.000Z",
+      "name": "Format",
+      "prefix": ".",
+      "userId": "user-001"
+    },
+    {
+      "id": "tt-005",
+      "createdAt": "2026-12-24T08:00:00.000Z",
+      "updatedAt": "2026-12-24T08:00:00.000Z",
+      "name": "Topic",
+      "prefix": "#",
+      "userId": "user-002"
+    }
+  ],
   "tags": [
     {
       "id": "tag-001",
       "createdAt": "2026-12-20T09:00:00.000Z",
       "updatedAt": "2026-12-20T09:00:00.000Z",
       "name": "Vue",
+      "tagTypeId": "tt-001",
       "userId": "user-001"
     },
     {
@@ -130,6 +173,7 @@
       "createdAt": "2026-12-20T09:05:00.000Z",
       "updatedAt": "2026-12-20T09:05:00.000Z",
       "name": "TypeScript",
+      "tagTypeId": "tt-001",
       "userId": "user-001"
     },
     {
@@ -137,6 +181,7 @@
       "createdAt": "2026-12-20T09:10:00.000Z",
       "updatedAt": "2026-12-20T09:10:00.000Z",
       "name": "Anthony Fu",
+      "tagTypeId": "tt-002",
       "userId": "user-001"
     },
     {
@@ -144,6 +189,7 @@
       "createdAt": "2026-12-20T09:15:00.000Z",
       "updatedAt": "2026-12-20T09:15:00.000Z",
       "name": "Backend",
+      "tagTypeId": "tt-001",
       "userId": "user-001"
     },
     {
@@ -151,6 +197,7 @@
       "createdAt": "2026-12-24T09:00:00.000Z",
       "updatedAt": "2026-12-24T09:00:00.000Z",
       "name": "Backend",
+      "tagTypeId": "tt-005",
       "userId": "user-002"
     }
   ],

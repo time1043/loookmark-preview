@@ -1,7 +1,7 @@
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 
 import { resourcesTable } from '@/db/schema/resource'
-import { resourceTagsTable, tagsTable } from '@/db/schema/tag'
+import { resourceTagsTable, tagsTable, tagTypesTable } from '@/db/schema/tag'
 import { usersTable } from '@/db/schema/user'
 import { seedData } from '@/db/seed'
 
@@ -15,8 +15,132 @@ async function expectCauseMessage(promise: Promise<unknown>, pattern: RegExp) {
   })
 }
 
+describe('tag_types_table', () => {
+  it('defaults prefix to empty string when omitted', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await db.insert(tagTypesTable).values({
+        id: 'tt-no-prefix',
+        createdAt: '2026-12-29T00:00:00.000Z',
+        updatedAt: '2026-12-29T00:00:00.000Z',
+        name: 'Custom',
+        userId: 'user-001',
+      })
+
+      const [inserted] = await db
+        .select()
+        .from(tagTypesTable)
+        .where(eq(tagTypesTable.id, 'tt-no-prefix'))
+
+      expect(inserted?.prefix).toBe('')
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects duplicate (user_id, name, prefix)', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(tagTypesTable).values({
+          id: 'tt-dup-same-user',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          name: 'Topic',
+          prefix: '#',
+          userId: 'user-001',
+        }),
+        /UNIQUE constraint failed: tag_types_table\.user_id, tag_types_table\.name, tag_types_table\.prefix/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('allows same name with different prefix for the same user', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await db.insert(tagTypesTable).values({
+        id: 'tt-topic-at',
+        createdAt: '2026-12-29T00:00:00.000Z',
+        updatedAt: '2026-12-29T00:00:00.000Z',
+        name: 'Topic',
+        prefix: '@',
+        userId: 'user-001',
+      })
+
+      const matches = await db
+        .select()
+        .from(tagTypesTable)
+        .where(and(eq(tagTypesTable.userId, 'user-001'), eq(tagTypesTable.name, 'Topic')))
+
+      expect(matches).toHaveLength(2)
+    } finally {
+      client.close()
+    }
+  })
+
+  it('allows same (name, prefix) for different users', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      const matches = await db
+        .select()
+        .from(tagTypesTable)
+        .where(and(eq(tagTypesTable.name, 'Topic'), eq(tagTypesTable.prefix, '#')))
+
+      expect(matches).toHaveLength(2)
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects inserting a tag type for a non-existent user', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(tagTypesTable).values({
+          id: 'tt-missing-user',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          name: 'Custom',
+          prefix: '~',
+          userId: 'user-999',
+        }),
+        /FOREIGN KEY constraint failed/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('cascades delete from users_table to tag_types_table', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await db.delete(usersTable).where(eq(usersTable.id, 'user-001'))
+
+      const remaining = await db.select().from(tagTypesTable)
+      expect(remaining).toHaveLength(1)
+      expect(remaining[0]?.userId).toBe('user-002')
+    } finally {
+      client.close()
+    }
+  })
+})
+
 describe('tags_table', () => {
-  it('rejects duplicate name for the same user', async () => {
+  it('rejects duplicate (user_id, tag_type_id, name)', async () => {
     const { db, client } = await createTestDb()
     try {
       await seedData(db)
@@ -27,10 +151,36 @@ describe('tags_table', () => {
           createdAt: '2026-12-29T00:00:00.000Z',
           updatedAt: '2026-12-29T00:00:00.000Z',
           name: 'Vue',
+          tagTypeId: 'tt-001',
           userId: 'user-001',
         }),
-        /UNIQUE constraint failed: tags_table\.user_id, tags_table\.name/,
+        /UNIQUE constraint failed: tags_table\.user_id, tags_table\.tag_type_id, tags_table\.name/,
       )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('allows same name with different tag types for the same user', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await db.insert(tagsTable).values({
+        id: 'tag-vue-author',
+        createdAt: '2026-12-29T00:00:00.000Z',
+        updatedAt: '2026-12-29T00:00:00.000Z',
+        name: 'Vue',
+        tagTypeId: 'tt-002',
+        userId: 'user-001',
+      })
+
+      const matches = await db
+        .select()
+        .from(tagsTable)
+        .where(and(eq(tagsTable.userId, 'user-001'), eq(tagsTable.name, 'Vue')))
+
+      expect(matches).toHaveLength(2)
     } finally {
       client.close()
     }
@@ -60,7 +210,29 @@ describe('tags_table', () => {
           createdAt: '2026-12-29T00:00:00.000Z',
           updatedAt: '2026-12-29T00:00:00.000Z',
           name: 'Rust',
+          tagTypeId: 'tt-001',
           userId: 'user-999',
+        }),
+        /FOREIGN KEY constraint failed/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects inserting a tag for a non-existent tag type', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(tagsTable).values({
+          id: 'tag-missing-type',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          name: 'Rust',
+          tagTypeId: 'tt-999',
+          userId: 'user-001',
         }),
         /FOREIGN KEY constraint failed/,
       )
@@ -79,6 +251,21 @@ describe('tags_table', () => {
       const remaining = await db.select().from(tagsTable)
       expect(remaining).toHaveLength(1)
       expect(remaining[0]?.userId).toBe('user-002')
+    } finally {
+      client.close()
+    }
+  })
+
+  it('cascades delete from tag_types_table to tags_table and resource_tags_table', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      // Delete tt-002 (Author): removes tag-003 (Anthony Fu) and its 2 resource_tags
+      await db.delete(tagTypesTable).where(eq(tagTypesTable.id, 'tt-002'))
+
+      expect(await db.select().from(tagsTable)).toHaveLength(4)
+      expect(await db.select().from(resourceTagsTable)).toHaveLength(7)
     } finally {
       client.close()
     }

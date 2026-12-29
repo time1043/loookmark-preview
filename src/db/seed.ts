@@ -3,11 +3,11 @@ import type { LibSQLDatabase } from 'drizzle-orm/libsql'
 import loookmarkData from '@/data/loookmark.json' with { type: 'json' }
 
 import { resourceRelationsTable, resourcesTable } from './schema/resource'
-import { resourceTagsTable, tagsTable } from './schema/tag'
+import { resourceTagsTable, tagsTable, tagTypesTable } from './schema/tag'
 import { usersTable } from './schema/user'
 
 export async function seedData(db: LibSQLDatabase) {
-  const { users, resources, resourceRelations, tags, resourceTags } = loookmarkData
+  const { users, resources, resourceRelations, tagTypes, tags, resourceTags } = loookmarkData
 
   await db.insert(usersTable).values(users)
 
@@ -19,6 +19,7 @@ export async function seedData(db: LibSQLDatabase) {
   )
   await db.insert(resourceRelationsTable).values(resourceRelations)
 
+  await db.insert(tagTypesTable).values(tagTypes)
   await db.insert(tagsTable).values(tags)
   await db.insert(resourceTagsTable).values(resourceTags)
 }
