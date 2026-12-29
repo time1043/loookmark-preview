@@ -1,4 +1,18 @@
 {
+  "users": [
+    {
+      "id": "user-001",
+      "name": "Oswin",
+      "age": 22,
+      "email": "oswin@example.com"
+    },
+    {
+      "id": "user-002",
+      "name": "Oswald",
+      "age": 22,
+      "email": "oswald@example.com"
+    }
+  ],
   "resources": [
     {
       "id": "resource-001",
@@ -7,7 +21,8 @@
       "url": "https://antfu.me/",
       "title": "Anthony Fu - Personal Blog",
       "coverUrl": null,
-      "status": "completed"
+      "status": "completed",
+      "userId": "user-001"
     },
     {
       "id": "resource-002",
@@ -16,7 +31,8 @@
       "url": "https://vuejs.org/",
       "title": "Vue.js Official Documentation",
       "coverUrl": null,
-      "status": "in_progress"
+      "status": "in_progress",
+      "userId": "user-001"
     },
     {
       "id": "resource-003",
@@ -25,7 +41,8 @@
       "url": "https://orm.drizzle.team/",
       "title": "Drizzle ORM Documentation",
       "coverUrl": null,
-      "status": "in_progress"
+      "status": "in_progress",
+      "userId": "user-001"
     },
     {
       "id": "resource-004",
@@ -34,7 +51,8 @@
       "url": "https://supabase.com/docs",
       "title": "Supabase Documentation",
       "coverUrl": null,
-      "status": "unread"
+      "status": "unread",
+      "userId": "user-001"
     },
     {
       "id": "resource-005",
@@ -43,7 +61,8 @@
       "url": "https://docs.nestjs.com/",
       "title": "NestJS Official Documentation",
       "coverUrl": null,
-      "status": "completed"
+      "status": "completed",
+      "userId": "user-002"
     },
     {
       "id": "resource-006",
@@ -52,7 +71,8 @@
       "url": "https://langchain-ai.github.io/langgraph/",
       "title": "LangGraph Documentation",
       "coverUrl": null,
-      "status": "unread"
+      "status": "unread",
+      "userId": "user-001"
     },
     {
       "id": "resource-007",
@@ -61,7 +81,8 @@
       "url": "https://www.typescriptlang.org/docs/",
       "title": "TypeScript Documentation",
       "coverUrl": null,
-      "status": "archived"
+      "status": "archived",
+      "userId": "user-001"
     },
     {
       "id": "resource-008",
@@ -70,7 +91,8 @@
       "url": "https://github.com/antfu-collective",
       "title": "Anthony Fu - Open Source Projects",
       "coverUrl": null,
-      "status": "in_progress"
+      "status": "in_progress",
+      "userId": "user-001"
     }
   ]
 }
