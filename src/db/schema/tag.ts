@@ -62,3 +62,23 @@ export const resourceTagsTable = sqliteTable(
     index('resource_tags_tag_idx').on(table.tagId),
   ],
 )
+
+// RLS
+export const tagUrlRulesTable = sqliteTable(
+  'tag_url_rules_table',
+  {
+    id: text().primaryKey(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+
+    domain: text().notNull(),
+
+    tagId: text('tag_id')
+      .notNull()
+      .references(() => tagsTable.id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    unique().on(table.tagId, table.domain),
+    index('tag_url_rules_domain_idx').on(table.domain),
+  ],
+)

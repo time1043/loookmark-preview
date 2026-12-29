@@ -1,13 +1,13 @@
 import loookmarkData from '@/data/loookmark.json' with { type: 'json' }
 import { resourceRelationsTable, resourcesTable } from '@/db/schema/resource'
-import { resourceTagsTable, tagsTable, tagTypesTable } from '@/db/schema/tag'
+import { resourceTagsTable, tagsTable, tagTypesTable, tagUrlRulesTable } from '@/db/schema/tag'
 import { usersTable } from '@/db/schema/user'
 import { seedData } from '@/db/seed'
 
 import { createTestDb } from './helpers'
 
 describe('loookmark.json seed data', () => {
-  it('loads users, resources, resource relations, tag types, tags, and resource tags cleanly', async () => {
+  it('loads all tables from loookmark.json cleanly', async () => {
     const { db, client } = await createTestDb()
     try {
       await seedData(db)
@@ -18,6 +18,7 @@ describe('loookmark.json seed data', () => {
       const tagTypes = await db.select().from(tagTypesTable)
       const tags = await db.select().from(tagsTable)
       const resourceTags = await db.select().from(resourceTagsTable)
+      const tagUrlRules = await db.select().from(tagUrlRulesTable)
 
       expect(users).toHaveLength(loookmarkData.users.length)
       expect(resources).toHaveLength(loookmarkData.resources.length)
@@ -25,6 +26,7 @@ describe('loookmark.json seed data', () => {
       expect(tagTypes).toHaveLength(loookmarkData.tagTypes.length)
       expect(tags).toHaveLength(loookmarkData.tags.length)
       expect(resourceTags).toHaveLength(loookmarkData.resourceTags.length)
+      expect(tagUrlRules).toHaveLength(loookmarkData.tagUrlRules.length)
     } finally {
       client.close()
     }

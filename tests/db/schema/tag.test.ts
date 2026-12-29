@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 
 import { resourcesTable } from '@/db/schema/resource'
-import { resourceTagsTable, tagsTable, tagTypesTable } from '@/db/schema/tag'
+import { resourceTagsTable, tagsTable, tagTypesTable, tagUrlRulesTable } from '@/db/schema/tag'
 import { usersTable } from '@/db/schema/user'
 import { seedData } from '@/db/seed'
 
@@ -352,6 +352,94 @@ describe('resource_tags_table', () => {
 
       const remaining = await db.select().from(resourceTagsTable)
       expect(remaining).toHaveLength(7)
+    } finally {
+      client.close()
+    }
+  })
+})
+
+describe('tag_url_rules_table', () => {
+  it('rejects duplicate (tag_id, domain)', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(tagUrlRulesTable).values({
+          id: 'tur-dup',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          tagId: 'tag-001',
+          domain: 'vuejs.org',
+        }),
+        /UNIQUE constraint failed: tag_url_rules_table\.tag_id, tag_url_rules_table\.domain/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('allows the same domain to match multiple tags', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      const matches = await db
+        .select()
+        .from(tagUrlRulesTable)
+        .where(eq(tagUrlRulesTable.domain, 'vuejs.org'))
+
+      expect(matches).toHaveLength(2)
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects inserting a rule for a non-existent tag', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(tagUrlRulesTable).values({
+          id: 'tur-missing-tag',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          tagId: 'tag-999',
+          domain: 'example.com',
+        }),
+        /FOREIGN KEY constraint failed/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('cascades delete from tags_table to tag_url_rules_table', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      // Delete tag-002 (TypeScript): removes tur-002 and tur-006
+      await db.delete(tagsTable).where(eq(tagsTable.id, 'tag-002'))
+
+      const remaining = await db.select().from(tagUrlRulesTable)
+      expect(remaining).toHaveLength(4)
+    } finally {
+      client.close()
+    }
+  })
+
+  it('cascades delete from tag_types_table through tags_table', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      // Delete tt-002 (Author): removes tag-003 (Anthony Fu) and tur-003
+      await db.delete(tagTypesTable).where(eq(tagTypesTable.id, 'tt-002'))
+
+      const remaining = await db.select().from(tagUrlRulesTable)
+      expect(remaining).toHaveLength(5)
     } finally {
       client.close()
     }

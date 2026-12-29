@@ -247,5 +247,49 @@
       "resourceId": "resource-008",
       "tagId": "tag-003"
     }
+  ],
+  "tagUrlRules": [
+    {
+      "id": "tur-001",
+      "createdAt": "2026-12-20T09:30:00.000Z",
+      "updatedAt": "2026-12-20T09:30:00.000Z",
+      "tagId": "tag-001",
+      "domain": "vuejs.org"
+    },
+    {
+      "id": "tur-002",
+      "createdAt": "2026-12-20T09:35:00.000Z",
+      "updatedAt": "2026-12-20T09:35:00.000Z",
+      "tagId": "tag-002",
+      "domain": "typescriptlang.org"
+    },
+    {
+      "id": "tur-003",
+      "createdAt": "2026-12-20T09:40:00.000Z",
+      "updatedAt": "2026-12-20T09:40:00.000Z",
+      "tagId": "tag-003",
+      "domain": "antfu.me"
+    },
+    {
+      "id": "tur-004",
+      "createdAt": "2026-12-20T09:45:00.000Z",
+      "updatedAt": "2026-12-20T09:45:00.000Z",
+      "tagId": "tag-004",
+      "domain": "supabase.com"
+    },
+    {
+      "id": "tur-005",
+      "createdAt": "2026-12-24T09:30:00.000Z",
+      "updatedAt": "2026-12-24T09:30:00.000Z",
+      "tagId": "tag-005",
+      "domain": "supabase.com"
+    },
+    {
+      "id": "tur-006",
+      "createdAt": "2026-12-20T09:50:00.000Z",
+      "updatedAt": "2026-12-20T09:50:00.000Z",
+      "tagId": "tag-002",
+      "domain": "vuejs.org"
+    }
   ]
 }
