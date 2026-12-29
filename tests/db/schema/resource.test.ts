@@ -41,6 +41,28 @@ describe('resources_table', () => {
     }
   })
 
+  it('rejects invalid status values', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await db.insert(usersTable).values(loookmarkData.users[0]!)
+
+      await expectCauseMessage(
+        db.insert(resourcesTable).values({
+          id: 'resource-invalid-status',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          url: 'https://example.com/invalid-status',
+          title: 'Invalid Status',
+          status: 'invalid' as typeof resourcesTable.$inferInsert.status,
+          userId: 'user-001',
+        }),
+        /CHECK constraint failed: resources_valid_status/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
   it('rejects duplicate url for the same user', async () => {
     const { db, client } = await createTestDb()
     try {

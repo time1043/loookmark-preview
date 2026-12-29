@@ -22,7 +22,13 @@ export const resourcesTable = sqliteTable(
       .notNull()
       .references(() => usersTable.id, { onDelete: 'cascade' }),
   },
-  (table) => [unique().on(table.userId, table.url)],
+  (table) => [
+    unique().on(table.userId, table.url),
+    check(
+      'resources_valid_status',
+      sql`${table.status} IN (${sql.raw(resourceStatus.map((s) => `'${s}'`).join(', '))})`,
+    ),
+  ],
 )
 
 // RLS
