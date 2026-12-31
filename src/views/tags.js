@@ -1,16 +1,20 @@
 import { data } from '../store/store.js'
-import { patchUI } from '../store/ui.js'
+import { patchUI, toggleTagFilter, ui } from '../store/ui.js'
 import { navigate } from '../lib/router.js'
 import { actions, esc } from '../lib/dom.js'
+import { icon } from '../lib/icons.js'
 import { TAG_TYPES } from '../data/schema.js'
 import { tagText } from '../components/card.js'
-import { tagUsage } from '../store/select.js'
+import { tagById, tagUsage } from '../store/select.js'
 
-/** Every tag, flat, grouped by type. A click opens the library filtered by it. */
+/** Every tag, flat, grouped by type. Toggles the global tag filter. */
 export function mountTags(el) {
   const render = () => {
     const d = data.get()
+    const u = ui.get()
     const usage = tagUsage(d)
+    const selectedSet = new Set(u.tagIds)
+    const selectedTags = u.tagIds.map((id) => tagById(d, id)).filter(Boolean)
     const sections = TAG_TYPES.map((type) => {
       const tags = d.tags
         .filter((t) => t.type === type.id)
@@ -25,36 +29,50 @@ export function mountTags(el) {
           </header>
           <div class="flex flex-wrap gap-1.5 p-3">
             ${tags
-              .map(
-                ({
-                  t,
-                  count,
-                }) => `<button data-action="tag" data-tag="${t.id}" class="pill text-muted transition-colors hover:border-accent/40 hover:text-accent">
-              <span class="text-fg">${esc(tagText(t))}</span>
+              .map(({ t, count }) => {
+                const active = selectedSet.has(t.id)
+                return `<button data-action="tag" data-tag="${t.id}" aria-pressed="${active}" class="pill transition-colors ${active ? 'border-accent/40 bg-accent-soft text-accent' : 'text-muted hover:border-accent/40 hover:text-accent'}">
+              <span class="${active ? '' : 'text-fg'}">${esc(tagText(t))}</span>
               <span class="tnum font-mono text-[11px] opacity-60">${count}</span>
-            </button>`,
-              )
+            </button>`
+              })
               .join('')}
           </div>
         </section>`
     }).join('')
 
     el.innerHTML = `
-      <div class="mb-5">
-        <h1 class="text-xl font-semibold tracking-tight">Tags</h1>
-        <p class="mt-0.5 font-mono text-xs text-muted">${d.tags.length} tags · flat, no folders</p>
+      <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-semibold tracking-tight">Tags</h1>
+          <p class="mt-0.5 font-mono text-xs text-muted">${d.tags.length} tags · flat, no folders</p>
+        </div>
+        ${
+          selectedTags.length
+            ? `<button data-action="open-library" class="btn border-accent/40 text-accent hover:bg-accent-soft">View in Library ${icon('arrowRight', 'h-3.5 w-3.5')}</button>`
+            : ''
+        }
       </div>
+      ${
+        selectedTags.length
+          ? `<div class="mb-5 flex flex-wrap items-center gap-1.5">
+              ${selectedTags.map((tag) => `<button data-action="remove-tag" data-tag="${tag.id}" class="pill border-accent/40 bg-accent-soft text-accent">${esc(tagText(tag))} ${icon('x', 'h-3 w-3')}</button>`).join('')}
+              ${selectedTags.length > 1 ? `<button data-action="clear-tags" class="px-1.5 font-mono text-[11px] text-muted transition-colors hover:text-fg">Clear tags</button>` : ''}
+            </div>`
+          : ''
+      }
       <div class="grid gap-4 md:grid-cols-2">${sections}</div>`
   }
 
   actions(el, {
-    tag: (ds) => {
-      patchUI({ tagIds: [ds.tag], status: 'all' })
-      navigate({ view: 'library', id: null })
-    },
+    tag: (ds) => toggleTagFilter(ds.tag),
+    'remove-tag': (ds) =>
+      patchUI({ tagIds: ui.get().tagIds.filter((id) => id !== ds.tag) }),
+    'clear-tags': () => patchUI({ tagIds: [] }),
+    'open-library': () => navigate({ view: 'library', id: null }),
   })
 
   render()
-  const unsub = data.subscribe(render)
-  return () => unsub()
+  const unsubs = [data.subscribe(render), ui.subscribe(render)]
+  return () => unsubs.forEach((f) => f())
 }
