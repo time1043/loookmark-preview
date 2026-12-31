@@ -500,9 +500,9 @@ export function mountGraph(el) {
     { passive: false },
   )
 
-  el.addEventListener('click', (e) => {
+  const onClick = (e) => {
     const btn = e.target.closest('[data-action]')
-    if (!btn) return
+    if (!btn || !el.contains(btn)) return
     switch (btn.dataset.action) {
       case 'zoom': {
         const rect = svg.getBoundingClientRect()
@@ -519,17 +519,20 @@ export function mountGraph(el) {
       case 'toggle-tags':
         showTags = !showTags
         patchUI({ graphTags: showTags })
+        syncPills()
         build()
         pendingFit = true
         break
       case 'toggle-archived':
         showArchived = !showArchived
         patchUI({ graphArchived: showArchived })
+        syncPills()
         build()
         pendingFit = true
         break
     }
-  })
+  }
+  el.addEventListener('click', onClick)
 
   // The Tailwind browser build styles new classes a tick after they land in the
   // DOM, so the stage has no real size yet at mount time: wait for the first
@@ -565,5 +568,6 @@ export function mountGraph(el) {
     cancelAnimationFrame(raf)
     ro.disconnect()
     unsub()
+    el.removeEventListener('click', onClick)
   }
 }
