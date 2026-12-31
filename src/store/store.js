@@ -5,7 +5,7 @@ import { createStore } from '../lib/emitter.js'
 import { nowISO, uid } from '../lib/util.js'
 import { normalizeUrl } from '../lib/url.js'
 
-const KEY = 'boookmark:data:v1'
+const KEY = 'loookmark:data:v1'
 
 /** @returns {import('../data/schema.js').Data | null} */
 function load() {
@@ -231,7 +231,7 @@ export const data = {
   importData(text) {
     const incoming = JSON.parse(text)
     if (!Array.isArray(incoming?.resources) || !Array.isArray(incoming?.tags)) {
-      throw new Error('Not a boookmark export')
+      throw new Error('Not a loookmark export')
     }
     /** @type {{ added: number, updated: number }} */
     const result = { added: 0, updated: 0 }

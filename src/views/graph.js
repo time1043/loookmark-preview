@@ -43,13 +43,8 @@ export function mountGraph(el) {
         </div>
       </div>
     </div>
-    <div id="graph-stage" class="relative h-[calc(100dvh-11rem)] min-h-[420px] touch-none overflow-hidden rounded-md border border-line select-none">
-      <svg class="block h-full w-full cursor-grab active:cursor-grabbing" role="img" aria-label="Relation graph">
-        <defs>
-          <marker id="graph-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0 0L10 5L0 10z" fill="var(--c-accent)"></path>
-          </marker>
-        </defs>
+    <div id="graph-stage" class="relative h-[calc(100dvh-16rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[360px] touch-none overflow-hidden rounded-md border border-line select-none md:h-[calc(100dvh-11rem)] md:min-h-[420px]">
+      <svg class="block h-full w-full touch-none cursor-grab active:cursor-grabbing" role="img" aria-label="Relation graph">
         <g class="graph-viewport">
           <g class="graph-edges"></g>
           <g class="graph-nodes"></g>
@@ -58,7 +53,7 @@ export function mountGraph(el) {
       <div class="pointer-events-none absolute bottom-3 left-3 flex flex-col gap-0.5 rounded-md bg-bg/80 px-2 py-1.5 font-mono text-[11px] text-muted backdrop-blur">
         <span class="flex items-center gap-1.5"><i class="inline-block h-2 w-2 rounded-full border border-fg bg-bg"></i>unread<i class="ml-2 inline-block h-2 w-2 rounded-full bg-accent"></i>doing</span>
         <span class="flex items-center gap-1.5"><i class="inline-block h-2 w-2 rounded-full bg-pass"></i>done<i class="ml-2 inline-block h-2 w-2 rounded-full bg-muted"></i>archived</span>
-        <span class="mt-1 flex items-center gap-1.5 border-t border-line pt-1"><i class="inline-block h-px w-3 bg-line"></i>tagged<i class="ml-2 text-accent">→</i>linked</span>
+        <span class="mt-1 flex items-center gap-1.5 border-t border-line pt-1"><i class="inline-block h-px w-3 bg-line"></i>tagged<i class="ml-2 inline-block h-px w-3 bg-accent"></i>linked</span>
       </div>
       <p class="pointer-events-none absolute right-3 top-3 hidden rounded bg-bg/80 px-1.5 py-0.5 font-mono text-[11px] text-muted opacity-70 sm:block">drag · scroll to zoom · click to open</p>
     </div>`
@@ -235,7 +230,6 @@ export function mountGraph(el) {
     for (const l of links) {
       const line = document.createElementNS(NS, 'line')
       line.setAttribute('class', `graph-edge graph-edge-${l.kind}`)
-      if (l.kind === 'rel') line.setAttribute('marker-end', 'url(#graph-arrow)')
       gEdges.append(line)
       l.el = line
     }
@@ -245,6 +239,9 @@ export function mountGraph(el) {
       g.dataset.id = n.id
       if (n.kind === 'res') {
         n.rad = clamp(5 + n.deg * 1.2, 5, 12)
+        const hit = document.createElementNS(NS, 'circle')
+        hit.setAttribute('class', 'graph-hit')
+        hit.setAttribute('r', Math.max(22, n.rad + 8))
         const circle = document.createElementNS(NS, 'circle')
         circle.setAttribute('r', n.rad)
         circle.setAttribute('fill', FILL[n.r.status])
@@ -254,7 +251,7 @@ export function mountGraph(el) {
         text.setAttribute('class', 'graph-label')
         text.setAttribute('y', n.rad + 13)
         text.textContent = shorten(n.r.title)
-        g.append(circle, text)
+        g.append(hit, circle, text)
       } else {
         const text = document.createElementNS(NS, 'text')
         text.setAttribute('class', 'graph-label graph-label-tag')
@@ -341,20 +338,10 @@ export function mountGraph(el) {
 
   function draw() {
     for (const l of links) {
-      let x2 = l.b.x
-      let y2 = l.b.y
-      if (l.kind === 'rel') {
-        // stop at the rim of the target so the arrowhead stays visible
-        const dx = l.b.x - l.a.x
-        const dy = l.b.y - l.a.y
-        const d = Math.hypot(dx, dy) || 1
-        x2 -= (dx / d) * (l.b.rad + 3)
-        y2 -= (dy / d) * (l.b.rad + 3)
-      }
       l.el.setAttribute('x1', l.a.x)
       l.el.setAttribute('y1', l.a.y)
-      l.el.setAttribute('x2', x2)
-      l.el.setAttribute('y2', y2)
+      l.el.setAttribute('x2', l.b.x)
+      l.el.setAttribute('y2', l.b.y)
     }
     for (const n of nodes)
       n.el.setAttribute('transform', `translate(${n.x} ${n.y})`)
@@ -384,6 +371,7 @@ export function mountGraph(el) {
   const pointers = new Map()
   let mode = null
   let dragNode = null
+  let dragStart = null
   let dragMoved = false
   let pinch = null
   let hoverNode = null
@@ -401,7 +389,11 @@ export function mountGraph(el) {
   }
 
   svg.addEventListener('pointerdown', (e) => {
-    svg.setPointerCapture(e.pointerId)
+    try {
+      svg.setPointerCapture(e.pointerId)
+    } catch {
+      // some mobile browsers / synthetic events reject pointer capture
+    }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (pointers.size === 2) {
       const [p1, p2] = [...pointers.values()]
@@ -415,6 +407,8 @@ export function mountGraph(el) {
       }
       if (dragNode) dragNode.fixed = false
       dragNode = null
+      dragStart = null
+      hover(null)
       mode = 'pinch'
       return
     }
@@ -422,6 +416,7 @@ export function mountGraph(el) {
     if (g) {
       mode = 'drag'
       dragMoved = false
+      dragStart = { x: e.clientX, y: e.clientY, pointerType: e.pointerType }
       dragNode = byId.get(g.dataset.id) ?? null
       if (dragNode) dragNode.fixed = true
     } else {
@@ -431,6 +426,7 @@ export function mountGraph(el) {
 
   svg.addEventListener('pointermove', (e) => {
     if (!pointers.has(e.pointerId)) {
+      if (e.pointerType === 'touch') return
       const g = e.target.closest('g.graph-node')
       hover(g ? byId.get(g.dataset.id) : null)
       return
@@ -458,7 +454,14 @@ export function mountGraph(el) {
     const dx = e.clientX - prev.x
     const dy = e.clientY - prev.y
     if (mode === 'drag' && dragNode) {
-      dragMoved = true
+      if (!dragMoved && dragStart) {
+        const threshold = dragStart.pointerType === 'touch' ? 14 : 8
+        if (Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) < threshold) {
+          return
+        }
+        dragMoved = true
+      }
+      hover(dragNode)
       const w = world(e.clientX, e.clientY)
       dragNode.x = w.x
       dragNode.y = w.y
@@ -472,12 +475,17 @@ export function mountGraph(el) {
   })
 
   const up = (e) => {
+    const cancelled = e.type === 'pointercancel'
     pointers.delete(e.pointerId)
     if (mode === 'drag' && dragNode) {
+      const clicked = !cancelled && !dragMoved ? dragNode : null
+      const moved = dragMoved
       dragNode.fixed = false
-      if (!dragMoved && dragNode.kind === 'res') navigate({ id: dragNode.id })
       dragNode = null
-      reheat(0.2)
+      dragStart = null
+      if (clicked?.kind === 'res') navigate({ view: 'graph', id: clicked.id })
+      else if (moved) reheat(0.2)
+      if (e.pointerType === 'touch') hover(null)
     }
     if (pointers.size < 2) pinch = null
     if (!pointers.size) mode = null
@@ -500,9 +508,9 @@ export function mountGraph(el) {
     { passive: false },
   )
 
-  el.addEventListener('click', (e) => {
+  const onClick = (e) => {
     const btn = e.target.closest('[data-action]')
-    if (!btn) return
+    if (!btn || !el.contains(btn)) return
     switch (btn.dataset.action) {
       case 'zoom': {
         const rect = svg.getBoundingClientRect()
@@ -519,17 +527,20 @@ export function mountGraph(el) {
       case 'toggle-tags':
         showTags = !showTags
         patchUI({ graphTags: showTags })
+        syncPills()
         build()
         pendingFit = true
         break
       case 'toggle-archived':
         showArchived = !showArchived
         patchUI({ graphArchived: showArchived })
+        syncPills()
         build()
         pendingFit = true
         break
     }
-  })
+  }
+  el.addEventListener('click', onClick)
 
   // The Tailwind browser build styles new classes a tick after they land in the
   // DOM, so the stage has no real size yet at mount time: wait for the first
@@ -565,5 +576,6 @@ export function mountGraph(el) {
     cancelAnimationFrame(raf)
     ro.disconnect()
     unsub()
+    el.removeEventListener('click', onClick)
   }
 }

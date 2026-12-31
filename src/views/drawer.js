@@ -38,6 +38,7 @@ export function mountDrawer(root) {
   const mq = window.matchMedia('(min-width: 768px)')
 
   let shownId = null
+  let openedAt = 0
   /** current text of the "link a resource" search */
   let linkQuery = ''
   const r = () => data.get().resources.find((x) => x.id === shownId)
@@ -102,12 +103,12 @@ export function mountDrawer(root) {
 
   const OPEN = `data-action="open" data-id`
 
-  const linkRow = (d, x, dir) => `
+  const linkRow = (d, x) => `
     <li class="group/row flex items-center gap-2 rounded-md border border-line p-1.5 transition-colors hover:bg-active">
       ${thumb(d, x, 'aspect-video w-14 cursor-pointer', `${OPEN}="${x.id}"`)}
       <div class="min-w-0 flex-1">
         <button data-action="open" data-id="${x.id}" class="block w-full truncate text-left text-[13px] transition-colors hover:text-accent">${esc(x.title)}</button>
-        <p class="font-mono text-[11px] text-muted">${dir === 'out' ? '→ linked' : '← linked from'}</p>
+        <p class="font-mono text-[11px] text-muted">linked</p>
       </div>
       ${statusIcon(x.status, `h-3.5 w-3.5 shrink-0 ${STATUS_COLOR[x.status]}`)}
       <button data-action="unlink" data-id="${x.id}" class="shrink-0 opacity-30 transition-opacity hover:opacity-100 group-hover/row:opacity-70" aria-label="Unlink">${icon('x', 'h-3.5 w-3.5')}</button>
@@ -153,7 +154,7 @@ export function mountDrawer(root) {
     return `
       ${
         linked.length
-          ? `<ul class="flex flex-col gap-1">${linked.map(({ resource: x, dir }) => linkRow(d, x, dir)).join('')}</ul>`
+          ? `<ul class="flex flex-col gap-1">${linked.map(({ resource: x }) => linkRow(d, x)).join('')}</ul>`
           : `<p class="text-xs text-muted">Not linked yet. Part 2 to part 1, a video to its repo…</p>`
       }
       ${
@@ -357,6 +358,7 @@ export function mountDrawer(root) {
       if (switching) linkQuery = ''
       render()
       if (opening) {
+        openedAt = performance.now()
         backdrop.classList.remove('hidden')
         panel.classList.remove('hidden')
         void panel.offsetWidth // commit the translated state before animating in
@@ -379,7 +381,11 @@ export function mountDrawer(root) {
     }
   }
 
-  backdrop.addEventListener('click', close)
+  backdrop.addEventListener('click', () => {
+    // Ignore the synthetic click emitted right after a touch pointerup that opened the drawer.
+    if (performance.now() - openedAt < 350) return
+    close()
+  })
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && shownId && !ui.get().dialog) close()
   })

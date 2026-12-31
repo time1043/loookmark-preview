@@ -1,4 +1,4 @@
-const KEY = 'boookmark:theme'
+const KEY = 'loookmark:theme'
 
 export const isDark = () => document.documentElement.classList.contains('dark')
 

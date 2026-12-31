@@ -36,7 +36,7 @@ export function mountShell(root) {
     .map(
       ([view, [label]]) => `
         <button data-action="nav" data-view="${view}" data-nav="${view}" class="flex flex-1 flex-col items-center gap-0.5 py-2 text-muted transition-colors">
-          ${icon(view, 'h-5 w-5')}
+          ${icon(view === 'tags' ? 'tag' : view, 'h-5 w-5')}
           <span class="font-mono text-[10px] leading-3">${label}</span>
         </button>`,
     )
@@ -45,7 +45,7 @@ export function mountShell(root) {
   root.innerHTML = `
     <header class="sticky top-0 z-40 border-b border-line bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 md:px-6">
-        <a href="#/" data-action="nav" data-view="library" class="shrink-0 text-sm font-semibold tracking-tight">b<span class="text-accent">oo</span>okmark</a>
+        <a href="#/" data-action="nav" data-view="library" class="shrink-0 text-sm font-semibold tracking-tight">l<span class="text-accent">ooo</span>kmark</a>
         <nav class="hidden items-center gap-4 md:flex">${navButtons}</nav>
         <div id="search-wrap" class="${SEARCH_CLOSED}">
           <label class="flex h-8 w-full items-center gap-2 rounded-md border border-line px-2 transition-colors focus-within:border-accent">
@@ -74,12 +74,16 @@ export function mountShell(root) {
   const searchWrap = root.querySelector('#search-wrap')
   const viewEl = root.querySelector('#view')
 
+  let currentView = null
   let cleanup = null
   const renderView = () => {
     const { view } = route.get()
+    if (view === currentView) return
+    currentView = view
     cleanup?.()
-    viewEl.innerHTML = ''
-    cleanup = VIEWS[view][1](viewEl)
+    const host = document.createElement('div')
+    viewEl.replaceChildren(host)
+    cleanup = VIEWS[view][1](host)
     root.querySelectorAll('[data-nav]').forEach((el) => {
       const active = el.dataset.nav === view
       el.classList.toggle('opacity-100', active)

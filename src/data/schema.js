@@ -1,5 +1,5 @@
 /**
- * Data model of boookmark.
+ * Data model of loookmark.
  *
  * The JSDoc types below mirror the target database schema (Supabase) one-to-one,
  * so the localStorage store of this prototype can later be swapped for real

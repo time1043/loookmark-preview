@@ -53,7 +53,7 @@ export function mountMenu(root) {
       const blob = new Blob([data.exportData()], { type: 'application/json' })
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
-      a.download = `boookmark-${new Date().toISOString().slice(0, 10)}.json`
+      a.download = `loookmark-${new Date().toISOString().slice(0, 10)}.json`
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 1000)
       close()
@@ -88,7 +88,7 @@ export function mountMenu(root) {
         'pass',
       )
     } catch {
-      toast('Not a boookmark export', 'fail')
+      toast('Not a loookmark export', 'fail')
     }
   })
 

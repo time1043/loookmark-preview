@@ -49,7 +49,7 @@ export function mountTags(el) {
 
   actions(el, {
     tag: (ds) => {
-      patchUI({ tagId: ds.tag, status: 'all' })
+      patchUI({ tagIds: [ds.tag], status: 'all' })
       navigate({ view: 'library', id: null })
     },
   })

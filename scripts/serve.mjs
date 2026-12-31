@@ -60,7 +60,7 @@ createServer(async (req, res) => {
     res.end('Not found')
   }
 }).listen(port, host, () => {
-  console.log(`boookmark  →  http://localhost:${port}`)
+  console.log(`loookmark  →  http://localhost:${port}`)
   if (host === '0.0.0.0') {
     for (const nets of Object.values(networkInterfaces())) {
       for (const n of nets ?? []) {

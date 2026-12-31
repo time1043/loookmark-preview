@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "boookmark",
-  "short_name": "boookmark",
+  "name": "loookmark",
+  "short_name": "loookmark",
   "description": "Save links in seconds, decide what to watch in seconds.",
   "lang": "en",
   "start_url": "./",
