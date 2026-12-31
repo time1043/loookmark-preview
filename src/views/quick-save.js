@@ -111,7 +111,7 @@ export function mountQuickSave(root) {
         tags: tags.value,
         coverUrl: coverFor(normalizeUrl(url.value)),
       })
-      patchUI({ dialog: null, status: 'all', tagId: null, q: '' })
+      patchUI({ dialog: null, status: 'all', tagIds: [], q: '' })
       navigate({ view: 'library', id: null })
       toast('Saved', 'pass')
       setTimeout(() => navigate({ id: resource.id }), 250)

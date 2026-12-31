@@ -94,7 +94,7 @@ function matchesQuery(d, r, needle) {
  */
 export function filterResources(
   d,
-  { status = 'all', tagId = null, q = '' } = {},
+  { status = 'all', tagIds = [], q = '' } = {},
 ) {
   const needle = q.trim().toLowerCase()
   return d.resources
@@ -102,9 +102,11 @@ export function filterResources(
       if (status === 'all' ? r.status === 'archived' : r.status !== status)
         return false
       if (
-        tagId &&
-        !d.resourceTags.some(
-          (rt) => rt.resourceId === r.id && rt.tagId === tagId,
+        tagIds.length &&
+        !tagIds.every((tagId) =>
+          d.resourceTags.some(
+            (rt) => rt.resourceId === r.id && rt.tagId === tagId,
+          ),
         )
       )
         return false

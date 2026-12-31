@@ -5,7 +5,7 @@ const LAYOUT_KEY = 'loookmark:layout'
 /** UI state that is not part of the data: filters, layout, dialogs. */
 export const ui = createStore({
   status: 'all',
-  tagId: null,
+  tagIds: [],
   q: '',
   layout: readLayout(),
   searchOpen: false,
@@ -16,6 +16,15 @@ export const ui = createStore({
 })
 
 export const patchUI = (patch) => ui.set((u) => ({ ...u, ...patch }))
+
+export function toggleTagFilter(id) {
+  ui.set((u) => ({
+    ...u,
+    tagIds: u.tagIds.includes(id)
+      ? u.tagIds.filter((x) => x !== id)
+      : [...u.tagIds, id],
+  }))
+}
 
 export function setLayout(layout) {
   patchUI({ layout })

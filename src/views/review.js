@@ -56,7 +56,7 @@ export function mountReview(el) {
   actions(el, {
     open: (ds) => navigate({ id: ds.id }),
     tag: (ds) => {
-      patchUI({ tagId: ds.tag, status: 'all' })
+      patchUI({ tagIds: [ds.tag], status: 'all' })
       navigate({ view: 'library', id: null })
     },
   })
