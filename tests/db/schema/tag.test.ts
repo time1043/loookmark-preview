@@ -241,6 +241,27 @@ describe('tags_table', () => {
     }
   })
 
+  it('rejects inserting a tag referencing another user tag type', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(tagsTable).values({
+          id: 'tag-cross-user-type',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          name: 'Rust',
+          tagTypeId: 'tt-005',
+          userId: 'user-001',
+        }),
+        /FOREIGN KEY constraint failed/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
   it('cascades delete from users_table to tags_table', async () => {
     const { db, client } = await createTestDb()
     try {

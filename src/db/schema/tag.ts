@@ -1,4 +1,4 @@
-import { index, primaryKey, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core'
+import { foreignKey, index, primaryKey, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core'
 
 import { resourcesTable } from './resource'
 import { usersTable } from './user'
@@ -17,7 +17,10 @@ export const tagTypesTable = sqliteTable(
       .notNull()
       .references(() => usersTable.id, { onDelete: 'cascade' }),
   },
-  (table) => [unique().on(table.userId, table.name, table.prefix)],
+  (table) => [
+    unique().on(table.userId, table.name, table.prefix),
+    unique().on(table.userId, table.id),
+  ],
 )
 
 export const tagsTable = sqliteTable(
@@ -29,9 +32,7 @@ export const tagsTable = sqliteTable(
 
     name: text().notNull(),
 
-    tagTypeId: text('tag_type_id')
-      .notNull()
-      .references(() => tagTypesTable.id, { onDelete: 'cascade' }),
+    tagTypeId: text('tag_type_id').notNull(),
     userId: text('user_id')
       .notNull()
       .references(() => usersTable.id, { onDelete: 'cascade' }),
@@ -39,6 +40,10 @@ export const tagsTable = sqliteTable(
   (table) => [
     unique().on(table.userId, table.tagTypeId, table.name),
     index('tags_tag_type_idx').on(table.tagTypeId),
+    foreignKey({
+      columns: [table.userId, table.tagTypeId],
+      foreignColumns: [tagTypesTable.userId, tagTypesTable.id],
+    }).onDelete('cascade'),
   ],
 )
 
