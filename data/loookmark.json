@@ -1,5 +1,5 @@
 {
-  "version": "0.0.3",
+  "version": "0.0.4",
   "tables": {
     "resources": [
       {
@@ -9,15 +9,6 @@
         "coverUrl": "https://i1.hdslb.com/bfs/archive/54bc89a1efd54f9f36d6a73c4aa889e91d83fdf6.jpg",
         "durationSeconds": 2520,
         "status": "in_progress",
-        "reflections": [
-          {
-            "id": "r_vapor_n0",
-            "title": "为什么看",
-            "content": "去掉虚拟 DOM，按需精确更新。看完决定要不要在 side project 里试 core-vapor。",
-            "createdAt": "2026-12-27T16:00:00.000Z"
-          }
-        ],
-        "completedAt": null,
         "createdAt": "2026-12-27T22:00:00.000Z",
         "updatedAt": "2026-12-28T02:48:00.000Z"
       },
@@ -28,8 +19,6 @@
         "coverUrl": "https://i1.hdslb.com/bfs/archive/1da4808871c12592c67be32f5444799f892aae04.jpg",
         "durationSeconds": 3180,
         "status": "unread",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-12-27T20:48:00.000Z",
         "updatedAt": "2026-12-27T20:48:00.000Z"
       },
@@ -40,15 +29,6 @@
         "coverUrl": "https://i1.hdslb.com/bfs/archive/5e6cd848469320aeb1fea65daddd539b7b1bcaa9.jpg",
         "durationSeconds": 960,
         "status": "completed",
-        "reflections": [
-          {
-            "id": "r_ts71_n0",
-            "title": "结论",
-            "content": "TS 7 是 Go 重写的原生编译器，卖点是 10x 速度。跟进 tsgo。",
-            "createdAt": "2026-12-25T04:00:00.000Z"
-          }
-        ],
-        "completedAt": "2026-12-25T04:00:00.000Z",
         "createdAt": "2026-12-19T04:00:00.000Z",
         "updatedAt": "2026-12-25T04:00:00.000Z"
       },
@@ -59,8 +39,6 @@
         "coverUrl": null,
         "durationSeconds": 120,
         "status": "unread",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-12-28T03:48:28.800Z",
         "updatedAt": "2026-12-28T03:48:28.800Z"
       },
@@ -71,15 +49,6 @@
         "coverUrl": "https://i1.hdslb.com/bfs/archive/9bfe5da240c7e06157023f0babadc47652d8b25a.jpg",
         "durationSeconds": 14400,
         "status": "in_progress",
-        "reflections": [
-          {
-            "id": "r_master_1_n0",
-            "title": "进度",
-            "content": "看到第 4 章，Composition API 部分可以跳过。",
-            "createdAt": "2026-12-24T04:00:00.000Z"
-          }
-        ],
-        "completedAt": null,
         "createdAt": "2026-12-14T04:00:00.000Z",
         "updatedAt": "2026-12-24T04:00:00.000Z"
       },
@@ -90,8 +59,6 @@
         "coverUrl": "https://i1.hdslb.com/bfs/archive/9bfe5da240c7e06157023f0babadc47652d8b25a.jpg",
         "durationSeconds": 12600,
         "status": "unread",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-12-14T04:00:00.000Z",
         "updatedAt": "2026-12-14T04:00:00.000Z"
       },
@@ -102,8 +69,6 @@
         "coverUrl": "https://opengraph.githubassets.com/1/vuejs/core-vapor",
         "durationSeconds": null,
         "status": "unread",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-12-22T04:00:00.000Z",
         "updatedAt": "2026-12-22T04:00:00.000Z"
       },
@@ -114,8 +79,6 @@
         "coverUrl": "https://opengraph.githubassets.com/1/microsoft/typescript-go",
         "durationSeconds": null,
         "status": "unread",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-12-20T04:00:00.000Z",
         "updatedAt": "2026-12-20T04:00:00.000Z"
       },
@@ -126,15 +89,6 @@
         "coverUrl": "https://opengraph.githubassets.com/1/colinhacks/zod",
         "durationSeconds": null,
         "status": "completed",
-        "reflections": [
-          {
-            "id": "r_zod_n0",
-            "title": "",
-            "content": "zod 4 的 API 变化：error.custom、更好的 tree shaking。",
-            "createdAt": "2026-12-08T04:00:00.000Z"
-          }
-        ],
-        "completedAt": "2026-12-08T04:00:00.000Z",
         "createdAt": "2026-11-18T04:00:00.000Z",
         "updatedAt": "2026-12-08T04:00:00.000Z"
       },
@@ -145,8 +99,6 @@
         "coverUrl": null,
         "durationSeconds": 480,
         "status": "completed",
-        "reflections": [],
-        "completedAt": "2026-11-28T04:00:00.000Z",
         "createdAt": "2026-11-25T04:00:00.000Z",
         "updatedAt": "2026-11-28T04:00:00.000Z"
       },
@@ -157,8 +109,6 @@
         "coverUrl": null,
         "durationSeconds": 360,
         "status": "archived",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-10-19T04:00:00.000Z",
         "updatedAt": "2026-11-13T04:00:00.000Z"
       },
@@ -169,15 +119,6 @@
         "coverUrl": null,
         "durationSeconds": 600,
         "status": "completed",
-        "reflections": [
-          {
-            "id": "r_vite5_n0",
-            "title": "",
-            "content": "Rollup 4 带来的性能提升，dev server 冷启动明显变快。",
-            "createdAt": "2026-10-29T04:00:00.000Z"
-          }
-        ],
-        "completedAt": "2026-10-29T04:00:00.000Z",
         "createdAt": "2026-10-27T04:00:00.000Z",
         "updatedAt": "2026-10-29T04:00:00.000Z"
       },
@@ -188,8 +129,6 @@
         "coverUrl": "https://opengraph.githubassets.com/1/vitest-dev/vitest",
         "durationSeconds": null,
         "status": "unread",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-12-23T04:00:00.000Z",
         "updatedAt": "2026-12-23T04:00:00.000Z"
       },
@@ -200,8 +139,6 @@
         "coverUrl": "https://opengraph.githubassets.com/1/unocss/unocss",
         "durationSeconds": null,
         "status": "unread",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-12-23T16:00:00.000Z",
         "updatedAt": "2026-12-23T16:00:00.000Z"
       },
@@ -212,8 +149,6 @@
         "coverUrl": "https://opengraph.githubassets.com/1/vuejs/pinia",
         "durationSeconds": null,
         "status": "unread",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-12-25T04:00:00.000Z",
         "updatedAt": "2026-12-25T04:00:00.000Z"
       },
@@ -224,8 +159,6 @@
         "coverUrl": "https://opengraph.githubassets.com/1/vuejs/devtools",
         "durationSeconds": null,
         "status": "unread",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-12-07T04:00:00.000Z",
         "updatedAt": "2026-12-07T04:00:00.000Z"
       },
@@ -236,8 +169,6 @@
         "coverUrl": null,
         "durationSeconds": 300,
         "status": "unread",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-12-12T04:00:00.000Z",
         "updatedAt": "2026-12-12T04:00:00.000Z"
       },
@@ -248,8 +179,6 @@
         "coverUrl": null,
         "durationSeconds": 240,
         "status": "unread",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-12-28T03:16:48.000Z",
         "updatedAt": "2026-12-28T03:16:48.000Z"
       },
@@ -260,10 +189,70 @@
         "coverUrl": null,
         "durationSeconds": 540,
         "status": "archived",
-        "reflections": [],
-        "completedAt": null,
         "createdAt": "2026-08-30T04:00:00.000Z",
         "updatedAt": "2026-09-29T04:00:00.000Z"
+      }
+    ],
+    "resourceRelations": [
+      {
+        "resourceAId": "r_vapor",
+        "resourceBId": "r_vue_future",
+        "createdAt": "2026-12-27T23:00:00.000Z"
+      },
+      {
+        "resourceAId": "r_master_1",
+        "resourceBId": "r_master_2",
+        "createdAt": "2026-12-14T05:00:00.000Z"
+      },
+      {
+        "resourceAId": "r_ts71",
+        "resourceBId": "r_tsgo",
+        "createdAt": "2026-12-20T05:00:00.000Z"
+      },
+      {
+        "resourceAId": "r_colin_post",
+        "resourceBId": "r_zod",
+        "createdAt": "2026-12-28T04:48:28.800Z"
+      },
+      {
+        "resourceAId": "r_core_vapor",
+        "resourceBId": "r_vapor",
+        "createdAt": "2026-12-27T23:00:00.000Z"
+      },
+      {
+        "resourceAId": "r_vite5",
+        "resourceBId": "r_voidzero",
+        "createdAt": "2026-12-28T04:16:48.000Z"
+      }
+    ],
+    "tagTypes": [
+      {
+        "id": "topic",
+        "name": "Topic",
+        "prefix": "#",
+        "createdAt": "2026-08-30T04:00:00.000Z",
+        "updatedAt": "2026-08-30T04:00:00.000Z"
+      },
+      {
+        "id": "people",
+        "name": "People",
+        "prefix": "@",
+        "createdAt": "2026-08-30T04:00:00.000Z",
+        "updatedAt": "2026-08-30T04:00:00.000Z"
+      },
+      {
+        "id": "format",
+        "name": "Format",
+        "prefix": "",
+        "createdAt": "2026-08-30T04:00:00.000Z",
+        "updatedAt": "2026-08-30T04:00:00.000Z"
+      },
+      {
+        "id": "source",
+        "name": "Source",
+        "prefix": "",
+        "createdAt": "2026-08-30T04:00:00.000Z",
+        "updatedAt": "2026-08-30T04:00:00.000Z"
       }
     ],
     "tags": [
@@ -420,36 +409,6 @@
         "tagTypeId": "people",
         "createdAt": "2026-12-12T04:00:00.000Z",
         "updatedAt": "2026-12-12T04:00:00.000Z"
-      }
-    ],
-    "tagTypes": [
-      {
-        "id": "topic",
-        "name": "Topic",
-        "prefix": "#",
-        "createdAt": "2026-08-30T04:00:00.000Z",
-        "updatedAt": "2026-08-30T04:00:00.000Z"
-      },
-      {
-        "id": "people",
-        "name": "People",
-        "prefix": "@",
-        "createdAt": "2026-08-30T04:00:00.000Z",
-        "updatedAt": "2026-08-30T04:00:00.000Z"
-      },
-      {
-        "id": "format",
-        "name": "Format",
-        "prefix": "",
-        "createdAt": "2026-08-30T04:00:00.000Z",
-        "updatedAt": "2026-08-30T04:00:00.000Z"
-      },
-      {
-        "id": "source",
-        "name": "Source",
-        "prefix": "",
-        "createdAt": "2026-08-30T04:00:00.000Z",
-        "updatedAt": "2026-08-30T04:00:00.000Z"
       }
     ],
     "resourceTags": [
@@ -819,36 +778,147 @@
         "createdAt": "2026-08-30T04:00:00.000Z"
       }
     ],
-    "resourceRelations": [
+    "tagUrlRules": [
       {
-        "resourceAId": "r_vapor",
-        "resourceBId": "r_vue_future",
-        "createdAt": "2026-12-27T23:00:00.000Z"
+        "id": "tur_bilibili",
+        "tagId": "t_bilibili",
+        "domain": "bilibili.com",
+        "createdAt": "2026-08-30T04:00:00.000Z",
+        "updatedAt": "2026-08-30T04:00:00.000Z"
       },
       {
-        "resourceAId": "r_master_1",
-        "resourceBId": "r_master_2",
-        "createdAt": "2026-12-14T05:00:00.000Z"
+        "id": "tur_b23",
+        "tagId": "t_bilibili",
+        "domain": "b23.tv",
+        "createdAt": "2026-08-30T04:00:00.000Z",
+        "updatedAt": "2026-08-30T04:00:00.000Z"
       },
       {
-        "resourceAId": "r_ts71",
-        "resourceBId": "r_tsgo",
-        "createdAt": "2026-12-20T05:00:00.000Z"
+        "id": "tur_youtube",
+        "tagId": "t_youtube",
+        "domain": "youtube.com",
+        "createdAt": "2026-08-30T04:00:00.000Z",
+        "updatedAt": "2026-08-30T04:00:00.000Z"
       },
       {
-        "resourceAId": "r_colin_post",
-        "resourceBId": "r_zod",
-        "createdAt": "2026-12-28T04:48:28.800Z"
+        "id": "tur_youtu_be",
+        "tagId": "t_youtube",
+        "domain": "youtu.be",
+        "createdAt": "2026-08-30T04:00:00.000Z",
+        "updatedAt": "2026-08-30T04:00:00.000Z"
       },
       {
-        "resourceAId": "r_core_vapor",
-        "resourceBId": "r_vapor",
-        "createdAt": "2026-12-27T23:00:00.000Z"
+        "id": "tur_x",
+        "tagId": "t_x",
+        "domain": "x.com",
+        "createdAt": "2026-08-30T04:00:00.000Z",
+        "updatedAt": "2026-08-30T04:00:00.000Z"
       },
       {
-        "resourceAId": "r_vite5",
-        "resourceBId": "r_voidzero",
-        "createdAt": "2026-12-28T04:16:48.000Z"
+        "id": "tur_twitter",
+        "tagId": "t_x",
+        "domain": "twitter.com",
+        "createdAt": "2026-08-30T04:00:00.000Z",
+        "updatedAt": "2026-08-30T04:00:00.000Z"
+      },
+      {
+        "id": "tur_github",
+        "tagId": "t_github",
+        "domain": "github.com",
+        "createdAt": "2026-08-30T04:00:00.000Z",
+        "updatedAt": "2026-08-30T04:00:00.000Z"
+      }
+    ],
+    "notes": [
+      {
+        "id": "r_vapor_n0",
+        "title": "为什么看",
+        "content": "去掉虚拟 DOM，按需精确更新。看完决定要不要在 side project 里试 core-vapor。",
+        "resourceId": "r_vapor",
+        "createdAt": "2026-12-27T16:00:00.000Z",
+        "updatedAt": "2026-12-27T16:00:00.000Z"
+      },
+      {
+        "id": "r_ts71_n0",
+        "title": "结论",
+        "content": "TS 7 是 Go 重写的原生编译器，卖点是 10x 速度。跟进 tsgo。",
+        "resourceId": "r_ts71",
+        "createdAt": "2026-12-25T04:00:00.000Z",
+        "updatedAt": "2026-12-25T04:00:00.000Z"
+      },
+      {
+        "id": "r_master_1_n0",
+        "title": "进度",
+        "content": "看到第 4 章，Composition API 部分可以跳过。",
+        "resourceId": "r_master_1",
+        "createdAt": "2026-12-24T04:00:00.000Z",
+        "updatedAt": "2026-12-24T04:00:00.000Z"
+      },
+      {
+        "id": "r_zod_n0",
+        "title": "",
+        "content": "zod 4 的 API 变化：error.custom、更好的 tree shaking。",
+        "resourceId": "r_zod",
+        "createdAt": "2026-12-08T04:00:00.000Z",
+        "updatedAt": "2026-12-08T04:00:00.000Z"
+      },
+      {
+        "id": "r_vite5_n0",
+        "title": "",
+        "content": "Rollup 4 带来的性能提升，dev server 冷启动明显变快。",
+        "resourceId": "r_vite5",
+        "createdAt": "2026-10-29T04:00:00.000Z",
+        "updatedAt": "2026-10-29T04:00:00.000Z"
+      }
+    ],
+    "resourceSessions": [
+      {
+        "id": "r_vapor_s0",
+        "resourceId": "r_vapor",
+        "startedAt": "2026-12-28T02:48:00.000Z",
+        "completedAt": null,
+        "createdAt": "2026-12-28T02:48:00.000Z",
+        "updatedAt": "2026-12-28T02:48:00.000Z"
+      },
+      {
+        "id": "r_ts71_s0",
+        "resourceId": "r_ts71",
+        "startedAt": "2026-12-19T04:00:00.000Z",
+        "completedAt": "2026-12-25T04:00:00.000Z",
+        "createdAt": "2026-12-19T04:00:00.000Z",
+        "updatedAt": "2026-12-25T04:00:00.000Z"
+      },
+      {
+        "id": "r_master_1_s0",
+        "resourceId": "r_master_1",
+        "startedAt": "2026-12-24T04:00:00.000Z",
+        "completedAt": null,
+        "createdAt": "2026-12-24T04:00:00.000Z",
+        "updatedAt": "2026-12-24T04:00:00.000Z"
+      },
+      {
+        "id": "r_zod_s0",
+        "resourceId": "r_zod",
+        "startedAt": "2026-11-18T04:00:00.000Z",
+        "completedAt": "2026-12-08T04:00:00.000Z",
+        "createdAt": "2026-11-18T04:00:00.000Z",
+        "updatedAt": "2026-12-08T04:00:00.000Z"
+      },
+      {
+        "id": "r_antfu_prettier_s0",
+        "resourceId": "r_antfu_prettier",
+        "startedAt": "2026-11-25T04:00:00.000Z",
+        "completedAt": "2026-11-28T04:00:00.000Z",
+        "createdAt": "2026-11-25T04:00:00.000Z",
+        "updatedAt": "2026-11-28T04:00:00.000Z"
+      },
+      {
+        "id": "r_vite5_s0",
+        "resourceId": "r_vite5",
+        "startedAt": "2026-10-27T04:00:00.000Z",
+        "completedAt": "2026-10-29T04:00:00.000Z",
+        "createdAt": "2026-10-27T04:00:00.000Z",
+        "updatedAt": "2026-10-29T04:00:00.000Z"
       }
     ]
   }

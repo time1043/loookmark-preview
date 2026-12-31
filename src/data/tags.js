@@ -49,37 +49,47 @@ export function parseTagInput(input) {
     .map(resolveTagType)
 }
 
-/** Guess format + source tags from a URL, used by quick save as defaults. */
-export function guessTags(url) {
+/**
+ * Guess source (from tagUrlRules table) + format tags from a URL, used by quick save.
+ * @param {string} url
+ * @param {import('./schema.js').TagUrlRule[]} [tagUrlRules]
+ * @param {import('./schema.js').Tag[]} [allTags]
+ */
+export function guessTags(url, tagUrlRules = [], allTags = []) {
   let host = ''
   let path = ''
   try {
     const u = new URL(url)
-    host = u.hostname.replace(/^www\./, '')
+    host = u.hostname.replace(/^www\./, '').toLowerCase()
     path = u.pathname
   } catch {
     return []
   }
   const tags = []
-  const has = (...s) => s.some((x) => host === x || host.endsWith('.' + x))
-  if (has('bilibili.com', 'b23.tv'))
-    tags.push({ name: 'Bilibili', tagTypeId: 'source' })
-  else if (has('youtube.com', 'youtu.be'))
-    tags.push({ name: 'YouTube', tagTypeId: 'source' })
-  else if (has('x.com', 'twitter.com'))
-    tags.push({ name: 'X', tagTypeId: 'source' })
-  else if (has('github.com')) tags.push({ name: 'GitHub', tagTypeId: 'source' })
+  const seen = new Set()
+  const byId = new Map(allTags.map((t) => [t.id, t]))
+  for (const rule of tagUrlRules) {
+    const domain = rule.domain.toLowerCase()
+    if (host === domain || host.endsWith('.' + domain)) {
+      const tag = byId.get(rule.tagId)
+      if (tag && !seen.has(tag.id)) {
+        seen.add(tag.id)
+        tags.push({ name: tag.name, tagTypeId: tag.tagTypeId })
+      }
+    }
+  }
 
-  if (tags[0]?.name === 'X' && /\/status\//.test(path)) {
+  const source = tags.find((t) => t.tagTypeId === 'source')?.name
+  if (source === 'X' && /\/status\//.test(path)) {
     tags.push({ name: 'Post', tagTypeId: 'format' })
   } else if (
-    tags[0]?.name === 'GitHub' &&
+    source === 'GitHub' &&
     path.split('/').filter(Boolean).length >= 2
   ) {
     tags.push({ name: 'Repo', tagTypeId: 'format' })
   } else if (
-    (tags[0]?.name === 'Bilibili' && /\/video\//.test(path)) ||
-    tags[0]?.name === 'YouTube'
+    (source === 'Bilibili' && /\/video\//.test(path)) ||
+    source === 'YouTube'
   ) {
     tags.push({ name: 'Video', tagTypeId: 'format' })
   } else {

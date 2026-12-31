@@ -86,7 +86,10 @@ export function mountQuickSave(root) {
       hint.textContent = ''
       url.closest('label').classList.remove('text-fail')
     }
-    const guessed = normalized ? guessTags(normalized) : []
+    const d = data.get()
+    const guessed = normalized
+      ? guessTags(normalized, d.tagUrlRules, d.tags)
+      : []
     const next = guessed.map((t) => t.name.toLowerCase()).join(' ')
     if (tags.value.trim() === autoTags.trim()) {
       tags.value = next

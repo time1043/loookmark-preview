@@ -2,7 +2,7 @@ import { icon } from '../lib/icons.js'
 import { esc } from '../lib/dom.js'
 import { hostnameOf } from '../lib/url.js'
 import { timeAgo } from '../lib/util.js'
-import { firstTagOf, linkedOf, tagsOf } from '../store/select.js'
+import { firstTagOf, linkedOf, notesOf, tagsOf } from '../store/select.js'
 import { FORMAT_ICON, overlayBadge, statusBadge } from './meta.js'
 import { coverHTML } from './cover.js'
 
@@ -24,6 +24,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
     tags.find((t) => t.tagTypeId === 'source')?.name ?? hostnameOf(r.url)
   const isVideo = firstTagOf(d, r.id, 'format')?.name === 'Video'
   const links = linkedOf(d, r.id).length
+  const noteCount = notesOf(d, r.id).length
   const dim =
     r.status === 'archived'
       ? ' opacity-50 grayscale'
@@ -46,7 +47,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
         <span>·</span>
         <span>${timeAgo(r.createdAt)}</span>
         ${links ? `<span class="inline-flex items-center gap-0.5" title="${links} linked">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
-        ${r.reflections.length ? `<span class="inline-flex items-center gap-0.5" title="${r.reflections.length} reflections">${icon('note', 'h-3 w-3')}${r.reflections.length}</span>` : ''}
+        ${noteCount ? `<span class="inline-flex items-center gap-0.5" title="${noteCount} reflections">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
       </p>
       <p class="flex flex-wrap gap-x-2 gap-y-0.5 text-xs leading-4 text-muted">
         ${chips
@@ -70,6 +71,7 @@ export function rowHTML(d, r, { delay = null } = {}) {
   const source =
     tags.find((t) => t.tagTypeId === 'source')?.name ?? hostnameOf(r.url)
   const links = linkedOf(d, r.id).length
+  const noteCount = notesOf(d, r.id).length
   const dim = r.status === 'archived' ? ' opacity-50 grayscale' : ''
 
   return `
@@ -86,7 +88,7 @@ export function rowHTML(d, r, { delay = null } = {}) {
           <span>·</span>
           <span>${timeAgo(r.createdAt)}</span>
           ${links ? `<span class="inline-flex items-center gap-0.5">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
-          ${r.reflections.length ? `<span class="inline-flex items-center gap-0.5">${icon('note', 'h-3 w-3')}${r.reflections.length}</span>` : ''}
+          ${noteCount ? `<span class="inline-flex items-center gap-0.5">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
         </p>
         <p class="mt-1 hidden flex-wrap gap-x-2 gap-y-0.5 text-xs leading-4 text-muted sm:flex">
           ${chips.map((t) => `<button data-action="tag" data-tag="${t.id}" class="transition-colors hover:text-accent${t.tagTypeId === 'people' ? ' text-fg/70' : ''}">${esc(tagText(t))}</button>`).join('')}

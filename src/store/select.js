@@ -139,6 +139,35 @@ export function suggestLinks(d, id, limit = 3) {
   return out.sort((a, b) => b.shared.length - a.shared.length).slice(0, limit)
 }
 
+export const notesOf = (d, resourceId) =>
+  d.notes
+    .filter((n) => n.resourceId === resourceId)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+
+export const sessionsOf = (d, resourceId) =>
+  d.resourceSessions
+    .filter((s) => s.resourceId === resourceId)
+    .sort(
+      (a, b) =>
+        a.startedAt.localeCompare(b.startedAt) ||
+        a.createdAt.localeCompare(b.createdAt),
+    )
+
+export const activeSessionOf = (d, resourceId) =>
+  d.resourceSessions.find(
+    (s) => s.resourceId === resourceId && s.completedAt === null,
+  ) ?? null
+
+export const latestCompletedAt = (d, resourceId) => {
+  let latest = null
+  for (const s of d.resourceSessions) {
+    if (s.resourceId === resourceId && s.completedAt) {
+      if (!latest || s.completedAt > latest) latest = s.completedAt
+    }
+  }
+  return latest
+}
+
 /** Saved / completed counts per week, oldest first, `weeks` including this one. */
 export function weeklyActivity(d, weeks = 12) {
   const thisMonday = monday(new Date())
@@ -154,8 +183,10 @@ export function weeklyActivity(d, weeks = 12) {
   for (const r of d.resources) {
     const i = indexOf(r.createdAt)
     if (i >= 0) buckets[i].saved++
-    if (r.completedAt) {
-      const j = indexOf(r.completedAt)
+  }
+  for (const s of d.resourceSessions) {
+    if (s.completedAt) {
+      const j = indexOf(s.completedAt)
       if (j >= 0) buckets[j].completed++
     }
   }

@@ -4,7 +4,7 @@ import { createStore } from '../lib/emitter.js'
 import { nowISO, uid } from '../lib/util.js'
 import { normalizeUrl } from '../lib/url.js'
 
-const DATA_VERSION = '0.0.3'
+const DATA_VERSION = '0.0.4'
 const KEY = 'loookmark:data:v2'
 const DEMO_DATA_URL = new URL('../../data/loookmark.json', import.meta.url)
 
@@ -36,10 +36,13 @@ async function loadDemoData() {
 function emptyPlaceholder() {
   return {
     resources: [],
-    tags: [],
-    tagTypes: [],
-    resourceTags: [],
     resourceRelations: [],
+    tagTypes: [],
+    tags: [],
+    resourceTags: [],
+    tagUrlRules: [],
+    notes: [],
+    resourceSessions: [],
   }
 }
 
@@ -111,9 +114,12 @@ function ensureTag(d, raw) {
   return tag
 }
 
-/** Drop tags no resource uses anymore. */
+/** Drop tags no resource or URL rule uses anymore. */
 function pruneTags(d) {
-  const used = new Set(d.resourceTags.map((rt) => rt.tagId))
+  const used = new Set([
+    ...d.resourceTags.map((rt) => rt.tagId),
+    ...d.tagUrlRules.map((rule) => rule.tagId),
+  ])
   d.tags = d.tags.filter((t) => used.has(t.id))
 }
 
@@ -144,8 +150,6 @@ export const data = {
         coverUrl,
         durationSeconds: null,
         status: 'unread',
-        reflections: [],
-        completedAt: null,
         createdAt: now,
         updatedAt: now,
       }
@@ -179,10 +183,43 @@ export const data = {
     if (!STATUSES.includes(status)) return
     mutate((d) => {
       const r = byId(d, id)
-      if (!r) return
-      touch(r)
+      if (!r || r.status === status) return
+      const now = nowISO()
+      const prev = r.status
       r.status = status
-      r.completedAt = status === 'completed' ? r.updatedAt : null
+      r.updatedAt = now
+
+      const active = d.resourceSessions.find(
+        (s) => s.resourceId === id && s.completedAt === null,
+      )
+      if (status === 'in_progress') {
+        if (!active) {
+          d.resourceSessions.push({
+            id: `s_${uid()}`,
+            resourceId: id,
+            startedAt: now,
+            completedAt: null,
+            createdAt: now,
+            updatedAt: now,
+          })
+        }
+      } else if (status === 'completed') {
+        if (active) {
+          active.completedAt = now
+          active.updatedAt = now
+        } else {
+          d.resourceSessions.push({
+            id: `s_${uid()}`,
+            resourceId: id,
+            startedAt: now,
+            completedAt: now,
+            createdAt: now,
+            updatedAt: now,
+          })
+        }
+      } else if (status === 'unread' && prev === 'in_progress' && active) {
+        d.resourceSessions = d.resourceSessions.filter((s) => s.id !== active.id)
+      }
     })
   },
 
@@ -193,6 +230,8 @@ export const data = {
       d.resourceRelations = d.resourceRelations.filter(
         (rel) => rel.resourceAId !== id && rel.resourceBId !== id,
       )
+      d.notes = d.notes.filter((n) => n.resourceId !== id)
+      d.resourceSessions = d.resourceSessions.filter((s) => s.resourceId !== id)
       pruneTags(d)
     })
   },
@@ -225,26 +264,31 @@ export const data = {
   },
 
   /** @param {{ title: string, content: string }} note */
-  addReflection(resourceId, note) {
+  addNote(resourceId, note) {
     if (!note.content.trim()) return
     mutate((d) => {
       const r = byId(d, resourceId)
       if (!r) return
-      r.reflections.push({
+      const now = nowISO()
+      d.notes.push({
         id: uid(),
+        resourceId,
         title: note.title.trim(),
         content: note.content.trim(),
-        createdAt: nowISO(),
+        createdAt: now,
+        updatedAt: now,
       })
       touch(r)
     })
   },
 
-  removeReflection(resourceId, noteId) {
+  removeNote(resourceId, noteId) {
     mutate((d) => {
       const r = byId(d, resourceId)
       if (!r) return
-      r.reflections = r.reflections.filter((n) => n.id !== noteId)
+      d.notes = d.notes.filter(
+        (n) => !(n.id === noteId && n.resourceId === resourceId),
+      )
       touch(r)
     })
   },
@@ -361,6 +405,51 @@ export const data = {
             createdAt: rel.createdAt ?? now,
           })
         }
+      }
+      for (const rule of incoming.tagUrlRules ?? []) {
+        const tagId = tagIds.get(rule.tagId)
+        if (
+          tagId &&
+          !d.tagUrlRules.some(
+            (x) => x.tagId === tagId && x.domain === rule.domain,
+          )
+        ) {
+          d.tagUrlRules.push({
+            id: rule.id ?? `tur_${uid()}`,
+            tagId,
+            domain: rule.domain,
+            createdAt: rule.createdAt ?? now,
+            updatedAt: rule.updatedAt ?? now,
+          })
+        }
+      }
+      for (const n of incoming.notes ?? []) {
+        if (!d.notes.some((x) => x.id === n.id)) {
+          d.notes.push({
+            ...n,
+            createdAt: n.createdAt ?? now,
+            updatedAt: n.updatedAt ?? n.createdAt ?? now,
+          })
+        }
+      }
+      for (const s of incoming.resourceSessions ?? []) {
+        if (!s.startedAt || d.resourceSessions.some((x) => x.id === s.id)) {
+          continue
+        }
+        if (
+          s.completedAt === null &&
+          d.resourceSessions.some(
+            (x) => x.resourceId === s.resourceId && x.completedAt === null,
+          )
+        ) {
+          continue
+        }
+        d.resourceSessions.push({
+          ...s,
+          completedAt: s.completedAt ?? null,
+          createdAt: s.createdAt ?? s.startedAt,
+          updatedAt: s.updatedAt ?? s.completedAt ?? s.startedAt,
+        })
       }
       pruneTags(d)
     })

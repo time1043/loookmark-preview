@@ -7,6 +7,7 @@ import { STATUSES } from '../data/schema.js'
 import { STATUS_COLOR, statusIcon } from '../components/meta.js'
 import { tagText } from '../components/card.js'
 import {
+  latestCompletedAt,
   tagUsage,
   thisMonday,
   topTags,
@@ -26,9 +27,10 @@ export function mountReview(el) {
     const savedThisWeek = d.resources.filter(
       (r) => new Date(r.createdAt) >= monday,
     )
-    const doneThisWeek = d.resources.filter(
-      (r) => r.completedAt && new Date(r.completedAt) >= monday,
-    )
+    const doneThisWeek = d.resources.filter((r) => {
+      const doneAt = latestCompletedAt(d, r.id)
+      return doneAt && new Date(doneAt) >= monday
+    })
     const weeks = weeklyActivity(d, WEEKS)
 
     el.innerHTML = `
@@ -121,14 +123,17 @@ const statCard = (d, s) => {
   </div>`
 }
 
-const rowHTML = (d, r, done = false) => `
+const rowHTML = (d, r, done = false) => {
+  const doneAt = done ? latestCompletedAt(d, r.id) : null
+  return `
   <li>
     <button data-action="open" data-id="${r.id}" class="group flex w-full items-center gap-2 rounded-md border border-line px-2 py-1.5 text-left transition-colors hover:bg-active">
       ${statusIcon(r.status, `h-3.5 w-3.5 shrink-0 ${STATUS_COLOR[r.status]}`)}
       <span class="min-w-0 flex-1 truncate text-[13px]${done ? ' text-muted line-through decoration-fg/20' : ''} transition-colors group-hover:text-accent">${esc(r.title)}</span>
-      <span class="shrink-0 font-mono text-[11px] text-muted">${done && r.completedAt ? timeAgo(r.completedAt) : timeAgo(r.createdAt)}</span>
+      <span class="shrink-0 font-mono text-[11px] text-muted">${doneAt ? timeAgo(doneAt) : timeAgo(r.createdAt)}</span>
     </button>
   </li>`
+}
 
 /** Topic and people tags on things being done or touched in the last 7 days. */
 function focusTags(d, monday) {
