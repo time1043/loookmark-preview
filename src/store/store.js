@@ -4,18 +4,28 @@ import { createStore } from '../lib/emitter.js'
 import { nowISO, uid } from '../lib/util.js'
 import { normalizeUrl } from '../lib/url.js'
 
+const DATA_VERSION = '0.0.2'
 const KEY = 'loookmark:data:v1'
 const DEMO_DATA_URL = new URL('../../data/loookmark.json', import.meta.url)
 
 /** @type {import('../data/schema.js').Data | null} */
 let cachedDemoData = null
 
+const isTables = (tables) =>
+  Boolean(
+    tables &&
+      Array.isArray(tables.resources) &&
+      Array.isArray(tables.tags),
+  )
+
 /** @returns {Promise<import('../data/schema.js').Data>} */
 async function loadDemoData() {
   if (!cachedDemoData) {
     const res = await fetch(DEMO_DATA_URL)
     if (!res.ok) throw new Error(`Failed to load demo data (${res.status})`)
-    cachedDemoData = await res.json()
+    const file = await res.json()
+    if (!isTables(file?.tables)) throw new Error('Invalid demo data format')
+    cachedDemoData = file.tables
   }
   return structuredClone(cachedDemoData)
 }
@@ -23,7 +33,6 @@ async function loadDemoData() {
 /** @returns {import('../data/schema.js').Data} */
 function emptyPlaceholder() {
   return {
-    version: 1,
     resources: [],
     tags: [],
     tagTypes: [],
@@ -37,17 +46,21 @@ function load() {
   try {
     const raw = globalThis.localStorage?.getItem(KEY)
     if (!raw) return null
-    const data = JSON.parse(raw)
-    return data?.version === 1 ? data : null
+    const file = JSON.parse(raw)
+    return file?.version === DATA_VERSION && isTables(file.tables)
+      ? file.tables
+      : null
   } catch {
     return null
   }
 }
 
-/** @param {import('../data/schema.js').Data} data */
-function save(data) {
+/** @param {import('../data/schema.js').Data} tables */
+function save(tables) {
   try {
-    globalThis.localStorage?.setItem(KEY, JSON.stringify(data))
+    /** @type {import('../data/schema.js').DataFile} */
+    const file = { version: DATA_VERSION, tables }
+    globalThis.localStorage?.setItem(KEY, JSON.stringify(file))
   } catch {
     // private mode or quota: keep working from memory
   }
@@ -254,9 +267,15 @@ export const data = {
     })
   },
 
-  /** Whole library as pretty JSON, same shape as the DB tables. */
+  /** Whole library as pretty JSON envelope, mirroring the DB tables. */
   exportData() {
-    return JSON.stringify({ ...store.get(), exportedAt: nowISO() }, null, 2)
+    /** @type {import('../data/schema.js').DataFile} */
+    const file = {
+      version: DATA_VERSION,
+      exportedAt: nowISO(),
+      tables: store.get(),
+    }
+    return JSON.stringify(file, null, 2)
   },
 
   /**
@@ -264,8 +283,9 @@ export const data = {
    * @returns {{ added: number, updated: number }}
    */
   importData(text) {
-    const incoming = JSON.parse(text)
-    if (!Array.isArray(incoming?.resources) || !Array.isArray(incoming?.tags)) {
+    const file = JSON.parse(text)
+    const incoming = file?.tables
+    if (!isTables(incoming)) {
       throw new Error('Not a loookmark export')
     }
     /** @type {{ added: number, updated: number }} */

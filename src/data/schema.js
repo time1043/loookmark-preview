@@ -64,12 +64,21 @@
  */
 
 /**
+ * Table collections mirroring the database schema one-to-one.
  * @typedef {Object} Data
  * @property {Resource[]} resources
  * @property {Tag[]} tags
  * @property {TagType[]} tagTypes
  * @property {ResourceTag[]} resourceTags
  * @property {ResourceRelation[]} relations
+ */
+
+/**
+ * Serialized JSON envelope (used by data/loookmark.json, localStorage, and exports).
+ * @typedef {Object} DataFile
+ * @property {string} version SemVer string (e.g. "0.0.2")
+ * @property {string} [exportedAt] ISO date string, added on export
+ * @property {Data} tables
  */
 
 /** @type {ResourceStatus[]} */
