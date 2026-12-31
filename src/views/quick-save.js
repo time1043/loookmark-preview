@@ -56,7 +56,7 @@ export function mountQuickSave(root) {
   let autoTags = ''
 
   const chip = (t) =>
-    `<span class="badge text-muted">${esc(t.type === 'topic' ? '#' : t.type === 'people' ? '@' : '')}${esc(t.name)}</span>`
+    `<span class="badge text-muted">${esc(t.tagTypeId === 'topic' ? '#' : t.tagTypeId === 'people' ? '@' : '')}${esc(t.name)}</span>`
 
   function sync() {
     const open = ui.get().dialog === 'save'

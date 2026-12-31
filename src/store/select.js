@@ -7,7 +7,8 @@ export const resourceById = (d, id) => d.resources.find((r) => r.id === id)
 
 export const tagById = (d, id) => d.tags.find((t) => t.id === id)
 
-export const tagByType = (d, type) => d.tags.filter((t) => t.type === type)
+export const tagByType = (d, tagTypeId) =>
+  d.tags.filter((t) => t.tagTypeId === tagTypeId)
 
 /** Tags of a resource, ordered topic -> people -> format -> source. */
 export function tagsOf(d, id) {
@@ -17,40 +18,41 @@ export function tagsOf(d, id) {
     .filter(Boolean)
     .sort(
       (a, b) =>
-        TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) ||
+        TYPE_ORDER.indexOf(a.tagTypeId) - TYPE_ORDER.indexOf(b.tagTypeId) ||
         a.name.localeCompare(b.name),
     )
 }
 
-export const firstTagOf = (d, id, type) =>
-  tagsOf(d, id).find((t) => t.type === type) ?? null
+export const firstTagOf = (d, id, tagTypeId) =>
+  tagsOf(d, id).find((t) => t.tagTypeId === tagTypeId) ?? null
 
 export const resourcesWithTag = (d, tagId) =>
   d.resources.filter((r) =>
     d.resourceTags.some((rt) => rt.tagId === tagId && rt.resourceId === r.id),
   )
 
-/** Everything linked to `id`, with the direction of the stored relation. */
+/** Everything linked to `id` (undirected). */
 export function linkedOf(d, id) {
   const out = []
-  for (const rel of d.relations) {
-    if (rel.sourceId === id) {
-      const r = resourceById(d, rel.targetId)
-      if (r) out.push({ resource: r, dir: 'out', createdAt: rel.createdAt })
-    } else if (rel.targetId === id) {
-      const r = resourceById(d, rel.sourceId)
-      if (r) out.push({ resource: r, dir: 'in', createdAt: rel.createdAt })
+  for (const rel of d.resourceRelations) {
+    if (rel.resourceAId === id) {
+      const r = resourceById(d, rel.resourceBId)
+      if (r) out.push({ resource: r, createdAt: rel.createdAt })
+    } else if (rel.resourceBId === id) {
+      const r = resourceById(d, rel.resourceAId)
+      if (r) out.push({ resource: r, createdAt: rel.createdAt })
     }
   }
   return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
 
-export const areLinked = (d, a, b) =>
-  d.relations.some(
+export const areLinked = (d, a, b) => {
+  const [resourceAId, resourceBId] = a < b ? [a, b] : [b, a]
+  return d.resourceRelations.some(
     (rel) =>
-      (rel.sourceId === a && rel.targetId === b) ||
-      (rel.sourceId === b && rel.targetId === a),
+      rel.resourceAId === resourceAId && rel.resourceBId === resourceBId,
   )
+}
 
 /** Number of live (non-archived) resources per tag. */
 export function tagUsage(d) {
@@ -123,7 +125,7 @@ export function filterResources(
 export function suggestLinks(d, id, limit = 3) {
   const mine = new Set(
     tagsOf(d, id)
-      .filter((t) => t.type === 'topic' || t.type === 'people')
+      .filter((t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people')
       .map((t) => t.id),
   )
   if (!mine.size) return []
@@ -163,10 +165,10 @@ export function weeklyActivity(d, weeks = 12) {
 export const thisMonday = () => monday(new Date())
 
 /** Tag usage sorted by count, optionally limited to one type. */
-export function topTags(d, type = null, limit = 8) {
+export function topTags(d, tagTypeId = null, limit = 8) {
   const usage = tagUsage(d)
   return d.tags
-    .filter((t) => !type || t.type === type)
+    .filter((t) => !tagTypeId || t.tagTypeId === tagTypeId)
     .map((t) => ({ tag: t, count: usage.get(t.id) ?? 0 }))
     .filter((x) => x.count > 0)
     .sort((a, b) => b.count - a.count || a.tag.name.localeCompare(b.tag.name))

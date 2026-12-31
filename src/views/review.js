@@ -138,7 +138,7 @@ function focusTags(d, monday) {
   const has = (r, tag) =>
     d.resourceTags.some((rt) => rt.resourceId === r.id && rt.tagId === tag.id)
   return d.tags
-    .filter((tag) => tag.type === 'topic' || tag.type === 'people')
+    .filter((tag) => tag.tagTypeId === 'topic' || tag.tagTypeId === 'people')
     .map((tag) => ({ tag, count: active.filter((r) => has(r, tag)).length }))
     .filter((x) => x.count > 0)
     .sort((a, b) => b.count - a.count)

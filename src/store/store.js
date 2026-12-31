@@ -4,9 +4,11 @@ import { createStore } from '../lib/emitter.js'
 import { nowISO, uid } from '../lib/util.js'
 import { normalizeUrl } from '../lib/url.js'
 
-const DATA_VERSION = '0.0.2'
-const KEY = 'loookmark:data:v1'
+const DATA_VERSION = '0.0.3'
+const KEY = 'loookmark:data:v2'
 const DEMO_DATA_URL = new URL('../../data/loookmark.json', import.meta.url)
+
+const orderPair = (a, b) => (a < b ? [a, b] : [b, a])
 
 /** @type {import('../data/schema.js').Data | null} */
 let cachedDemoData = null
@@ -37,7 +39,7 @@ function emptyPlaceholder() {
     tags: [],
     tagTypes: [],
     resourceTags: [],
-    relations: [],
+    resourceRelations: [],
   }
 }
 
@@ -97,13 +99,13 @@ function touch(r) {
 
 /** Find a tag by name or create it. */
 function ensureTag(d, raw) {
-  const { name, type } = resolveTagType(raw)
+  const { name, tagTypeId } = resolveTagType(raw)
   if (!name) return null
   const k = name.toLowerCase()
   let tag = d.tags.find((t) => t.name.toLowerCase() === k)
   if (!tag) {
     const now = nowISO()
-    tag = { id: `t_${uid()}`, name, type, createdAt: now, updatedAt: now }
+    tag = { id: `t_${uid()}`, name, tagTypeId, createdAt: now, updatedAt: now }
     d.tags.push(tag)
   }
   return tag
@@ -140,6 +142,7 @@ export const data = {
         url: normalized,
         title: title.trim() || normalized,
         coverUrl,
+        durationSeconds: null,
         status: 'unread',
         reflections: [],
         completedAt: null,
@@ -152,7 +155,11 @@ export const data = {
         const tag = ensureTag(d, raw)
         if (tag && !seen.has(tag.id)) {
           seen.add(tag.id)
-          d.resourceTags.push({ resourceId: created.id, tagId: tag.id })
+          d.resourceTags.push({
+            resourceId: created.id,
+            tagId: tag.id,
+            createdAt: now,
+          })
         }
       }
     })
@@ -183,8 +190,8 @@ export const data = {
     mutate((d) => {
       d.resources = d.resources.filter((r) => r.id !== id)
       d.resourceTags = d.resourceTags.filter((rt) => rt.resourceId !== id)
-      d.relations = d.relations.filter(
-        (rel) => rel.sourceId !== id && rel.targetId !== id,
+      d.resourceRelations = d.resourceRelations.filter(
+        (rel) => rel.resourceAId !== id && rel.resourceBId !== id,
       )
       pruneTags(d)
     })
@@ -200,7 +207,7 @@ export const data = {
           (rt) => rt.resourceId === resourceId && rt.tagId === tag.id,
         )
       ) {
-        d.resourceTags.push({ resourceId, tagId: tag.id })
+        d.resourceTags.push({ resourceId, tagId: tag.id, createdAt: nowISO() })
         touch(byId(d, resourceId))
       }
     })
@@ -242,27 +249,29 @@ export const data = {
     })
   },
 
-  addRelation(sourceId, targetId) {
-    if (sourceId === targetId) return
+  addRelation(a, b) {
+    if (a === b) return
+    const [resourceAId, resourceBId] = orderPair(a, b)
     mutate((d) => {
-      const exists = d.relations.some(
+      const exists = d.resourceRelations.some(
         (rel) =>
-          (rel.sourceId === sourceId && rel.targetId === targetId) ||
-          (rel.sourceId === targetId && rel.targetId === sourceId),
+          rel.resourceAId === resourceAId && rel.resourceBId === resourceBId,
       )
       if (exists) return
-      d.relations.push({ sourceId, targetId, createdAt: nowISO() })
+      d.resourceRelations.push({
+        resourceAId,
+        resourceBId,
+        createdAt: nowISO(),
+      })
     })
   },
 
   removeRelation(a, b) {
+    const [resourceAId, resourceBId] = orderPair(a, b)
     mutate((d) => {
-      d.relations = d.relations.filter(
+      d.resourceRelations = d.resourceRelations.filter(
         (rel) =>
-          !(
-            (rel.sourceId === a && rel.targetId === b) ||
-            (rel.sourceId === b && rel.targetId === a)
-          ),
+          !(rel.resourceAId === resourceAId && rel.resourceBId === resourceBId),
       )
     })
   },
@@ -291,6 +300,12 @@ export const data = {
     /** @type {{ added: number, updated: number }} */
     const result = { added: 0, updated: 0 }
     mutate((d) => {
+      const now = nowISO()
+      for (const tt of incoming.tagTypes ?? []) {
+        if (!d.tagTypes.some((x) => x.id === tt.id)) {
+          d.tagTypes.push({ ...tt, prefix: tt.prefix ?? '' })
+        }
+      }
       const tagIds = new Map(d.tags.map((t) => [t.id, t.id]))
       const tagNames = new Map(d.tags.map((t) => [t.name.toLowerCase(), t.id]))
       for (const t of incoming.tags) {
@@ -304,12 +319,13 @@ export const data = {
         tagNames.set(t.name.toLowerCase(), t.id)
       }
       for (const r of incoming.resources) {
+        const nextResource = { ...r, durationSeconds: r.durationSeconds ?? null }
         const i = d.resources.findIndex((x) => x.id === r.id)
         if (i >= 0) {
-          d.resources[i] = r
+          d.resources[i] = nextResource
           result.updated++
         } else {
-          d.resources.push(r)
+          d.resources.push(nextResource)
           result.added++
         }
       }
@@ -321,16 +337,30 @@ export const data = {
             (x) => x.resourceId === rt.resourceId && x.tagId === tagId,
           )
         ) {
-          d.resourceTags.push({ resourceId: rt.resourceId, tagId })
+          d.resourceTags.push({
+            resourceId: rt.resourceId,
+            tagId,
+            createdAt: rt.createdAt ?? now,
+          })
         }
       }
-      for (const rel of incoming.relations ?? []) {
-        const exists = d.relations.some(
-          (x) =>
-            (x.sourceId === rel.sourceId && x.targetId === rel.targetId) ||
-            (x.sourceId === rel.targetId && x.targetId === rel.sourceId),
+      for (const rel of incoming.resourceRelations ?? []) {
+        if (rel.resourceAId === rel.resourceBId) continue
+        const [resourceAId, resourceBId] = orderPair(
+          rel.resourceAId,
+          rel.resourceBId,
         )
-        if (!exists) d.relations.push(rel)
+        const exists = d.resourceRelations.some(
+          (x) =>
+            x.resourceAId === resourceAId && x.resourceBId === resourceBId,
+        )
+        if (!exists) {
+          d.resourceRelations.push({
+            resourceAId,
+            resourceBId,
+            createdAt: rel.createdAt ?? now,
+          })
+        }
       }
       pruneTags(d)
     })

@@ -175,7 +175,7 @@ export function mountDrawer(root) {
       <div class="flex flex-wrap items-center gap-1.5">
         ${TAG_GROUPS.map((type) =>
           tags
-            .filter((t) => t.type === type)
+            .filter((t) => t.tagTypeId === type)
             .map(
               (
                 t,

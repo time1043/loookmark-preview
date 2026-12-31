@@ -8,18 +8,20 @@ import { coverHTML } from './cover.js'
 
 /** `#Vue` for topics, `@EvanYou` for people, plain name otherwise. */
 export const tagText = (tag) =>
-  tag.type === 'topic'
+  tag.tagTypeId === 'topic'
     ? `#${tag.name}`
-    : tag.type === 'people'
+    : tag.tagTypeId === 'people'
       ? `@${tag.name}`
       : tag.name
 
 /** Cover-on-top card for the grid. */
 export function cardHTML(d, r, { delay = null } = {}) {
   const tags = tagsOf(d, r.id)
-  const chips = tags.filter((t) => t.type === 'topic' || t.type === 'people')
+  const chips = tags.filter(
+    (t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people',
+  )
   const source =
-    tags.find((t) => t.type === 'source')?.name ?? hostnameOf(r.url)
+    tags.find((t) => t.tagTypeId === 'source')?.name ?? hostnameOf(r.url)
   const isVideo = firstTagOf(d, r.id, 'format')?.name === 'Video'
   const links = linkedOf(d, r.id).length
   const dim =
@@ -51,7 +53,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
           .slice(0, 3)
           .map(
             (t) =>
-              `<button data-action="tag" data-tag="${t.id}" class="transition-colors hover:text-accent${t.type === 'people' ? ' text-fg/70' : ''}">${esc(tagText(t))}</button>`,
+              `<button data-action="tag" data-tag="${t.id}" class="transition-colors hover:text-accent${t.tagTypeId === 'people' ? ' text-fg/70' : ''}">${esc(tagText(t))}</button>`,
           )
           .join('')}
         ${chips.length > 3 ? `<span>+${chips.length - 3}</span>` : ''}
@@ -62,9 +64,11 @@ export function cardHTML(d, r, { delay = null } = {}) {
 /** One-line row for the list layout: thumbnail, title, meta, every tag. */
 export function rowHTML(d, r, { delay = null } = {}) {
   const tags = tagsOf(d, r.id)
-  const chips = tags.filter((t) => t.type === 'topic' || t.type === 'people')
+  const chips = tags.filter(
+    (t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people',
+  )
   const source =
-    tags.find((t) => t.type === 'source')?.name ?? hostnameOf(r.url)
+    tags.find((t) => t.tagTypeId === 'source')?.name ?? hostnameOf(r.url)
   const links = linkedOf(d, r.id).length
   const dim = r.status === 'archived' ? ' opacity-50 grayscale' : ''
 
@@ -85,7 +89,7 @@ export function rowHTML(d, r, { delay = null } = {}) {
           ${r.reflections.length ? `<span class="inline-flex items-center gap-0.5">${icon('note', 'h-3 w-3')}${r.reflections.length}</span>` : ''}
         </p>
         <p class="mt-1 hidden flex-wrap gap-x-2 gap-y-0.5 text-xs leading-4 text-muted sm:flex">
-          ${chips.map((t) => `<button data-action="tag" data-tag="${t.id}" class="transition-colors hover:text-accent${t.type === 'people' ? ' text-fg/70' : ''}">${esc(tagText(t))}</button>`).join('')}
+          ${chips.map((t) => `<button data-action="tag" data-tag="${t.id}" class="transition-colors hover:text-accent${t.tagTypeId === 'people' ? ' text-fg/70' : ''}">${esc(tagText(t))}</button>`).join('')}
         </p>
       </div>
       <span class="w-14 shrink-0 text-right">${statusBadge(r.status, { label: true })}</span>

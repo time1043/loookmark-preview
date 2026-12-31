@@ -25,6 +25,7 @@
  * @property {string} url unique
  * @property {string} title
  * @property {string | null} coverUrl
+ * @property {number | null} durationSeconds
  * @property {ResourceStatus} status
  * @property {Note[]} reflections embedded in the prototype, a `notes` table in the DB
  * @property {string | null} completedAt set when status becomes `completed`, powers 回顾
@@ -36,6 +37,7 @@
  * @typedef {Object} TagType
  * @property {string} id
  * @property {string} name
+ * @property {string} prefix
  * @property {string} createdAt
  * @property {string} updatedAt
  */
@@ -44,7 +46,7 @@
  * @typedef {Object} Tag
  * @property {string} id
  * @property {string} name unique
- * @property {string} type FK to TagType.id
+ * @property {string} tagTypeId FK to TagType.id
  * @property {string} createdAt
  * @property {string} updatedAt
  */
@@ -53,13 +55,14 @@
  * @typedef {Object} ResourceTag
  * @property {string} resourceId
  * @property {string} tagId
+ * @property {string} createdAt ISO date string
  */
 
 /**
- * Directed link between two resources (source -> target).
+ * Undirected link between two resources (ordered pair: resourceAId < resourceBId).
  * @typedef {Object} ResourceRelation
- * @property {string} sourceId
- * @property {string} targetId
+ * @property {string} resourceAId
+ * @property {string} resourceBId
  * @property {string} createdAt
  */
 
@@ -70,13 +73,13 @@
  * @property {Tag[]} tags
  * @property {TagType[]} tagTypes
  * @property {ResourceTag[]} resourceTags
- * @property {ResourceRelation[]} relations
+ * @property {ResourceRelation[]} resourceRelations
  */
 
 /**
  * Serialized JSON envelope (used by data/loookmark.json, localStorage, and exports).
  * @typedef {Object} DataFile
- * @property {string} version SemVer string (e.g. "0.0.2")
+ * @property {string} version SemVer string (e.g. "0.0.3")
  * @property {string} [exportedAt] ISO date string, added on export
  * @property {Data} tables
  */
