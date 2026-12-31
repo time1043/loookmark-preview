@@ -60,12 +60,16 @@ export function mountMenu(root) {
       toast('Exported')
     },
     import: () => file.click(),
-    reset: (_, btn) => {
+    reset: async (_, btn) => {
       const label = $('span', btn)
       if (btn.dataset.confirm === '1') {
-        data.reset()
-        close()
-        toast('Demo data restored')
+        try {
+          await data.reset()
+          close()
+          toast('Demo data restored')
+        } catch {
+          toast('Failed to load demo data', 'fail')
+        }
       } else {
         btn.dataset.confirm = '1'
         label.textContent = 'Really reset everything?'

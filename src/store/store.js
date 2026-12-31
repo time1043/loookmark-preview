@@ -1,11 +1,36 @@
 import { STATUSES } from '../data/schema.js'
-import { createSeed } from '../data/seed.js'
 import { resolveTagType } from '../data/tags.js'
 import { createStore } from '../lib/emitter.js'
 import { nowISO, uid } from '../lib/util.js'
 import { normalizeUrl } from '../lib/url.js'
 
 const KEY = 'loookmark:data:v1'
+const DEMO_DATA_URL = new URL('../../data/loookmark.json', import.meta.url)
+
+/** @type {import('../data/schema.js').Data | null} */
+let cachedDemoData = null
+
+/** @returns {Promise<import('../data/schema.js').Data>} */
+async function loadDemoData() {
+  if (!cachedDemoData) {
+    const res = await fetch(DEMO_DATA_URL)
+    if (!res.ok) throw new Error(`Failed to load demo data (${res.status})`)
+    cachedDemoData = await res.json()
+  }
+  return structuredClone(cachedDemoData)
+}
+
+/** @returns {import('../data/schema.js').Data} */
+function emptyPlaceholder() {
+  return {
+    version: 1,
+    resources: [],
+    tags: [],
+    tagTypes: [],
+    resourceTags: [],
+    relations: [],
+  }
+}
 
 /** @returns {import('../data/schema.js').Data | null} */
 function load() {
@@ -28,7 +53,17 @@ function save(data) {
   }
 }
 
-const store = createStore(load() ?? createSeed())
+const store = createStore(load() ?? emptyPlaceholder())
+
+/** Populate the store from localStorage or, on first load, data/loookmark.json. */
+export async function initData() {
+  const saved = load()
+  if (saved) {
+    store.set(saved)
+    return
+  }
+  store.set(await loadDemoData())
+}
 
 /**
  * @param {(d: import('../data/schema.js').Data) => void} fn
@@ -282,9 +317,10 @@ export const data = {
     return result
   },
 
-  /** Back to the demo data. */
-  reset() {
-    store.set(createSeed())
-    save(store.get())
+  /** Back to the demo data from data/loookmark.json. */
+  async reset() {
+    const demo = await loadDemoData()
+    store.set(demo)
+    save(demo)
   },
 }

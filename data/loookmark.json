@@ -1,0 +1,757 @@
+{
+  "version": 1,
+  "resources": [
+    {
+      "id": "r_vapor",
+      "url": "https://www.bilibili.com/video/BV1SM4m127kw/",
+      "title": "Vue Vapor：重新发明 —— 探索无虚拟 DOM 的 Vue",
+      "coverUrl": "https://i1.hdslb.com/bfs/archive/54bc89a1efd54f9f36d6a73c4aa889e91d83fdf6.jpg",
+      "status": "in_progress",
+      "reflections": [
+        {
+          "id": "r_vapor_n0",
+          "title": "为什么看",
+          "content": "去掉虚拟 DOM，按需精确更新。看完决定要不要在 side project 里试 core-vapor。",
+          "createdAt": "2026-12-27T16:00:00.000Z"
+        }
+      ],
+      "completedAt": null,
+      "createdAt": "2026-12-27T22:00:00.000Z",
+      "updatedAt": "2026-12-28T02:48:00.000Z"
+    },
+    {
+      "id": "r_vue_future",
+      "url": "https://www.bilibili.com/video/BV1q1421b7YR/",
+      "title": "Vue.js 作者尤雨溪最新演讲：面向未来的 Vue 和 Vite",
+      "coverUrl": "https://i1.hdslb.com/bfs/archive/1da4808871c12592c67be32f5444799f892aae04.jpg",
+      "status": "unread",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-12-27T20:48:00.000Z",
+      "updatedAt": "2026-12-27T20:48:00.000Z"
+    },
+    {
+      "id": "r_ts71",
+      "url": "https://www.bilibili.com/video/BV1mxSTzGEpr/",
+      "title": "所有人都低估了TypeScript7.1",
+      "coverUrl": "https://i1.hdslb.com/bfs/archive/5e6cd848469320aeb1fea65daddd539b7b1bcaa9.jpg",
+      "status": "completed",
+      "reflections": [
+        {
+          "id": "r_ts71_n0",
+          "title": "结论",
+          "content": "TS 7 是 Go 重写的原生编译器，卖点是 10x 速度。跟进 tsgo。",
+          "createdAt": "2026-12-25T04:00:00.000Z"
+        }
+      ],
+      "completedAt": "2026-12-25T04:00:00.000Z",
+      "createdAt": "2026-12-19T04:00:00.000Z",
+      "updatedAt": "2026-12-25T04:00:00.000Z"
+    },
+    {
+      "id": "r_colin_post",
+      "url": "https://x.com/colinhacks/status/2134758816894062724",
+      "title": "Post by @colinhacks",
+      "coverUrl": null,
+      "status": "unread",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-12-28T03:48:28.800Z",
+      "updatedAt": "2026-12-28T03:48:28.800Z"
+    },
+    {
+      "id": "r_master_1",
+      "url": "https://www.bilibili.com/video/BV1XVrsYvECm/",
+      "title": "Vue.js大师课程-2024版 - part 1 - vueschool.io - The Vue.js Master Class 2024 Edition",
+      "coverUrl": "https://i1.hdslb.com/bfs/archive/9bfe5da240c7e06157023f0babadc47652d8b25a.jpg",
+      "status": "in_progress",
+      "reflections": [
+        {
+          "id": "r_master_1_n0",
+          "title": "进度",
+          "content": "看到第 4 章，Composition API 部分可以跳过。",
+          "createdAt": "2026-12-24T04:00:00.000Z"
+        }
+      ],
+      "completedAt": null,
+      "createdAt": "2026-12-14T04:00:00.000Z",
+      "updatedAt": "2026-12-24T04:00:00.000Z"
+    },
+    {
+      "id": "r_master_2",
+      "url": "https://www.bilibili.com/video/BV15xrWYBEoS/",
+      "title": "Vue.js大师课程-2024版 - part 2 - vueschool.io - The Vue.js Master Class 2024 Edition",
+      "coverUrl": "https://i1.hdslb.com/bfs/archive/9bfe5da240c7e06157023f0babadc47652d8b25a.jpg",
+      "status": "unread",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-12-14T04:00:00.000Z",
+      "updatedAt": "2026-12-14T04:00:00.000Z"
+    },
+    {
+      "id": "r_core_vapor",
+      "url": "https://github.com/vuejs/core-vapor",
+      "title": "vuejs/core-vapor — Vue Vapor Mode",
+      "coverUrl": "https://opengraph.githubassets.com/1/vuejs/core-vapor",
+      "status": "unread",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-12-22T04:00:00.000Z",
+      "updatedAt": "2026-12-22T04:00:00.000Z"
+    },
+    {
+      "id": "r_tsgo",
+      "url": "https://github.com/microsoft/typescript-go",
+      "title": "microsoft/typescript-go — TypeScript native compiler (tsgo)",
+      "coverUrl": "https://opengraph.githubassets.com/1/microsoft/typescript-go",
+      "status": "unread",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-12-20T04:00:00.000Z",
+      "updatedAt": "2026-12-20T04:00:00.000Z"
+    },
+    {
+      "id": "r_zod",
+      "url": "https://github.com/colinhacks/zod",
+      "title": "colinhacks/zod — TypeScript-first schema validation",
+      "coverUrl": "https://opengraph.githubassets.com/1/colinhacks/zod",
+      "status": "completed",
+      "reflections": [
+        {
+          "id": "r_zod_n0",
+          "title": "",
+          "content": "zod 4 的 API 变化：error.custom、更好的 tree shaking。",
+          "createdAt": "2026-12-08T04:00:00.000Z"
+        }
+      ],
+      "completedAt": "2026-12-08T04:00:00.000Z",
+      "createdAt": "2026-11-18T04:00:00.000Z",
+      "updatedAt": "2026-12-08T04:00:00.000Z"
+    },
+    {
+      "id": "r_antfu_prettier",
+      "url": "https://antfu.me/posts/why-not-prettier",
+      "title": "Why I don't use Prettier",
+      "coverUrl": null,
+      "status": "completed",
+      "reflections": [],
+      "completedAt": "2026-11-28T04:00:00.000Z",
+      "createdAt": "2026-11-25T04:00:00.000Z",
+      "updatedAt": "2026-11-28T04:00:00.000Z"
+    },
+    {
+      "id": "r_antfu_repro",
+      "url": "https://antfu.me/posts/why-reproductions-are-required",
+      "title": "Why reproductions are required",
+      "coverUrl": null,
+      "status": "archived",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-10-19T04:00:00.000Z",
+      "updatedAt": "2026-11-13T04:00:00.000Z"
+    },
+    {
+      "id": "r_vite5",
+      "url": "https://vite.dev/blog/announcing-vite5",
+      "title": "Vite 5.0 is out!",
+      "coverUrl": null,
+      "status": "completed",
+      "reflections": [
+        {
+          "id": "r_vite5_n0",
+          "title": "",
+          "content": "Rollup 4 带来的性能提升，dev server 冷启动明显变快。",
+          "createdAt": "2026-10-29T04:00:00.000Z"
+        }
+      ],
+      "completedAt": "2026-10-29T04:00:00.000Z",
+      "createdAt": "2026-10-27T04:00:00.000Z",
+      "updatedAt": "2026-10-29T04:00:00.000Z"
+    },
+    {
+      "id": "r_vitest",
+      "url": "https://github.com/vitest-dev/vitest",
+      "title": "vitest-dev/vitest — A Vite-native test runner",
+      "coverUrl": "https://opengraph.githubassets.com/1/vitest-dev/vitest",
+      "status": "unread",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-12-23T04:00:00.000Z",
+      "updatedAt": "2026-12-23T04:00:00.000Z"
+    },
+    {
+      "id": "r_unocss",
+      "url": "https://github.com/unocss/unocss",
+      "title": "unocss/unocss — The instant on-demand atomic CSS engine",
+      "coverUrl": "https://opengraph.githubassets.com/1/unocss/unocss",
+      "status": "unread",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-12-23T16:00:00.000Z",
+      "updatedAt": "2026-12-23T16:00:00.000Z"
+    },
+    {
+      "id": "r_pinia",
+      "url": "https://github.com/vuejs/pinia",
+      "title": "vuejs/pinia — The intuitive store for Vue.js",
+      "coverUrl": "https://opengraph.githubassets.com/1/vuejs/pinia",
+      "status": "unread",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-12-25T04:00:00.000Z",
+      "updatedAt": "2026-12-25T04:00:00.000Z"
+    },
+    {
+      "id": "r_devtools",
+      "url": "https://github.com/vuejs/devtools",
+      "title": "vuejs/devtools — Vue DevTools",
+      "coverUrl": "https://opengraph.githubassets.com/1/vuejs/devtools",
+      "status": "unread",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-12-07T04:00:00.000Z",
+      "updatedAt": "2026-12-07T04:00:00.000Z"
+    },
+    {
+      "id": "r_fireship",
+      "url": "https://www.youtube.com/@Fireship",
+      "title": "Fireship — YouTube channel",
+      "coverUrl": null,
+      "status": "unread",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-12-12T04:00:00.000Z",
+      "updatedAt": "2026-12-12T04:00:00.000Z"
+    },
+    {
+      "id": "r_voidzero",
+      "url": "https://voidzero.dev",
+      "title": "VoidZero — the company behind Vite",
+      "coverUrl": null,
+      "status": "unread",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-12-28T03:16:48.000Z",
+      "updatedAt": "2026-12-28T03:16:48.000Z"
+    },
+    {
+      "id": "r_vite4",
+      "url": "https://vite.dev/blog/announcing-vite4",
+      "title": "Vite 4.0 is out!",
+      "coverUrl": null,
+      "status": "archived",
+      "reflections": [],
+      "completedAt": null,
+      "createdAt": "2026-08-30T04:00:00.000Z",
+      "updatedAt": "2026-09-29T04:00:00.000Z"
+    }
+  ],
+  "tags": [
+    {
+      "id": "t_video",
+      "name": "Video",
+      "type": "format",
+      "createdAt": "2026-12-27T22:00:00.000Z",
+      "updatedAt": "2026-12-27T22:00:00.000Z"
+    },
+    {
+      "id": "t_bilibili",
+      "name": "Bilibili",
+      "type": "source",
+      "createdAt": "2026-12-27T22:00:00.000Z",
+      "updatedAt": "2026-12-27T22:00:00.000Z"
+    },
+    {
+      "id": "t_vueconf2024",
+      "name": "VueConf2024",
+      "type": "topic",
+      "createdAt": "2026-12-27T22:00:00.000Z",
+      "updatedAt": "2026-12-27T22:00:00.000Z"
+    },
+    {
+      "id": "t_vapor",
+      "name": "Vapor",
+      "type": "topic",
+      "createdAt": "2026-12-27T22:00:00.000Z",
+      "updatedAt": "2026-12-27T22:00:00.000Z"
+    },
+    {
+      "id": "t_vue",
+      "name": "Vue",
+      "type": "topic",
+      "createdAt": "2026-12-27T22:00:00.000Z",
+      "updatedAt": "2026-12-27T22:00:00.000Z"
+    },
+    {
+      "id": "t_evanyou",
+      "name": "EvanYou",
+      "type": "people",
+      "createdAt": "2026-12-27T22:00:00.000Z",
+      "updatedAt": "2026-12-27T22:00:00.000Z"
+    },
+    {
+      "id": "t_vite",
+      "name": "Vite",
+      "type": "topic",
+      "createdAt": "2026-12-27T20:48:00.000Z",
+      "updatedAt": "2026-12-27T20:48:00.000Z"
+    },
+    {
+      "id": "t_typescript",
+      "name": "TypeScript",
+      "type": "topic",
+      "createdAt": "2026-12-19T04:00:00.000Z",
+      "updatedAt": "2026-12-19T04:00:00.000Z"
+    },
+    {
+      "id": "t_hdalexjohn",
+      "name": "HDAlexJohn",
+      "type": "people",
+      "createdAt": "2026-12-19T04:00:00.000Z",
+      "updatedAt": "2026-12-19T04:00:00.000Z"
+    },
+    {
+      "id": "t_post",
+      "name": "Post",
+      "type": "format",
+      "createdAt": "2026-12-28T03:48:28.800Z",
+      "updatedAt": "2026-12-28T03:48:28.800Z"
+    },
+    {
+      "id": "t_x",
+      "name": "X",
+      "type": "source",
+      "createdAt": "2026-12-28T03:48:28.800Z",
+      "updatedAt": "2026-12-28T03:48:28.800Z"
+    },
+    {
+      "id": "t_colinmcdonnell",
+      "name": "ColinMcDonnell",
+      "type": "people",
+      "createdAt": "2026-12-28T03:48:28.800Z",
+      "updatedAt": "2026-12-28T03:48:28.800Z"
+    },
+    {
+      "id": "t_repo",
+      "name": "Repo",
+      "type": "format",
+      "createdAt": "2026-12-22T04:00:00.000Z",
+      "updatedAt": "2026-12-22T04:00:00.000Z"
+    },
+    {
+      "id": "t_github",
+      "name": "GitHub",
+      "type": "source",
+      "createdAt": "2026-12-22T04:00:00.000Z",
+      "updatedAt": "2026-12-22T04:00:00.000Z"
+    },
+    {
+      "id": "t_article",
+      "name": "Article",
+      "type": "format",
+      "createdAt": "2026-11-25T04:00:00.000Z",
+      "updatedAt": "2026-11-25T04:00:00.000Z"
+    },
+    {
+      "id": "t_blog",
+      "name": "Blog",
+      "type": "source",
+      "createdAt": "2026-11-25T04:00:00.000Z",
+      "updatedAt": "2026-11-25T04:00:00.000Z"
+    },
+    {
+      "id": "t_tooling",
+      "name": "Tooling",
+      "type": "topic",
+      "createdAt": "2026-11-25T04:00:00.000Z",
+      "updatedAt": "2026-11-25T04:00:00.000Z"
+    },
+    {
+      "id": "t_antfu",
+      "name": "antfu",
+      "type": "people",
+      "createdAt": "2026-11-25T04:00:00.000Z",
+      "updatedAt": "2026-11-25T04:00:00.000Z"
+    },
+    {
+      "id": "t_testing",
+      "name": "Testing",
+      "type": "topic",
+      "createdAt": "2026-12-23T04:00:00.000Z",
+      "updatedAt": "2026-12-23T04:00:00.000Z"
+    },
+    {
+      "id": "t_css",
+      "name": "CSS",
+      "type": "topic",
+      "createdAt": "2026-12-23T16:00:00.000Z",
+      "updatedAt": "2026-12-23T16:00:00.000Z"
+    },
+    {
+      "id": "t_youtube",
+      "name": "YouTube",
+      "type": "source",
+      "createdAt": "2026-12-12T04:00:00.000Z",
+      "updatedAt": "2026-12-12T04:00:00.000Z"
+    },
+    {
+      "id": "t_fireship",
+      "name": "Fireship",
+      "type": "people",
+      "createdAt": "2026-12-12T04:00:00.000Z",
+      "updatedAt": "2026-12-12T04:00:00.000Z"
+    }
+  ],
+  "tagTypes": [
+    {
+      "id": "topic",
+      "name": "Topic",
+      "createdAt": "2026-08-30T04:00:00.000Z",
+      "updatedAt": "2026-08-30T04:00:00.000Z"
+    },
+    {
+      "id": "people",
+      "name": "People",
+      "createdAt": "2026-08-30T04:00:00.000Z",
+      "updatedAt": "2026-08-30T04:00:00.000Z"
+    },
+    {
+      "id": "format",
+      "name": "Format",
+      "createdAt": "2026-08-30T04:00:00.000Z",
+      "updatedAt": "2026-08-30T04:00:00.000Z"
+    },
+    {
+      "id": "source",
+      "name": "Source",
+      "createdAt": "2026-08-30T04:00:00.000Z",
+      "updatedAt": "2026-08-30T04:00:00.000Z"
+    }
+  ],
+  "resourceTags": [
+    {
+      "resourceId": "r_vapor",
+      "tagId": "t_video"
+    },
+    {
+      "resourceId": "r_vapor",
+      "tagId": "t_bilibili"
+    },
+    {
+      "resourceId": "r_vapor",
+      "tagId": "t_vueconf2024"
+    },
+    {
+      "resourceId": "r_vapor",
+      "tagId": "t_vapor"
+    },
+    {
+      "resourceId": "r_vapor",
+      "tagId": "t_vue"
+    },
+    {
+      "resourceId": "r_vapor",
+      "tagId": "t_evanyou"
+    },
+    {
+      "resourceId": "r_vue_future",
+      "tagId": "t_video"
+    },
+    {
+      "resourceId": "r_vue_future",
+      "tagId": "t_bilibili"
+    },
+    {
+      "resourceId": "r_vue_future",
+      "tagId": "t_vueconf2024"
+    },
+    {
+      "resourceId": "r_vue_future",
+      "tagId": "t_vite"
+    },
+    {
+      "resourceId": "r_vue_future",
+      "tagId": "t_vue"
+    },
+    {
+      "resourceId": "r_vue_future",
+      "tagId": "t_evanyou"
+    },
+    {
+      "resourceId": "r_ts71",
+      "tagId": "t_video"
+    },
+    {
+      "resourceId": "r_ts71",
+      "tagId": "t_bilibili"
+    },
+    {
+      "resourceId": "r_ts71",
+      "tagId": "t_typescript"
+    },
+    {
+      "resourceId": "r_ts71",
+      "tagId": "t_hdalexjohn"
+    },
+    {
+      "resourceId": "r_colin_post",
+      "tagId": "t_post"
+    },
+    {
+      "resourceId": "r_colin_post",
+      "tagId": "t_x"
+    },
+    {
+      "resourceId": "r_colin_post",
+      "tagId": "t_typescript"
+    },
+    {
+      "resourceId": "r_colin_post",
+      "tagId": "t_colinmcdonnell"
+    },
+    {
+      "resourceId": "r_master_1",
+      "tagId": "t_video"
+    },
+    {
+      "resourceId": "r_master_1",
+      "tagId": "t_bilibili"
+    },
+    {
+      "resourceId": "r_master_1",
+      "tagId": "t_vue"
+    },
+    {
+      "resourceId": "r_master_2",
+      "tagId": "t_video"
+    },
+    {
+      "resourceId": "r_master_2",
+      "tagId": "t_bilibili"
+    },
+    {
+      "resourceId": "r_master_2",
+      "tagId": "t_vue"
+    },
+    {
+      "resourceId": "r_core_vapor",
+      "tagId": "t_repo"
+    },
+    {
+      "resourceId": "r_core_vapor",
+      "tagId": "t_github"
+    },
+    {
+      "resourceId": "r_core_vapor",
+      "tagId": "t_vue"
+    },
+    {
+      "resourceId": "r_core_vapor",
+      "tagId": "t_vapor"
+    },
+    {
+      "resourceId": "r_tsgo",
+      "tagId": "t_repo"
+    },
+    {
+      "resourceId": "r_tsgo",
+      "tagId": "t_github"
+    },
+    {
+      "resourceId": "r_tsgo",
+      "tagId": "t_typescript"
+    },
+    {
+      "resourceId": "r_zod",
+      "tagId": "t_repo"
+    },
+    {
+      "resourceId": "r_zod",
+      "tagId": "t_github"
+    },
+    {
+      "resourceId": "r_zod",
+      "tagId": "t_typescript"
+    },
+    {
+      "resourceId": "r_zod",
+      "tagId": "t_colinmcdonnell"
+    },
+    {
+      "resourceId": "r_antfu_prettier",
+      "tagId": "t_article"
+    },
+    {
+      "resourceId": "r_antfu_prettier",
+      "tagId": "t_blog"
+    },
+    {
+      "resourceId": "r_antfu_prettier",
+      "tagId": "t_tooling"
+    },
+    {
+      "resourceId": "r_antfu_prettier",
+      "tagId": "t_antfu"
+    },
+    {
+      "resourceId": "r_antfu_repro",
+      "tagId": "t_article"
+    },
+    {
+      "resourceId": "r_antfu_repro",
+      "tagId": "t_blog"
+    },
+    {
+      "resourceId": "r_antfu_repro",
+      "tagId": "t_tooling"
+    },
+    {
+      "resourceId": "r_antfu_repro",
+      "tagId": "t_antfu"
+    },
+    {
+      "resourceId": "r_vite5",
+      "tagId": "t_article"
+    },
+    {
+      "resourceId": "r_vite5",
+      "tagId": "t_blog"
+    },
+    {
+      "resourceId": "r_vite5",
+      "tagId": "t_vite"
+    },
+    {
+      "resourceId": "r_vitest",
+      "tagId": "t_repo"
+    },
+    {
+      "resourceId": "r_vitest",
+      "tagId": "t_github"
+    },
+    {
+      "resourceId": "r_vitest",
+      "tagId": "t_vite"
+    },
+    {
+      "resourceId": "r_vitest",
+      "tagId": "t_testing"
+    },
+    {
+      "resourceId": "r_unocss",
+      "tagId": "t_repo"
+    },
+    {
+      "resourceId": "r_unocss",
+      "tagId": "t_github"
+    },
+    {
+      "resourceId": "r_unocss",
+      "tagId": "t_css"
+    },
+    {
+      "resourceId": "r_unocss",
+      "tagId": "t_antfu"
+    },
+    {
+      "resourceId": "r_pinia",
+      "tagId": "t_repo"
+    },
+    {
+      "resourceId": "r_pinia",
+      "tagId": "t_github"
+    },
+    {
+      "resourceId": "r_pinia",
+      "tagId": "t_vue"
+    },
+    {
+      "resourceId": "r_devtools",
+      "tagId": "t_repo"
+    },
+    {
+      "resourceId": "r_devtools",
+      "tagId": "t_github"
+    },
+    {
+      "resourceId": "r_devtools",
+      "tagId": "t_vue"
+    },
+    {
+      "resourceId": "r_devtools",
+      "tagId": "t_tooling"
+    },
+    {
+      "resourceId": "r_fireship",
+      "tagId": "t_video"
+    },
+    {
+      "resourceId": "r_fireship",
+      "tagId": "t_youtube"
+    },
+    {
+      "resourceId": "r_fireship",
+      "tagId": "t_fireship"
+    },
+    {
+      "resourceId": "r_voidzero",
+      "tagId": "t_article"
+    },
+    {
+      "resourceId": "r_voidzero",
+      "tagId": "t_blog"
+    },
+    {
+      "resourceId": "r_voidzero",
+      "tagId": "t_vite"
+    },
+    {
+      "resourceId": "r_voidzero",
+      "tagId": "t_evanyou"
+    },
+    {
+      "resourceId": "r_vite4",
+      "tagId": "t_article"
+    },
+    {
+      "resourceId": "r_vite4",
+      "tagId": "t_blog"
+    },
+    {
+      "resourceId": "r_vite4",
+      "tagId": "t_vite"
+    }
+  ],
+  "relations": [
+    {
+      "sourceId": "r_vapor",
+      "targetId": "r_vue_future",
+      "createdAt": "2026-12-27T23:00:00.000Z"
+    },
+    {
+      "sourceId": "r_master_1",
+      "targetId": "r_master_2",
+      "createdAt": "2026-12-14T05:00:00.000Z"
+    },
+    {
+      "sourceId": "r_ts71",
+      "targetId": "r_tsgo",
+      "createdAt": "2026-12-20T05:00:00.000Z"
+    },
+    {
+      "sourceId": "r_colin_post",
+      "targetId": "r_zod",
+      "createdAt": "2026-12-28T04:48:28.800Z"
+    },
+    {
+      "sourceId": "r_vapor",
+      "targetId": "r_core_vapor",
+      "createdAt": "2026-12-27T23:00:00.000Z"
+    },
+    {
+      "sourceId": "r_voidzero",
+      "targetId": "r_vite5",
+      "createdAt": "2026-12-28T04:16:48.000Z"
+    }
+  ]
+}
