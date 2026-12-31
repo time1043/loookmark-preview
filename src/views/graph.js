@@ -389,9 +389,6 @@ export function mountGraph(el) {
   let dragNode = null
   let dragStart = null
   let dragMoved = false
-  let tapNode = null
-  let tapStart = null
-  let tapCancelled = false
   let pinch = null
   let hoverNode = null
 
@@ -427,26 +424,14 @@ export function mountGraph(el) {
       if (dragNode) dragNode.fixed = false
       dragNode = null
       dragStart = null
-      tapNode = null
-      tapStart = null
-      tapCancelled = true
       mode = 'pinch'
       return
     }
     const g = e.target.closest('g.graph-node')
-    if (e.pointerType === 'touch') {
-      // Touch: never drag individual nodes — pan the canvas on drag, open drawer on tap.
-      mode = 'pan'
-      dragNode = null
-      dragStart = null
-      dragMoved = false
-      tapNode = g ? (byId.get(g.dataset.id) ?? null) : null
-      tapStart = tapNode ? { x: e.clientX, y: e.clientY } : null
-      tapCancelled = false
-    } else if (g) {
+    if (g) {
       mode = 'drag'
       dragMoved = false
-      dragStart = { x: e.clientX, y: e.clientY }
+      dragStart = { x: e.clientX, y: e.clientY, pointerType: e.pointerType }
       dragNode = byId.get(g.dataset.id) ?? null
       if (dragNode) dragNode.fixed = true
     } else {
@@ -485,7 +470,8 @@ export function mountGraph(el) {
     const dy = e.clientY - prev.y
     if (mode === 'drag' && dragNode) {
       if (!dragMoved && dragStart) {
-        if (Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) < 8) {
+        const threshold = dragStart.pointerType === 'touch' ? 14 : 8
+        if (Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) < threshold) {
           return
         }
         dragMoved = true
@@ -496,13 +482,6 @@ export function mountGraph(el) {
       dragNode.vx = dragNode.vy = 0
       reheat(0.3)
     } else if (mode === 'pan') {
-      if (tapNode && tapStart && !tapCancelled) {
-        if (Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) >= 12) {
-          tapCancelled = true
-        } else {
-          return
-        }
-      }
       view.tx += dx
       view.ty += dy
       applyView()
@@ -520,12 +499,6 @@ export function mountGraph(el) {
       dragStart = null
       if (clicked?.kind === 'res') navigate({ view: 'graph', id: clicked.id })
       else if (moved) reheat(0.2)
-    } else if (mode === 'pan' && tapNode) {
-      const clicked = !cancelled && !tapCancelled ? tapNode : null
-      tapNode = null
-      tapStart = null
-      tapCancelled = false
-      if (clicked?.kind === 'res') navigate({ view: 'graph', id: clicked.id })
     }
     if (pointers.size < 2) pinch = null
     if (!pointers.size) mode = null
