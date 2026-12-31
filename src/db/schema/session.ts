@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { check, index, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { check, index, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 import { resourcesTable } from './resource'
 
@@ -20,6 +20,9 @@ export const resourceSessionsTable = sqliteTable(
   },
   (table) => [
     index('resource_sessions_resource_idx').on(table.resourceId),
+    uniqueIndex('resource_sessions_active_unique')
+      .on(table.resourceId)
+      .where(sql`${table.completedAt} IS NULL`),
     check(
       'resource_sessions_valid_time_range',
       sql`${table.completedAt} IS NULL OR ${table.completedAt} >= ${table.startedAt}`,

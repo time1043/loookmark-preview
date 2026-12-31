@@ -57,6 +57,52 @@ describe('resource_sessions_table', () => {
     }
   })
 
+  it('rejects a second active session for the same resource', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      // resource-002 already has active session-003 (completedAt: null)
+      await expectCauseMessage(
+        db.insert(resourceSessionsTable).values({
+          id: 'session-second-active',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          startedAt: '2026-12-29T10:00:00.000Z',
+          resourceId: 'resource-002',
+        }),
+        /UNIQUE constraint failed: resource_sessions_table\.resource_id/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('allows multiple completed sessions and a new active session for the same resource', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      // resource-001 already has two completed sessions (session-001, session-002)
+      await db.insert(resourceSessionsTable).values({
+        id: 'session-round-3',
+        createdAt: '2026-12-29T00:00:00.000Z',
+        updatedAt: '2026-12-29T00:00:00.000Z',
+        startedAt: '2026-12-29T10:00:00.000Z',
+        resourceId: 'resource-001',
+      })
+
+      const matches = await db
+        .select()
+        .from(resourceSessionsTable)
+        .where(eq(resourceSessionsTable.resourceId, 'resource-001'))
+
+      expect(matches).toHaveLength(3)
+    } finally {
+      client.close()
+    }
+  })
+
   it('rejects null startedAt', async () => {
     const { db, client } = await createTestDb()
     try {
