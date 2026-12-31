@@ -43,7 +43,7 @@ export function mountGraph(el) {
         </div>
       </div>
     </div>
-    <div id="graph-stage" class="relative h-[calc(100dvh-11rem)] min-h-[420px] touch-none overflow-hidden rounded-md border border-line select-none">
+    <div id="graph-stage" class="relative h-[calc(100dvh-16rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[360px] touch-none overflow-hidden rounded-md border border-line select-none md:h-[calc(100dvh-11rem)] md:min-h-[420px]">
       <svg class="block h-full w-full cursor-grab active:cursor-grabbing" role="img" aria-label="Relation graph">
         <defs>
           <marker id="graph-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
