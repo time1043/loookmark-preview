@@ -424,6 +424,7 @@ export function mountGraph(el) {
       if (dragNode) dragNode.fixed = false
       dragNode = null
       dragStart = null
+      hover(null)
       mode = 'pinch'
       return
     }
@@ -476,6 +477,7 @@ export function mountGraph(el) {
         }
         dragMoved = true
       }
+      hover(dragNode)
       const w = world(e.clientX, e.clientY)
       dragNode.x = w.x
       dragNode.y = w.y
@@ -499,6 +501,7 @@ export function mountGraph(el) {
       dragStart = null
       if (clicked?.kind === 'res') navigate({ view: 'graph', id: clicked.id })
       else if (moved) reheat(0.2)
+      if (e.pointerType === 'touch') hover(null)
     }
     if (pointers.size < 2) pinch = null
     if (!pointers.size) mode = null
