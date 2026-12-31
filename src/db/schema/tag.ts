@@ -39,6 +39,7 @@ export const tagsTable = sqliteTable(
   },
   (table) => [
     unique().on(table.userId, table.tagTypeId, table.name),
+    unique().on(table.userId, table.id),
     index('tags_tag_type_idx').on(table.tagTypeId),
     foreignKey({
       columns: [table.userId, table.tagTypeId],
@@ -53,18 +54,26 @@ export const resourceTagsTable = sqliteTable(
   {
     createdAt: text('created_at').notNull(),
 
-    resourceId: text('resource_id')
+    resourceId: text('resource_id').notNull(),
+    tagId: text('tag_id').notNull(),
+    userId: text('user_id')
       .notNull()
-      .references(() => resourcesTable.id, { onDelete: 'cascade' }),
-    tagId: text('tag_id')
-      .notNull()
-      .references(() => tagsTable.id, { onDelete: 'cascade' }),
+      .references(() => usersTable.id, { onDelete: 'cascade' }),
   },
   (table) => [
     primaryKey({
       columns: [table.resourceId, table.tagId],
     }),
     index('resource_tags_tag_idx').on(table.tagId),
+    index('resource_tags_user_idx').on(table.userId),
+    foreignKey({
+      columns: [table.userId, table.resourceId],
+      foreignColumns: [resourcesTable.userId, resourcesTable.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.userId, table.tagId],
+      foreignColumns: [tagsTable.userId, tagsTable.id],
+    }).onDelete('cascade'),
   ],
 )
 
@@ -78,12 +87,17 @@ export const tagUrlRulesTable = sqliteTable(
 
     domain: text().notNull(),
 
-    tagId: text('tag_id')
+    tagId: text('tag_id').notNull(),
+    userId: text('user_id')
       .notNull()
-      .references(() => tagsTable.id, { onDelete: 'cascade' }),
+      .references(() => usersTable.id, { onDelete: 'cascade' }),
   },
   (table) => [
     unique().on(table.tagId, table.domain),
-    index('tag_url_rules_domain_idx').on(table.domain),
+    index('tag_url_rules_user_domain_idx').on(table.userId, table.domain),
+    foreignKey({
+      columns: [table.userId, table.tagId],
+      foreignColumns: [tagsTable.userId, tagsTable.id],
+    }).onDelete('cascade'),
   ],
 )

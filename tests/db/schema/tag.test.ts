@@ -304,6 +304,7 @@ describe('resource_tags_table', () => {
           createdAt: '2026-12-29T00:00:00.000Z',
           resourceId: 'resource-001',
           tagId: 'tag-002',
+          userId: 'user-001',
         }),
         /UNIQUE constraint failed: resource_tags_table\.resource_id, resource_tags_table\.tag_id/,
       )
@@ -322,6 +323,7 @@ describe('resource_tags_table', () => {
           createdAt: '2026-12-29T00:00:00.000Z',
           resourceId: 'resource-999',
           tagId: 'tag-001',
+          userId: 'user-001',
         }),
         /FOREIGN KEY constraint failed/,
       )
@@ -340,6 +342,26 @@ describe('resource_tags_table', () => {
           createdAt: '2026-12-29T00:00:00.000Z',
           resourceId: 'resource-001',
           tagId: 'tag-999',
+          userId: 'user-001',
+        }),
+        /FOREIGN KEY constraint failed/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects binding a resource and tag belonging to different users', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(resourceTagsTable).values({
+          createdAt: '2026-12-29T00:00:00.000Z',
+          resourceId: 'resource-001',
+          tagId: 'tag-005',
+          userId: 'user-001',
         }),
         /FOREIGN KEY constraint failed/,
       )
@@ -392,6 +414,7 @@ describe('tag_url_rules_table', () => {
           updatedAt: '2026-12-29T00:00:00.000Z',
           tagId: 'tag-001',
           domain: 'vuejs.org',
+          userId: 'user-001',
         }),
         /UNIQUE constraint failed: tag_url_rules_table\.tag_id, tag_url_rules_table\.domain/,
       )
@@ -428,6 +451,28 @@ describe('tag_url_rules_table', () => {
           updatedAt: '2026-12-29T00:00:00.000Z',
           tagId: 'tag-999',
           domain: 'example.com',
+          userId: 'user-001',
+        }),
+        /FOREIGN KEY constraint failed/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects inserting a rule referencing another user tag', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(tagUrlRulesTable).values({
+          id: 'tur-cross-user-tag',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          tagId: 'tag-005',
+          domain: 'example.com',
+          userId: 'user-001',
         }),
         /FOREIGN KEY constraint failed/,
       )

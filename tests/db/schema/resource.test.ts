@@ -157,6 +157,7 @@ describe('resource_relations_table', () => {
           createdAt: '2026-12-29T00:00:00.000Z',
           resourceAId: 'resource-007',
           resourceBId: 'resource-001',
+          userId: 'user-001',
         }),
         /CHECK constraint failed: resource_relations_ordered_pair/,
       )
@@ -175,6 +176,7 @@ describe('resource_relations_table', () => {
           createdAt: '2026-12-29T00:00:00.000Z',
           resourceAId: 'resource-001',
           resourceBId: 'resource-001',
+          userId: 'user-001',
         }),
         /CHECK constraint failed: resource_relations_ordered_pair/,
       )
@@ -193,6 +195,7 @@ describe('resource_relations_table', () => {
           createdAt: '2026-12-29T00:00:00.000Z',
           resourceAId: 'resource-001',
           resourceBId: 'resource-007',
+          userId: 'user-001',
         }),
         /UNIQUE constraint failed: resource_relations_table\.resource_a_id, resource_relations_table\.resource_b_id/,
       )
@@ -211,6 +214,26 @@ describe('resource_relations_table', () => {
           createdAt: '2026-12-29T00:00:00.000Z',
           resourceAId: 'resource-001',
           resourceBId: 'resource-999',
+          userId: 'user-001',
+        }),
+        /FOREIGN KEY constraint failed/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects relating resources belonging to different users', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(resourceRelationsTable).values({
+          createdAt: '2026-12-29T00:00:00.000Z',
+          resourceAId: 'resource-001',
+          resourceBId: 'resource-005',
+          userId: 'user-001',
         }),
         /FOREIGN KEY constraint failed/,
       )

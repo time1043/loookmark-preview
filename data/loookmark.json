@@ -99,22 +99,26 @@
     {
       "createdAt": "2026-12-28T10:00:00.000Z",
       "resourceAId": "resource-001",
-      "resourceBId": "resource-007"
+      "resourceBId": "resource-007",
+      "userId": "user-001"
     },
     {
       "createdAt": "2026-12-28T10:00:00.000Z",
       "resourceAId": "resource-001",
-      "resourceBId": "resource-008"
+      "resourceBId": "resource-008",
+      "userId": "user-001"
     },
     {
       "createdAt": "2026-12-28T11:00:00.000Z",
       "resourceAId": "resource-002",
-      "resourceBId": "resource-007"
+      "resourceBId": "resource-007",
+      "userId": "user-001"
     },
     {
       "createdAt": "2026-12-28T12:00:00.000Z",
       "resourceAId": "resource-003",
-      "resourceBId": "resource-004"
+      "resourceBId": "resource-004",
+      "userId": "user-001"
     }
   ],
   "tagTypes": [
@@ -205,47 +209,56 @@
     {
       "createdAt": "2026-12-20T10:00:00.000Z",
       "resourceId": "resource-001",
-      "tagId": "tag-002"
+      "tagId": "tag-002",
+      "userId": "user-001"
     },
     {
       "createdAt": "2026-12-20T10:00:00.000Z",
       "resourceId": "resource-001",
-      "tagId": "tag-003"
+      "tagId": "tag-003",
+      "userId": "user-001"
     },
     {
       "createdAt": "2026-12-21T10:00:00.000Z",
       "resourceId": "resource-002",
-      "tagId": "tag-001"
+      "tagId": "tag-001",
+      "userId": "user-001"
     },
     {
       "createdAt": "2026-12-21T10:00:00.000Z",
       "resourceId": "resource-002",
-      "tagId": "tag-002"
+      "tagId": "tag-002",
+      "userId": "user-001"
     },
     {
       "createdAt": "2026-12-22T10:00:00.000Z",
       "resourceId": "resource-003",
-      "tagId": "tag-004"
+      "tagId": "tag-004",
+      "userId": "user-001"
     },
     {
       "createdAt": "2026-12-23T10:00:00.000Z",
       "resourceId": "resource-004",
-      "tagId": "tag-004"
+      "tagId": "tag-004",
+      "userId": "user-001"
     },
     {
       "createdAt": "2026-12-24T10:00:00.000Z",
       "resourceId": "resource-005",
-      "tagId": "tag-005"
+      "tagId": "tag-005",
+      "userId": "user-002"
     },
     {
       "createdAt": "2026-12-26T10:00:00.000Z",
       "resourceId": "resource-007",
-      "tagId": "tag-002"
+      "tagId": "tag-002",
+      "userId": "user-001"
     },
     {
       "createdAt": "2026-12-27T10:00:00.000Z",
       "resourceId": "resource-008",
-      "tagId": "tag-003"
+      "tagId": "tag-003",
+      "userId": "user-001"
     }
   ],
   "tagUrlRules": [
@@ -254,42 +267,48 @@
       "createdAt": "2026-12-20T09:30:00.000Z",
       "updatedAt": "2026-12-20T09:30:00.000Z",
       "tagId": "tag-001",
-      "domain": "vuejs.org"
+      "domain": "vuejs.org",
+      "userId": "user-001"
     },
     {
       "id": "tur-002",
       "createdAt": "2026-12-20T09:35:00.000Z",
       "updatedAt": "2026-12-20T09:35:00.000Z",
       "tagId": "tag-002",
-      "domain": "typescriptlang.org"
+      "domain": "typescriptlang.org",
+      "userId": "user-001"
     },
     {
       "id": "tur-003",
       "createdAt": "2026-12-20T09:40:00.000Z",
       "updatedAt": "2026-12-20T09:40:00.000Z",
       "tagId": "tag-003",
-      "domain": "antfu.me"
+      "domain": "antfu.me",
+      "userId": "user-001"
     },
     {
       "id": "tur-004",
       "createdAt": "2026-12-20T09:45:00.000Z",
       "updatedAt": "2026-12-20T09:45:00.000Z",
       "tagId": "tag-004",
-      "domain": "supabase.com"
+      "domain": "supabase.com",
+      "userId": "user-001"
     },
     {
       "id": "tur-005",
       "createdAt": "2026-12-24T09:30:00.000Z",
       "updatedAt": "2026-12-24T09:30:00.000Z",
       "tagId": "tag-005",
-      "domain": "supabase.com"
+      "domain": "supabase.com",
+      "userId": "user-002"
     },
     {
       "id": "tur-006",
       "createdAt": "2026-12-20T09:50:00.000Z",
       "updatedAt": "2026-12-20T09:50:00.000Z",
       "tagId": "tag-002",
-      "domain": "vuejs.org"
+      "domain": "vuejs.org",
+      "userId": "user-001"
     }
   ],
   "notes": [
@@ -299,7 +318,8 @@
       "updatedAt": "2026-12-21T10:00:00.000Z",
       "title": "reading-notes.md",
       "content": "# Key Takeaways\n\n- Keep tools small and composable.",
-      "resourceId": "resource-001"
+      "resourceId": "resource-001",
+      "userId": "user-001"
     },
     {
       "id": "note-002",
@@ -307,7 +327,8 @@
       "updatedAt": "2026-12-21T12:00:00.000Z",
       "title": "follow-up.md",
       "content": "Check out `@antfu/ni` and Vitest config posts.",
-      "resourceId": "resource-001"
+      "resourceId": "resource-001",
+      "userId": "user-001"
     },
     {
       "id": "note-003",
@@ -315,7 +336,8 @@
       "updatedAt": "2026-12-23T09:00:00.000Z",
       "title": "drizzle-notes.md",
       "content": "Use `onDelete: 'cascade'` and explicit `snake_case` columns.",
-      "resourceId": "resource-003"
+      "resourceId": "resource-003",
+      "userId": "user-001"
     }
   ],
   "resourceSessions": [
@@ -325,7 +347,8 @@
       "updatedAt": "2026-12-20T11:00:00.000Z",
       "startedAt": "2026-12-20T10:00:00.000Z",
       "completedAt": "2026-12-20T11:00:00.000Z",
-      "resourceId": "resource-001"
+      "resourceId": "resource-001",
+      "userId": "user-001"
     },
     {
       "id": "session-002",
@@ -333,7 +356,8 @@
       "updatedAt": "2026-12-21T12:00:00.000Z",
       "startedAt": "2026-12-21T10:00:00.000Z",
       "completedAt": "2026-12-21T12:00:00.000Z",
-      "resourceId": "resource-001"
+      "resourceId": "resource-001",
+      "userId": "user-001"
     },
     {
       "id": "session-003",
@@ -341,7 +365,8 @@
       "updatedAt": "2026-12-22T10:00:00.000Z",
       "startedAt": "2026-12-22T10:00:00.000Z",
       "completedAt": null,
-      "resourceId": "resource-002"
+      "resourceId": "resource-002",
+      "userId": "user-001"
     },
     {
       "id": "session-004",
@@ -349,7 +374,8 @@
       "updatedAt": "2026-12-25T10:00:00.000Z",
       "startedAt": "2026-12-25T10:00:00.000Z",
       "completedAt": "2026-12-25T10:00:00.000Z",
-      "resourceId": "resource-005"
+      "resourceId": "resource-005",
+      "userId": "user-002"
     }
   ]
 }

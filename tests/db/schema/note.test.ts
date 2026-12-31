@@ -27,6 +27,7 @@ describe('notes_table', () => {
         updatedAt: '2026-12-29T00:00:00.000Z',
         title: 'draft.md',
         resourceId: 'resource-002',
+        userId: 'user-001',
       })
 
       const [inserted] = await db.select().from(notesTable).where(eq(notesTable.id, 'note-empty'))
@@ -65,6 +66,28 @@ describe('notes_table', () => {
           updatedAt: '2026-12-29T00:00:00.000Z',
           title: 'orphan.md',
           resourceId: 'resource-999',
+          userId: 'user-001',
+        }),
+        /FOREIGN KEY constraint failed/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects inserting a note referencing another user resource', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(notesTable).values({
+          id: 'note-cross-user-resource',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          title: 'cross-user.md',
+          resourceId: 'resource-005',
+          userId: 'user-001',
         }),
         /FOREIGN KEY constraint failed/,
       )

@@ -43,6 +43,7 @@ describe('resource_sessions_table', () => {
         updatedAt: '2026-12-29T00:00:00.000Z',
         startedAt: '2026-12-29T10:00:00.000Z',
         resourceId: 'resource-003',
+        userId: 'user-001',
       })
 
       const [inserted] = await db
@@ -70,6 +71,7 @@ describe('resource_sessions_table', () => {
           updatedAt: '2026-12-29T00:00:00.000Z',
           startedAt: '2026-12-29T10:00:00.000Z',
           resourceId: 'resource-002',
+          userId: 'user-001',
         }),
         /UNIQUE constraint failed: resource_sessions_table\.resource_id/,
       )
@@ -90,6 +92,7 @@ describe('resource_sessions_table', () => {
         updatedAt: '2026-12-29T00:00:00.000Z',
         startedAt: '2026-12-29T10:00:00.000Z',
         resourceId: 'resource-001',
+        userId: 'user-001',
       })
 
       const matches = await db
@@ -115,6 +118,7 @@ describe('resource_sessions_table', () => {
           updatedAt: '2026-12-29T00:00:00.000Z',
           startedAt: null as unknown as string,
           resourceId: 'resource-003',
+          userId: 'user-001',
         }),
         /NOT NULL constraint failed: resource_sessions_table\.started_at/,
       )
@@ -136,6 +140,7 @@ describe('resource_sessions_table', () => {
           startedAt: '2026-12-29T12:00:00.000Z',
           completedAt: '2026-12-29T11:00:00.000Z',
           resourceId: 'resource-003',
+          userId: 'user-001',
         }),
         /CHECK constraint failed: resource_sessions_valid_time_range/,
       )
@@ -156,6 +161,7 @@ describe('resource_sessions_table', () => {
         startedAt: '2026-12-29T12:00:00.000Z',
         completedAt: '2026-12-29T12:00:00.000Z',
         resourceId: 'resource-003',
+        userId: 'user-001',
       })
 
       const [inserted] = await db
@@ -181,6 +187,28 @@ describe('resource_sessions_table', () => {
           updatedAt: '2026-12-29T00:00:00.000Z',
           startedAt: '2026-12-29T10:00:00.000Z',
           resourceId: 'resource-999',
+          userId: 'user-001',
+        }),
+        /FOREIGN KEY constraint failed/,
+      )
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects inserting a session referencing another user resource', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(resourceSessionsTable).values({
+          id: 'session-cross-user-resource',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          startedAt: '2026-12-29T10:00:00.000Z',
+          resourceId: 'resource-005',
+          userId: 'user-001',
         }),
         /FOREIGN KEY constraint failed/,
       )
