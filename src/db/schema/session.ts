@@ -11,7 +11,7 @@ export const resourceSessionsTable = sqliteTable(
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
 
-    startedAt: text('started_at'),
+    startedAt: text('started_at').notNull(),
     completedAt: text('completed_at'),
 
     resourceId: text('resource_id')
@@ -22,7 +22,7 @@ export const resourceSessionsTable = sqliteTable(
     index('resource_sessions_resource_idx').on(table.resourceId),
     check(
       'resource_sessions_valid_time_range',
-      sql`${table.completedAt} IS NULL OR ${table.startedAt} IS NULL OR ${table.completedAt} >= ${table.startedAt}`,
+      sql`${table.completedAt} IS NULL OR ${table.completedAt} >= ${table.startedAt}`,
     ),
   ],
 )

@@ -32,25 +32,46 @@ describe('resource_sessions_table', () => {
     }
   })
 
-  it('allows null startedAt and completedAt', async () => {
+  it('allows null completedAt when startedAt is provided', async () => {
     const { db, client } = await createTestDb()
     try {
       await seedData(db)
 
       await db.insert(resourceSessionsTable).values({
-        id: 'session-empty',
+        id: 'session-in-progress',
         createdAt: '2026-12-29T00:00:00.000Z',
         updatedAt: '2026-12-29T00:00:00.000Z',
+        startedAt: '2026-12-29T10:00:00.000Z',
         resourceId: 'resource-003',
       })
 
       const [inserted] = await db
         .select()
         .from(resourceSessionsTable)
-        .where(eq(resourceSessionsTable.id, 'session-empty'))
+        .where(eq(resourceSessionsTable.id, 'session-in-progress'))
 
-      expect(inserted?.startedAt).toBeNull()
+      expect(inserted?.startedAt).toBe('2026-12-29T10:00:00.000Z')
       expect(inserted?.completedAt).toBeNull()
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects null startedAt', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await seedData(db)
+
+      await expectCauseMessage(
+        db.insert(resourceSessionsTable).values({
+          id: 'session-null-started-at',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          startedAt: null as unknown as string,
+          resourceId: 'resource-003',
+        }),
+        /NOT NULL constraint failed: resource_sessions_table\.started_at/,
+      )
     } finally {
       client.close()
     }
@@ -112,6 +133,7 @@ describe('resource_sessions_table', () => {
           id: 'session-missing-resource',
           createdAt: '2026-12-29T00:00:00.000Z',
           updatedAt: '2026-12-29T00:00:00.000Z',
+          startedAt: '2026-12-29T10:00:00.000Z',
           resourceId: 'resource-999',
         }),
         /FOREIGN KEY constraint failed/,
