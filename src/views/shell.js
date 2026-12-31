@@ -78,8 +78,9 @@ export function mountShell(root) {
   const renderView = () => {
     const { view } = route.get()
     cleanup?.()
-    viewEl.innerHTML = ''
-    cleanup = VIEWS[view][1](viewEl)
+    const host = document.createElement('div')
+    viewEl.replaceChildren(host)
+    cleanup = VIEWS[view][1](host)
     root.querySelectorAll('[data-nav]').forEach((el) => {
       const active = el.dataset.nav === view
       el.classList.toggle('opacity-100', active)
