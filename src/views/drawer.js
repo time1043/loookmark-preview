@@ -38,6 +38,7 @@ export function mountDrawer(root) {
   const mq = window.matchMedia('(min-width: 768px)')
 
   let shownId = null
+  let openedAt = 0
   /** current text of the "link a resource" search */
   let linkQuery = ''
   const r = () => data.get().resources.find((x) => x.id === shownId)
@@ -357,6 +358,7 @@ export function mountDrawer(root) {
       if (switching) linkQuery = ''
       render()
       if (opening) {
+        openedAt = performance.now()
         backdrop.classList.remove('hidden')
         panel.classList.remove('hidden')
         void panel.offsetWidth // commit the translated state before animating in
@@ -379,7 +381,11 @@ export function mountDrawer(root) {
     }
   }
 
-  backdrop.addEventListener('click', close)
+  backdrop.addEventListener('click', () => {
+    // Ignore the synthetic click emitted right after a touch pointerup that opened the drawer.
+    if (performance.now() - openedAt < 350) return
+    close()
+  })
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && shownId && !ui.get().dialog) close()
   })

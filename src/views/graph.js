@@ -44,7 +44,7 @@ export function mountGraph(el) {
       </div>
     </div>
     <div id="graph-stage" class="relative h-[calc(100dvh-16rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[360px] touch-none overflow-hidden rounded-md border border-line select-none md:h-[calc(100dvh-11rem)] md:min-h-[420px]">
-      <svg class="block h-full w-full cursor-grab active:cursor-grabbing" role="img" aria-label="Relation graph">
+      <svg class="block h-full w-full touch-none cursor-grab active:cursor-grabbing" role="img" aria-label="Relation graph">
         <defs>
           <marker id="graph-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0 0L10 5L0 10z" fill="var(--c-accent)"></path>
@@ -245,6 +245,9 @@ export function mountGraph(el) {
       g.dataset.id = n.id
       if (n.kind === 'res') {
         n.rad = clamp(5 + n.deg * 1.2, 5, 12)
+        const hit = document.createElementNS(NS, 'circle')
+        hit.setAttribute('class', 'graph-hit')
+        hit.setAttribute('r', Math.max(22, n.rad + 8))
         const circle = document.createElementNS(NS, 'circle')
         circle.setAttribute('r', n.rad)
         circle.setAttribute('fill', FILL[n.r.status])
@@ -254,7 +257,7 @@ export function mountGraph(el) {
         text.setAttribute('class', 'graph-label')
         text.setAttribute('y', n.rad + 13)
         text.textContent = shorten(n.r.title)
-        g.append(circle, text)
+        g.append(hit, circle, text)
       } else {
         const text = document.createElementNS(NS, 'text')
         text.setAttribute('class', 'graph-label graph-label-tag')
@@ -384,7 +387,11 @@ export function mountGraph(el) {
   const pointers = new Map()
   let mode = null
   let dragNode = null
+  let dragStart = null
   let dragMoved = false
+  let tapNode = null
+  let tapStart = null
+  let tapCancelled = false
   let pinch = null
   let hoverNode = null
 
@@ -401,7 +408,11 @@ export function mountGraph(el) {
   }
 
   svg.addEventListener('pointerdown', (e) => {
-    svg.setPointerCapture(e.pointerId)
+    try {
+      svg.setPointerCapture(e.pointerId)
+    } catch {
+      // some mobile browsers / synthetic events reject pointer capture
+    }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (pointers.size === 2) {
       const [p1, p2] = [...pointers.values()]
@@ -415,13 +426,27 @@ export function mountGraph(el) {
       }
       if (dragNode) dragNode.fixed = false
       dragNode = null
+      dragStart = null
+      tapNode = null
+      tapStart = null
+      tapCancelled = true
       mode = 'pinch'
       return
     }
     const g = e.target.closest('g.graph-node')
-    if (g) {
+    if (e.pointerType === 'touch') {
+      // Touch: never drag individual nodes — pan the canvas on drag, open drawer on tap.
+      mode = 'pan'
+      dragNode = null
+      dragStart = null
+      dragMoved = false
+      tapNode = g ? (byId.get(g.dataset.id) ?? null) : null
+      tapStart = tapNode ? { x: e.clientX, y: e.clientY } : null
+      tapCancelled = false
+    } else if (g) {
       mode = 'drag'
       dragMoved = false
+      dragStart = { x: e.clientX, y: e.clientY }
       dragNode = byId.get(g.dataset.id) ?? null
       if (dragNode) dragNode.fixed = true
     } else {
@@ -431,6 +456,7 @@ export function mountGraph(el) {
 
   svg.addEventListener('pointermove', (e) => {
     if (!pointers.has(e.pointerId)) {
+      if (e.pointerType === 'touch') return
       const g = e.target.closest('g.graph-node')
       hover(g ? byId.get(g.dataset.id) : null)
       return
@@ -458,13 +484,25 @@ export function mountGraph(el) {
     const dx = e.clientX - prev.x
     const dy = e.clientY - prev.y
     if (mode === 'drag' && dragNode) {
-      dragMoved = true
+      if (!dragMoved && dragStart) {
+        if (Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) < 8) {
+          return
+        }
+        dragMoved = true
+      }
       const w = world(e.clientX, e.clientY)
       dragNode.x = w.x
       dragNode.y = w.y
       dragNode.vx = dragNode.vy = 0
       reheat(0.3)
     } else if (mode === 'pan') {
+      if (tapNode && tapStart && !tapCancelled) {
+        if (Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) >= 12) {
+          tapCancelled = true
+        } else {
+          return
+        }
+      }
       view.tx += dx
       view.ty += dy
       applyView()
@@ -472,12 +510,22 @@ export function mountGraph(el) {
   })
 
   const up = (e) => {
+    const cancelled = e.type === 'pointercancel'
     pointers.delete(e.pointerId)
     if (mode === 'drag' && dragNode) {
+      const clicked = !cancelled && !dragMoved ? dragNode : null
+      const moved = dragMoved
       dragNode.fixed = false
-      if (!dragMoved && dragNode.kind === 'res') navigate({ id: dragNode.id })
       dragNode = null
-      reheat(0.2)
+      dragStart = null
+      if (clicked?.kind === 'res') navigate({ view: 'graph', id: clicked.id })
+      else if (moved) reheat(0.2)
+    } else if (mode === 'pan' && tapNode) {
+      const clicked = !cancelled && !tapCancelled ? tapNode : null
+      tapNode = null
+      tapStart = null
+      tapCancelled = false
+      if (clicked?.kind === 'res') navigate({ view: 'graph', id: clicked.id })
     }
     if (pointers.size < 2) pinch = null
     if (!pointers.size) mode = null

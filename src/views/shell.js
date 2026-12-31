@@ -74,9 +74,12 @@ export function mountShell(root) {
   const searchWrap = root.querySelector('#search-wrap')
   const viewEl = root.querySelector('#view')
 
+  let currentView = null
   let cleanup = null
   const renderView = () => {
     const { view } = route.get()
+    if (view === currentView) return
+    currentView = view
     cleanup?.()
     const host = document.createElement('div')
     viewEl.replaceChildren(host)
