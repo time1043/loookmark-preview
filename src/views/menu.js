@@ -50,10 +50,13 @@ export function mountMenu(root) {
       installItem.classList.add('hidden')
     },
     export: () => {
+      const now = new Date()
+      const p = (n) => String(n).padStart(2, '0')
+      const stamp = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}-${p(now.getHours())}-${p(now.getMinutes())}-${p(now.getSeconds())}`
       const blob = new Blob([data.exportData()], { type: 'application/json' })
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
-      a.download = `loookmark-${new Date().toISOString().slice(0, 10)}.json`
+      a.download = `loookmark-${stamp}.json`
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 1000)
       close()
