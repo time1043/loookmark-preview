@@ -36,6 +36,67 @@ describe('resources_table', () => {
 
       expect(inserted?.status).toBe('unread')
       expect(inserted?.coverUrl).toBeNull()
+      expect(inserted?.durationSeconds).toBeNull()
+    } finally {
+      client.close()
+    }
+  })
+
+  it('accepts a positive duration_seconds value', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await db.insert(usersTable).values(loookmarkData.users[0]!)
+      await db.insert(resourcesTable).values({
+        id: 'resource-with-duration',
+        createdAt: '2026-12-29T00:00:00.000Z',
+        updatedAt: '2026-12-29T00:00:00.000Z',
+        url: 'https://example.com/with-duration',
+        title: 'With Duration',
+        durationSeconds: 14430,
+        userId: 'user-001',
+      })
+
+      const [inserted] = await db
+        .select()
+        .from(resourcesTable)
+        .where(eq(resourcesTable.id, 'resource-with-duration'))
+
+      expect(inserted?.durationSeconds).toBe(14430)
+    } finally {
+      client.close()
+    }
+  })
+
+  it('rejects non-positive duration_seconds values', async () => {
+    const { db, client } = await createTestDb()
+    try {
+      await db.insert(usersTable).values(loookmarkData.users[0]!)
+
+      await expectCauseMessage(
+        db.insert(resourcesTable).values({
+          id: 'resource-zero-duration',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          url: 'https://example.com/zero-duration',
+          title: 'Zero Duration',
+          durationSeconds: 0,
+          userId: 'user-001',
+        }),
+        /CHECK constraint failed: resources_valid_duration/,
+      )
+
+      await expectCauseMessage(
+        db.insert(resourcesTable).values({
+          id: 'resource-negative-duration',
+          createdAt: '2026-12-29T00:00:00.000Z',
+          updatedAt: '2026-12-29T00:00:00.000Z',
+          url: 'https://example.com/negative-duration',
+          title: 'Negative Duration',
+          durationSeconds: -1,
+          userId: 'user-001',
+        }),
+        /CHECK constraint failed: resources_valid_duration/,
+      )
     } finally {
       client.close()
     }

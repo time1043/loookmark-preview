@@ -3,6 +3,7 @@ import {
   check,
   foreignKey,
   index,
+  int,
   primaryKey,
   sqliteTable,
   text,
@@ -24,6 +25,7 @@ export const resourcesTable = sqliteTable(
     url: text().notNull(),
     title: text().notNull(),
     coverUrl: text('cover_url'),
+    durationSeconds: int('duration_seconds'),
     status: text({ enum: resourceStatus }).notNull().default('unread'),
 
     userId: text('user_id')
@@ -36,6 +38,10 @@ export const resourcesTable = sqliteTable(
     check(
       'resources_valid_status',
       sql`${table.status} IN (${sql.raw(resourceStatus.map((s) => `'${s}'`).join(', '))})`,
+    ),
+    check(
+      'resources_valid_duration',
+      sql`${table.durationSeconds} IS NULL OR ${table.durationSeconds} > 0`,
     ),
   ],
 )

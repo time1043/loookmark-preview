@@ -21,6 +21,7 @@
       "url": "https://antfu.me/",
       "title": "Anthony Fu - Personal Blog",
       "coverUrl": null,
+      "durationSeconds": 200,
       "status": "completed",
       "userId": "user-001"
     },
@@ -31,6 +32,7 @@
       "url": "https://vuejs.org/",
       "title": "Vue.js Official Documentation",
       "coverUrl": null,
+      "durationSeconds": 14430,
       "status": "in_progress",
       "userId": "user-001"
     },
@@ -41,6 +43,7 @@
       "url": "https://orm.drizzle.team/",
       "title": "Drizzle ORM Documentation",
       "coverUrl": null,
+      "durationSeconds": 2700,
       "status": "in_progress",
       "userId": "user-001"
     },
@@ -51,6 +54,7 @@
       "url": "https://supabase.com/docs",
       "title": "Supabase Documentation",
       "coverUrl": null,
+      "durationSeconds": null,
       "status": "unread",
       "userId": "user-001"
     },
@@ -61,6 +65,7 @@
       "url": "https://docs.nestjs.com/",
       "title": "NestJS Official Documentation",
       "coverUrl": null,
+      "durationSeconds": 1800,
       "status": "completed",
       "userId": "user-002"
     },
@@ -71,6 +76,7 @@
       "url": "https://langchain-ai.github.io/langgraph/",
       "title": "LangGraph Documentation",
       "coverUrl": null,
+      "durationSeconds": 900,
       "status": "unread",
       "userId": "user-001"
     },
@@ -81,6 +87,7 @@
       "url": "https://www.typescriptlang.org/docs/",
       "title": "TypeScript Documentation",
       "coverUrl": null,
+      "durationSeconds": 3600,
       "status": "archived",
       "userId": "user-001"
     },
@@ -91,6 +98,7 @@
       "url": "https://github.com/antfu-collective",
       "title": "Anthony Fu - Open Source Projects",
       "coverUrl": null,
+      "durationSeconds": null,
       "status": "in_progress",
       "userId": "user-001"
     }
