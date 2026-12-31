@@ -376,6 +376,24 @@
       "completedAt": "2026-12-25T10:00:00.000Z",
       "resourceId": "resource-005",
       "userId": "user-002"
+    },
+    {
+      "id": "session-005",
+      "createdAt": "2026-12-23T10:00:00.000Z",
+      "updatedAt": "2026-12-23T10:00:00.000Z",
+      "startedAt": "2026-12-23T10:00:00.000Z",
+      "completedAt": null,
+      "resourceId": "resource-003",
+      "userId": "user-001"
+    },
+    {
+      "id": "session-006",
+      "createdAt": "2026-12-28T10:00:00.000Z",
+      "updatedAt": "2026-12-28T10:00:00.000Z",
+      "startedAt": "2026-12-28T10:00:00.000Z",
+      "completedAt": null,
+      "resourceId": "resource-008",
+      "userId": "user-001"
     }
   ]
 }

@@ -42,7 +42,7 @@ describe('resource_sessions_table', () => {
         createdAt: '2026-12-29T00:00:00.000Z',
         updatedAt: '2026-12-29T00:00:00.000Z',
         startedAt: '2026-12-29T10:00:00.000Z',
-        resourceId: 'resource-003',
+        resourceId: 'resource-004',
         userId: 'user-001',
       })
 
@@ -226,7 +226,7 @@ describe('resource_sessions_table', () => {
       await db.delete(resourcesTable).where(eq(resourcesTable.id, 'resource-001'))
 
       const remaining = await db.select().from(resourceSessionsTable)
-      expect(remaining).toHaveLength(2)
+      expect(remaining).toHaveLength(4)
     } finally {
       client.close()
     }
