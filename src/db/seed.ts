@@ -4,12 +4,22 @@ import loookmarkData from '@/data/loookmark.json' with { type: 'json' }
 
 import { notesTable } from './schema/note'
 import { resourceRelationsTable, resourcesTable } from './schema/resource'
+import { resourceSessionsTable } from './schema/session'
 import { resourceTagsTable, tagsTable, tagTypesTable, tagUrlRulesTable } from './schema/tag'
 import { usersTable } from './schema/user'
 
 export async function seedData(db: LibSQLDatabase) {
-  const { users, resources, resourceRelations, tagTypes, tags, resourceTags, tagUrlRules, notes } =
-    loookmarkData
+  const {
+    users,
+    resources,
+    resourceRelations,
+    tagTypes,
+    tags,
+    resourceTags,
+    tagUrlRules,
+    notes,
+    resourceSessions,
+  } = loookmarkData
 
   await db.insert(usersTable).values(users)
 
@@ -27,4 +37,5 @@ export async function seedData(db: LibSQLDatabase) {
   await db.insert(tagUrlRulesTable).values(tagUrlRules)
 
   await db.insert(notesTable).values(notes)
+  await db.insert(resourceSessionsTable).values(resourceSessions)
 }

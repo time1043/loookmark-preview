@@ -1,6 +1,7 @@
 import loookmarkData from '@/data/loookmark.json' with { type: 'json' }
 import { notesTable } from '@/db/schema/note'
 import { resourceRelationsTable, resourcesTable } from '@/db/schema/resource'
+import { resourceSessionsTable } from '@/db/schema/session'
 import { resourceTagsTable, tagsTable, tagTypesTable, tagUrlRulesTable } from '@/db/schema/tag'
 import { usersTable } from '@/db/schema/user'
 import { seedData } from '@/db/seed'
@@ -21,6 +22,7 @@ describe('loookmark.json seed data', () => {
       const resourceTags = await db.select().from(resourceTagsTable)
       const tagUrlRules = await db.select().from(tagUrlRulesTable)
       const notes = await db.select().from(notesTable)
+      const resourceSessions = await db.select().from(resourceSessionsTable)
 
       expect(users).toHaveLength(loookmarkData.users.length)
       expect(resources).toHaveLength(loookmarkData.resources.length)
@@ -30,6 +32,7 @@ describe('loookmark.json seed data', () => {
       expect(resourceTags).toHaveLength(loookmarkData.resourceTags.length)
       expect(tagUrlRules).toHaveLength(loookmarkData.tagUrlRules.length)
       expect(notes).toHaveLength(loookmarkData.notes.length)
+      expect(resourceSessions).toHaveLength(loookmarkData.resourceSessions.length)
     } finally {
       client.close()
     }
