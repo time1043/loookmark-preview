@@ -45,7 +45,7 @@ export function mountShell(root) {
   root.innerHTML = `
     <header class="sticky top-0 z-40 border-b border-line bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 md:px-6">
-        <a href="#/" data-action="nav" data-view="library" class="shrink-0 text-sm font-semibold tracking-tight">b<span class="text-accent">oo</span>okmark</a>
+        <a href="#/" data-action="nav" data-view="library" class="shrink-0 text-sm font-semibold tracking-tight">l<span class="text-accent">oo</span>okmark</a>
         <nav class="hidden items-center gap-4 md:flex">${navButtons}</nav>
         <div id="search-wrap" class="${SEARCH_CLOSED}">
           <label class="flex h-8 w-full items-center gap-2 rounded-md border border-line px-2 transition-colors focus-within:border-accent">

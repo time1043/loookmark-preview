@@ -1,6 +1,6 @@
 import { createStore } from '../lib/emitter.js'
 
-const LAYOUT_KEY = 'boookmark:layout'
+const LAYOUT_KEY = 'loookmark:layout'
 
 /** UI state that is not part of the data: filters, layout, dialogs. */
 export const ui = createStore({
