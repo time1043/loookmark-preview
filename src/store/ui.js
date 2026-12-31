@@ -12,7 +12,6 @@ export const ui = createStore({
   /** open dialog: null | 'save' */
   dialog: null,
   graphTags: true,
-  graphArchived: false,
 })
 
 export const patchUI = (patch) => ui.set((u) => ({ ...u, ...patch }))

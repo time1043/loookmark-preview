@@ -1,10 +1,11 @@
 import { data } from '../store/store.js'
-import { patchUI, ui } from '../store/ui.js'
+import { patchUI, toggleTagFilter, ui } from '../store/ui.js'
 import { navigate } from '../lib/router.js'
 import { icon } from '../lib/icons.js'
 import { clamp } from '../lib/util.js'
 import { tagText } from '../components/card.js'
-import { tagUsage } from '../store/select.js'
+import { filterBarActions, filterBarHTML } from '../components/filter-bar.js'
+import { filterResources } from '../store/select.js'
 
 const NS = 'http://www.w3.org/2000/svg'
 const FILL = {
@@ -25,7 +26,6 @@ const SPRING = { tag: 0.04, rel: 0.1 }
 /** Force layout: resources as status-colored dots, tags as mono labels, links as lines. */
 export function mountGraph(el) {
   let showTags = ui.get().graphTags
-  let showArchived = ui.get().graphArchived
 
   el.innerHTML = `
     <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -35,7 +35,6 @@ export function mountGraph(el) {
       </div>
       <div class="flex flex-wrap items-center gap-1">
         <button data-action="toggle-tags" class="pill"></button>
-        <button data-action="toggle-archived" class="pill"></button>
         <div class="ml-1 flex items-center rounded-md border border-line">
           <button data-action="zoom" data-factor="0.8" class="icon-btn rounded-r-none" aria-label="Zoom out">${icon('zoomOut')}</button>
           <button data-action="zoom" data-factor="1.25" class="icon-btn rounded-none" aria-label="Zoom in">${icon('zoomIn')}</button>
@@ -43,13 +42,20 @@ export function mountGraph(el) {
         </div>
       </div>
     </div>
-    <div id="graph-stage" class="relative h-[calc(100dvh-16rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[360px] touch-none overflow-hidden rounded-md border border-line select-none md:h-[calc(100dvh-11rem)] md:min-h-[420px]">
+    <div id="graph-filters"></div>
+    <div id="graph-stage" class="relative h-[calc(100dvh-18rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[360px] touch-none overflow-hidden rounded-md border border-line select-none md:h-[calc(100dvh-13.5rem)] md:min-h-[420px]">
       <svg class="block h-full w-full touch-none cursor-grab active:cursor-grabbing" role="img" aria-label="Relation graph">
         <g class="graph-viewport">
           <g class="graph-edges"></g>
           <g class="graph-nodes"></g>
         </g>
       </svg>
+      <div id="graph-empty" class="pointer-events-auto absolute inset-0 hidden flex-col items-center justify-center gap-2 text-center">
+        ${icon('search', 'h-8 w-8 text-muted opacity-50')}
+        <p class="text-sm">Nothing matches.</p>
+        <p class="font-mono text-xs text-muted">Loosen the filters or search something else.</p>
+        <button data-action="reset-filters" class="btn mt-2">Clear filters</button>
+      </div>
       <div class="pointer-events-none absolute bottom-3 left-3 flex flex-col gap-0.5 rounded-md bg-bg/80 px-2 py-1.5 font-mono text-[11px] text-muted backdrop-blur">
         <span class="flex items-center gap-1.5"><i class="inline-block h-2 w-2 rounded-full border border-fg bg-bg"></i>unread<i class="ml-2 inline-block h-2 w-2 rounded-full bg-accent"></i>doing</span>
         <span class="flex items-center gap-1.5"><i class="inline-block h-2 w-2 rounded-full bg-pass"></i>done<i class="ml-2 inline-block h-2 w-2 rounded-full bg-muted"></i>archived</span>
@@ -58,6 +64,8 @@ export function mountGraph(el) {
       <p class="pointer-events-none absolute right-3 top-3 hidden rounded bg-bg/80 px-1.5 py-0.5 font-mono text-[11px] text-muted opacity-70 sm:block">drag · scroll to zoom · click to open</p>
     </div>`
 
+  const filtersEl = el.querySelector('#graph-filters')
+  const emptyEl = el.querySelector('#graph-empty')
   const stage = el.querySelector('#graph-stage')
   const svg = stage.querySelector('svg')
   const gEdges = svg.querySelector('.graph-edges')
@@ -145,15 +153,30 @@ export function mountGraph(el) {
     return out
   }
 
+  const filterKey = () => {
+    const u = ui.get()
+    return `${u.status}|${u.tagIds.join(',')}|${u.q}|${u.graphTags}`
+  }
+  let lastFilterKey = filterKey()
+
   /** (Re)build nodes, links and their svg elements, keeping existing positions. */
   function build() {
-    if (!initialized) return
     const d = data.get()
+    const u = ui.get()
+    showTags = u.graphTags
+    lastFilterKey = filterKey()
+    filtersEl.innerHTML = filterBarHTML(d, u)
+    syncPills()
+    if (!initialized) return
+
     const old = new Map(nodes.map((n) => [n.id, n]))
-    const resources = d.resources.filter(
-      (r) => showArchived || r.status !== 'archived',
-    )
-    const usage = tagUsage(d)
+    const resources = filterResources(d, u)
+    const resourceIds = new Set(resources.map((r) => r.id))
+    const usage = new Map()
+    for (const rt of d.resourceTags) {
+      if (!resourceIds.has(rt.resourceId)) continue
+      usage.set(rt.tagId, (usage.get(rt.tagId) ?? 0) + 1)
+    }
     const cx = width / 2
     const cy = height / 2
     const R = Math.min(width, height) * 0.3
@@ -215,10 +238,14 @@ export function mountGraph(el) {
         if (a && b) links.push({ a, b, kind: 'tag' })
       }
     }
+    let relCount = 0
     for (const rel of d.relations) {
       const a = byId.get(rel.sourceId)
       const b = byId.get(rel.targetId)
-      if (a && b) links.push({ a, b, kind: 'rel' })
+      if (a && b) {
+        links.push({ a, b, kind: 'rel' })
+        relCount++
+      }
     }
     for (const l of links) {
       l.a.deg++
@@ -267,8 +294,9 @@ export function mountGraph(el) {
       gNodes.append(g)
       n.el = g
     }
-    meta.textContent = `${resources.length} resources · ${tagCount} tags · ${d.relations.length} links`
-    syncPills()
+    meta.textContent = `${resources.length} resources · ${tagCount} tags · ${relCount} links`
+    emptyEl.classList.toggle('hidden', resources.length > 0)
+    emptyEl.classList.toggle('flex', resources.length === 0)
     reheat(0.5)
   }
 
@@ -278,9 +306,6 @@ export function mountGraph(el) {
     const tags = el.querySelector('[data-action="toggle-tags"]')
     tags.className = showTags ? on : off
     tags.innerHTML = `<span>Tags</span>${icon('check', 'h-3 w-3')}`
-    const archived = el.querySelector('[data-action="toggle-archived"]')
-    archived.className = showArchived ? on : off
-    archived.innerHTML = `<span>Archived</span>${icon('check', 'h-3 w-3')}`
   }
 
   function tick() {
@@ -484,6 +509,7 @@ export function mountGraph(el) {
       dragNode = null
       dragStart = null
       if (clicked?.kind === 'res') navigate({ view: 'graph', id: clicked.id })
+      else if (clicked?.kind === 'tag') toggleTagFilter(clicked.id)
       else if (moved) reheat(0.2)
       if (e.pointerType === 'touch') hover(null)
     }
@@ -511,7 +537,12 @@ export function mountGraph(el) {
   const onClick = (e) => {
     const btn = e.target.closest('[data-action]')
     if (!btn || !el.contains(btn)) return
-    switch (btn.dataset.action) {
+    const action = btn.dataset.action
+    if (filterBarActions[action]) {
+      filterBarActions[action](btn.dataset, btn, e)
+      return
+    }
+    switch (action) {
       case 'zoom': {
         const rect = svg.getBoundingClientRect()
         setZoom(
@@ -525,18 +556,7 @@ export function mountGraph(el) {
         fit({ all: true })
         break
       case 'toggle-tags':
-        showTags = !showTags
-        patchUI({ graphTags: showTags })
-        syncPills()
-        build()
-        pendingFit = true
-        break
-      case 'toggle-archived':
-        showArchived = !showArchived
-        patchUI({ graphArchived: showArchived })
-        syncPills()
-        build()
-        pendingFit = true
+        patchUI({ graphTags: !ui.get().graphTags })
         break
     }
   }
@@ -571,11 +591,20 @@ export function mountGraph(el) {
   })
   ro.observe(stage)
 
-  const unsub = data.subscribe(build)
+  const unsubs = [
+    data.subscribe(build),
+    ui.subscribe(() => {
+      if (filterKey() !== lastFilterKey) {
+        build()
+        pendingFit = true
+      }
+    }),
+  ]
+  build()
   return () => {
     cancelAnimationFrame(raf)
     ro.disconnect()
-    unsub()
+    unsubs.forEach((f) => f())
     el.removeEventListener('click', onClick)
   }
 }

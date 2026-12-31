@@ -1,22 +1,11 @@
 import { data } from '../store/store.js'
-import { patchUI, setLayout, toggleTagFilter, ui } from '../store/ui.js'
+import { setLayout, ui } from '../store/ui.js'
 import { navigate, route } from '../lib/router.js'
-import { actions, esc } from '../lib/dom.js'
+import { actions } from '../lib/dom.js'
 import { icon } from '../lib/icons.js'
-import { cardHTML, rowHTML, tagText } from '../components/card.js'
-import { STATUS_COLOR, statusIcon } from '../components/meta.js'
-import { STATUSES } from '../data/schema.js'
-import { countsByStatus, filterResources, tagById } from '../store/select.js'
-
-/** 'all' + the four statuses, rendered as pills */
-const FILTERS = ['all', ...STATUSES]
-const FILTER_LABEL = {
-  all: 'All',
-  unread: 'Unread',
-  in_progress: 'Doing',
-  completed: 'Done',
-  archived: 'Archived',
-}
+import { cardHTML, rowHTML } from '../components/card.js'
+import { filterBarActions, filterBarHTML } from '../components/filter-bar.js'
+import { countsByStatus, filterResources } from '../store/select.js'
 
 export function mountLibrary(el) {
   let lastKey = null
@@ -26,16 +15,6 @@ export function mountLibrary(el) {
     return `${u.status}|${u.tagIds.join(',')}|${u.q}|${u.layout}`
   }
 
-  const pills = (counts, status) =>
-    FILTERS.map((s) => {
-      const active = s === status
-      return `<button data-action="status" data-status="${s}" class="pill ${active ? 'border-fg/40 bg-fg/10 text-fg' : 'text-muted'}">
-        ${s === 'all' ? '' : statusIcon(s, `h-3 w-3 ${STATUS_COLOR[s]}`)}
-        <span>${FILTER_LABEL[s]}</span>
-        <span class="tnum font-mono text-[11px] opacity-60">${counts[s]}</span>
-      </button>`
-    }).join('')
-
   const render = () => {
     const d = data.get()
     const u = ui.get()
@@ -44,7 +23,6 @@ export function mountLibrary(el) {
 
     const counts = countsByStatus(d)
     const list = filterResources(d, u)
-    const selectedTags = u.tagIds.map((id) => tagById(d, id)).filter(Boolean)
 
     el.innerHTML = `
       <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -56,29 +34,14 @@ export function mountLibrary(el) {
           ${['grid', 'list'].map((l) => `<button data-action="layout" data-layout="${l}" aria-label="${l}" aria-pressed="${u.layout === l}" class="icon-btn rounded-none first:rounded-l-md last:rounded-r-md${u.layout === l ? ' bg-active opacity-100' : ''}">${icon(l)}</button>`).join('')}
         </div>
       </div>
-      <div class="-mx-4 ${selectedTags.length ? 'mb-2' : 'mb-5'} flex items-center gap-1 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0 md:pb-0">
-        ${pills(counts, u.status)}
-      </div>
-      ${
-        selectedTags.length
-          ? `<div class="mb-5 flex flex-wrap items-center gap-1.5">
-              ${selectedTags.map((tag) => `<button data-action="remove-tag" data-tag="${tag.id}" class="pill border-accent/40 bg-accent-soft text-accent">${esc(tagText(tag))} ${icon('x', 'h-3 w-3')}</button>`).join('')}
-              ${selectedTags.length > 1 ? `<button data-action="clear-tags" class="px-1.5 font-mono text-[11px] text-muted transition-colors hover:text-fg">Clear tags</button>` : ''}
-            </div>`
-          : ''
-      }
+      ${filterBarHTML(d, u)}
       ${!list.length ? emptyHTML(u) : u.layout === 'list' ? listHTML(d, list, animate) : gridHTML(d, list, animate)}
   `
   }
 
   actions(el, {
+    ...filterBarActions,
     open: (ds) => navigate({ id: ds.id }, { replace: !!route.get().id }),
-    status: (ds) => patchUI({ status: ds.status }),
-    tag: (ds) => toggleTagFilter(ds.tag),
-    'remove-tag': (ds) =>
-      patchUI({ tagIds: ui.get().tagIds.filter((id) => id !== ds.tag) }),
-    'clear-tags': () => patchUI({ tagIds: [] }),
-    'reset-filters': () => patchUI({ status: 'all', tagIds: [], q: '' }),
     layout: (ds) => setLayout(ds.layout),
   })
 
