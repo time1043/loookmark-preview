@@ -117,8 +117,13 @@ export function mountMenu(root) {
         `Imported: ${result.added} added, ${result.updated} updated`,
         'pass',
       )
-    } catch {
-      toast('Not a loookmark export', 'fail')
+    } catch (err) {
+      toast(
+        err instanceof Error && err.message.startsWith('Unsupported export')
+          ? err.message
+          : 'Not a loookmark export',
+        'fail',
+      )
     }
   })
 

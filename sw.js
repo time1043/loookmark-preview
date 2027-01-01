@@ -5,7 +5,7 @@
 //   images                    cache first, the newest 150 are kept
 //
 // Bump VERSION to drop every cache.
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL = `shell-${VERSION}`
 const CDN = `cdn-${VERSION}`
 const IMAGES = `images-${VERSION}`

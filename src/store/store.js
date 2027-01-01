@@ -31,7 +31,9 @@ async function loadDataFile(kind, url) {
     const res = await fetch(url)
     if (!res.ok) throw new Error(`Failed to load ${kind} data (${res.status})`)
     const file = await res.json()
-    if (!isTables(file?.tables)) throw new Error(`Invalid ${kind} data format`)
+    if (file?.version !== DATA_VERSION || !isTables(file?.tables)) {
+      throw new Error(`Invalid ${kind} data format or version`)
+    }
     cachedData[kind] = file.tables
   }
   return structuredClone(cachedData[kind])
@@ -345,10 +347,14 @@ export const data = {
    */
   importData(text) {
     const file = JSON.parse(text)
-    const incoming = file?.tables
-    if (!isTables(incoming)) {
-      throw new Error('Not a loookmark export')
+    if (file?.version !== DATA_VERSION || !isTables(file?.tables)) {
+      throw new Error(
+        file?.version && file.version !== DATA_VERSION
+          ? `Unsupported export version (${file.version}, expected ${DATA_VERSION})`
+          : 'Not a loookmark export',
+      )
     }
+    const incoming = file.tables
     /** @type {{ added: number, updated: number }} */
     const result = { added: 0, updated: 0 }
     mutate((d) => {
