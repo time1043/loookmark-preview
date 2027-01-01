@@ -110,8 +110,8 @@ export function rowHTML(d, r, { delay = null } = {}) {
         <span class="absolute right-1 top-1 sm:hidden">${statusBadge(r.status)}</span>
       </button>
       <div class="min-w-0 flex-1">
-        <h3 class="line-clamp-2 text-[13px] font-medium leading-snug sm:truncate">
-          <button data-action="open" data-id="${r.id}" class="text-left transition-colors hover:text-accent">${esc(r.title)}</button>
+        <h3 class="text-[13px] font-medium leading-snug">
+          <button data-action="open" data-id="${r.id}" class="block max-w-full truncate text-left transition-colors hover:text-accent">${esc(r.title)}</button>
         </h3>
         <p class="mt-0.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap font-mono text-[11px] leading-4 text-muted">
           ${sourceHTML(r, tags)}
