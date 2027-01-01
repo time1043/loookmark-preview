@@ -87,7 +87,7 @@ export function filterBarHTML(d, u) {
   }).join('')
 
   return `
-    <div class="-mx-4 ${showResultCount ? 'mb-2' : 'mb-4'} flex items-center gap-1 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0 md:pb-0">
+    <div class="scroll-none -mx-4 ${showResultCount ? 'mb-2' : 'mb-4'} flex items-center gap-1 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0 md:pb-0">
       ${pills}
     </div>
     ${

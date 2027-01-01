@@ -64,6 +64,15 @@ html {
   scrollbar-color: #8884 transparent;
 }
 
+.scroll-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scroll-none::-webkit-scrollbar {
+  display: none;
+}
+
 /* Placeholders use a faint plus-grid, like the background of antfu's slides. */
 .plus-grid {
   background-image: radial-gradient(circle, #8883 0.6px, transparent 0.8px);
