@@ -39,10 +39,11 @@ export function mountImport(root) {
           <h2 class="text-sm font-semibold">Import JSON</h2>
           <button type="button" class="icon-btn" data-action="close" aria-label="Close">${icon('x')}</button>
         </div>
-        <label class="block">
-          <span class="mb-1 block font-mono text-[11px] uppercase tracking-wider text-muted">Url</span>
-          <input id="im-url" type="text" inputmode="url" class="field h-9 w-full font-mono text-xs" placeholder="https://" autocomplete="off" spellcheck="false" />
-        </label>
+        <div class="mb-1 flex items-center justify-between">
+          <label for="im-url" class="font-mono text-[11px] uppercase tracking-wider text-muted">Url</label>
+          <a href="https://github.com/time1043/loookmark-data" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-fg">loookmark-data ${icon('external', 'h-3 w-3')}</a>
+        </div>
+        <input id="im-url" type="text" inputmode="url" class="field h-9 w-full font-mono text-xs" placeholder="https://" autocomplete="off" spellcheck="false" />
         <p id="im-hint" class="mt-1 min-h-4 font-mono text-[11px] text-fail"></p>
         <div class="mt-4 flex items-center justify-end gap-2">
           <button type="button" class="btn mr-auto" data-action="file">${icon('upload')} File…</button>
