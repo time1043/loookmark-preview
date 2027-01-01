@@ -49,7 +49,7 @@ export function mountReview(el) {
           ${weekSection(d, savedThisWeek, doneThisWeek)}
           <section>
             <h2 class="${TITLE}">Top topics</h2>
-            ${bars(topTags(d, 'topic', 8))}
+            ${bars(topTags(d, 'topic', 8), d.tagTypes)}
           </section>
         </div>
       </div>`
@@ -80,7 +80,7 @@ function nowSection(d, doing, focus) {
       ${doing.length ? list(doing, (r) => rowHTML(d, r)) : `<p class="text-xs text-muted">Nothing in progress. Pick something from the unread pile.</p>`}
       ${
         focus.length
-          ? `<p class="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted"><span class="font-mono text-[11px] uppercase tracking-wider">focusing on</span>${focus.map(({ tag }) => `<button data-action="tag" data-tag="${tag.id}" class="pill text-muted hover:border-accent/40 hover:text-accent">${esc(tagText(tag))}</button>`).join('')}</p>`
+          ? `<p class="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted"><span class="font-mono text-[11px] uppercase tracking-wider">focusing on</span>${focus.map(({ tag }) => `<button data-action="tag" data-tag="${tag.id}" class="pill text-muted hover:border-accent/40 hover:text-accent">${esc(tagText(tag, d.tagTypes))}</button>`).join('')}</p>`
           : ''
       }
     </section>`
@@ -177,14 +177,14 @@ function chart(weeks) {
   return out
 }
 
-const bars = (list) => {
+const bars = (list, tagTypes) => {
   const max = Math.max(1, ...list.map((x) => x.count))
   if (!list.length) return `<p class="text-xs text-muted">No topics yet.</p>`
   return `<ul class="flex flex-col gap-1.5">${list
     .map(
       ({ tag, count }) => `
     <li class="flex items-center gap-2 text-xs">
-      <button data-action="tag" data-tag="${tag.id}" class="w-28 shrink-0 truncate text-left text-muted transition-colors hover:text-accent">${esc(tagText(tag))}</button>
+      <button data-action="tag" data-tag="${tag.id}" class="w-28 shrink-0 truncate text-left text-muted transition-colors hover:text-accent">${esc(tagText(tag, tagTypes))}</button>
       <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-active"><span class="block h-full rounded-full bg-fg/60" style="width:${(count / max) * 100}%"></span></span>
       <span class="tnum w-5 text-right font-mono text-[11px] text-muted">${count}</span>
     </li>`,

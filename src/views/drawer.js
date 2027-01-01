@@ -14,7 +14,7 @@ import {
   suggestLinks,
   tagsOf,
 } from '../store/select.js'
-import { STATUSES } from '../data/schema.js'
+import { STATUSES, TAG_TYPES } from '../data/schema.js'
 import { STATUS_COLOR, statusIcon } from '../components/meta.js'
 import { coverHTML } from '../components/cover.js'
 import { tagText } from '../components/card.js'
@@ -173,20 +173,22 @@ export function mountDrawer(root) {
       <div id="link-results">${linkResults(d, res)}</div>`
   }
 
-  const TAG_GROUPS = ['topic', 'people', 'format', 'source']
-
   const tagsHTML = (d, res) => {
     const tags = tagsOf(d, res.id)
+    // the user's tag types (`tag_types_table`); the built-ins while there are none
+    const groups = d.tagTypes.length
+      ? d.tagTypes.map((tt) => tt.id)
+      : TAG_TYPES.map((t) => t.id)
     return `
       <div class="flex flex-wrap items-center gap-1.5">
-        ${TAG_GROUPS.map((type) =>
+        ${groups.map((type) =>
           tags
             .filter((t) => t.tagTypeId === type)
             .map(
               (
                 t,
               ) => `<span class="pill group/chip${type === 'people' ? ' text-fg/80' : ''}">
-                ${esc(tagText(t))}
+                ${esc(tagText(t, d.tagTypes))}
                 <button data-action="remove-tag" data-tag="${t.id}" class="opacity-40 transition-opacity hover:opacity-100 group-hover/chip:opacity-70" aria-label="Remove ${esc(t.name)}">${icon('x', 'h-3 w-3')}</button>
               </span>`,
             )
@@ -194,8 +196,8 @@ export function mountDrawer(root) {
         ).join('')}
         <input data-keep="tag" list="tag-suggestions" placeholder="+ tag" autocomplete="off" spellcheck="false" aria-label="Add tag" class="h-6 w-20 bg-transparent font-mono text-xs outline-none placeholder:text-muted/50" />
       </div>
-      <datalist id="tag-suggestions">${d.tags.map((t) => `<option value="${esc(tagText(t))}"></option>`).join('')}</datalist>
-      <p class="mt-2 font-mono text-[11px] text-muted opacity-70">#topic&nbsp;&nbsp;@people&nbsp;&nbsp;video · post · article · repo&nbsp;&nbsp;bilibili · youtube · x · github</p>`
+      <datalist id="tag-suggestions">${d.tags.map((t) => `<option value="${esc(tagText(t, d.tagTypes))}"></option>`).join('')}</datalist>
+      <p class="mt-2 font-mono text-[11px] text-muted opacity-70">#topic&nbsp;&nbsp;@people&nbsp;&nbsp;:source&nbsp;&nbsp;.format</p>`
   }
 
   const notesHTML = (d, res) => {

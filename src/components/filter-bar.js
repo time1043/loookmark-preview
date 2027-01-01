@@ -35,7 +35,7 @@ export function filterBarHTML(d, u) {
     ${
       selectedTags.length
         ? `<div class="mb-4 flex flex-wrap items-center gap-1.5">
-            ${selectedTags.map((tag) => `<button data-action="remove-tag" data-tag="${tag.id}" class="pill border-accent/40 bg-accent-soft text-accent">${esc(tagText(tag))} ${icon('x', 'h-3 w-3')}</button>`).join('')}
+            ${selectedTags.map((tag) => `<button data-action="remove-tag" data-tag="${tag.id}" class="pill border-accent/40 bg-accent-soft text-accent">${esc(tagText(tag, d.tagTypes))} ${icon('x', 'h-3 w-3')}</button>`).join('')}
             ${selectedTags.length > 1 ? `<button data-action="clear-tags" class="px-1.5 font-mono text-[11px] text-muted transition-colors hover:text-fg">Clear tags</button>` : ''}
           </div>`
         : ''

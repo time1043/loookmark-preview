@@ -6,6 +6,7 @@ import { $, actions, esc } from '../lib/dom.js'
 import { toast } from '../lib/toast.js'
 import { normalizeUrl } from '../lib/url.js'
 import { guessTags, parseTagInput } from '../data/tags.js'
+import { tagPrefix, tagText } from '../components/card.js'
 
 export const openQuickSave = () => patchUI({ dialog: 'save' })
 
@@ -32,10 +33,10 @@ export function mountQuickSave(root) {
         </label>
         <label class="mt-3 block">
           <span class="mb-1 block font-mono text-[11px] uppercase tracking-wider text-muted">Tags</span>
-          <input id="qs-tags" class="field h-9 w-full font-mono text-xs" placeholder="#topic @people" autocomplete="off" spellcheck="false" />
+          <input id="qs-tags" class="field h-9 w-full font-mono text-xs" placeholder="#topic @people :source .format" autocomplete="off" spellcheck="false" />
         </label>
         <div id="qs-preview" class="mt-1.5 flex min-h-5 flex-wrap gap-1"></div>
-        <p class="font-mono text-[11px] text-muted opacity-70">#topic&nbsp;&nbsp;@people&nbsp;&nbsp;video · post · article · repo</p>
+        <p class="font-mono text-[11px] text-muted opacity-70">#topic&nbsp;&nbsp;@people&nbsp;&nbsp;:source&nbsp;&nbsp;.format</p>
         <div class="mt-4 flex items-center justify-end gap-2">
           <span class="mr-auto hidden font-mono text-[11px] text-muted sm:inline"><kbd class="kbd">↵</kbd> save</span>
           <button type="button" class="btn" data-action="close">Cancel</button>
@@ -56,7 +57,7 @@ export function mountQuickSave(root) {
   let autoTags = ''
 
   const chip = (t) =>
-    `<span class="badge text-muted">${esc(t.tagTypeId === 'topic' ? '#' : t.tagTypeId === 'people' ? '@' : '')}${esc(t.name)}</span>`
+    `<span class="badge text-muted">${esc(tagText(t, data.get().tagTypes))}</span>`
 
   function sync() {
     const open = ui.get().dialog === 'save'
@@ -90,7 +91,12 @@ export function mountQuickSave(root) {
     const guessed = normalized
       ? guessTags(normalized, d.tagUrlRules, d.tags)
       : []
-    const next = guessed.map((t) => t.name.toLowerCase()).join(' ')
+    // typed back with their prefix, so each guess keeps its type
+    const next = guessed
+      .map(
+        (t) => `${tagPrefix(t.tagTypeId, d.tagTypes)}${t.name.toLowerCase()}`,
+      )
+      .join(' ')
     if (tags.value.trim() === autoTags.trim()) {
       tags.value = next
       autoTags = next
@@ -99,7 +105,9 @@ export function mountQuickSave(root) {
   }
 
   function onTags() {
-    preview.innerHTML = parseTagInput(tags.value).map(chip).join('')
+    preview.innerHTML = parseTagInput(tags.value, data.get().tagTypes)
+      .map(chip)
+      .join('')
   }
 
   url.addEventListener('input', onUrl)
