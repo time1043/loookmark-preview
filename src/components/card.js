@@ -26,14 +26,19 @@ export const tagPrefix = (tagTypeId, tagTypes) => {
 export const tagText = (tag, tagTypes) =>
   `${tagPrefix(tag.tagTypeId, tagTypes)}${tag.name}`
 
+/** Where a resource comes from: its source tag as a filter button, else the hostname as plain text. */
+const sourceHTML = (r, tags) => {
+  const tag = tags.find((t) => t.tagTypeId === 'source')
+  if (!tag) return `<span>${esc(hostnameOf(r.url))}</span>`
+  return `<button data-action="tag" data-tag="${tag.id}" class="transition-colors hover:text-accent">${esc(tag.name)}</button>`
+}
+
 /** Cover-on-top card for the grid. */
 export function cardHTML(d, r, { delay = null } = {}) {
   const tags = tagsOf(d, r.id)
   const chips = tags.filter(
     (t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people',
   )
-  const source =
-    tags.find((t) => t.tagTypeId === 'source')?.name ?? hostnameOf(r.url)
   const isVideo = firstTagOf(d, r.id, 'format')?.name === 'Video'
   const links = linkedOf(d, r.id).length
   const noteCount = notesOf(d, r.id).length
@@ -55,7 +60,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
         <button data-action="open" data-id="${r.id}" class="text-left transition-colors hover:text-accent">${esc(r.title)}</button>
       </h3>
       <p class="flex items-center gap-1.5 font-mono text-[11px] leading-4 text-muted">
-        <span>${esc(source)}</span>
+        ${sourceHTML(r, tags)}
         <span>·</span>
         <span>${timeAgo(r.createdAt)}</span>
         ${links ? `<span class="inline-flex items-center gap-0.5" title="${links} linked">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
@@ -80,8 +85,6 @@ export function rowHTML(d, r, { delay = null } = {}) {
   const chips = tags.filter(
     (t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people',
   )
-  const source =
-    tags.find((t) => t.tagTypeId === 'source')?.name ?? hostnameOf(r.url)
   const links = linkedOf(d, r.id).length
   const noteCount = notesOf(d, r.id).length
   const dim = r.status === 'archived' ? ' opacity-50 grayscale' : ''
@@ -96,7 +99,7 @@ export function rowHTML(d, r, { delay = null } = {}) {
           <button data-action="open" data-id="${r.id}" class="text-left transition-colors hover:text-accent">${esc(r.title)}</button>
         </h3>
         <p class="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] leading-4 text-muted">
-          <span>${esc(source)}</span>
+          ${sourceHTML(r, tags)}
           <span>·</span>
           <span>${timeAgo(r.createdAt)}</span>
           ${links ? `<span class="inline-flex items-center gap-0.5">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
