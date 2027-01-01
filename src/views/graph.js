@@ -1,10 +1,14 @@
 import { data } from '../store/store.js'
-import { patchUI, toggleTagFilter, ui } from '../store/ui.js'
+import { patchUI, ui } from '../store/ui.js'
 import { navigate } from '../lib/router.js'
 import { icon } from '../lib/icons.js'
 import { clamp } from '../lib/util.js'
 import { tagText } from '../components/card.js'
-import { filterBarActions, filterBarHTML } from '../components/filter-bar.js'
+import {
+  filterBarActions,
+  filterBarHTML,
+  toggleTagFilter,
+} from '../components/filter-bar.js'
 import { filterResources } from '../store/select.js'
 
 const NS = 'http://www.w3.org/2000/svg'
@@ -282,7 +286,7 @@ export function mountGraph(el) {
       } else {
         const text = document.createElementNS(NS, 'text')
         text.setAttribute('class', 'graph-label graph-label-tag')
-        text.textContent = `${tagText(n.t)} ${n.count}`
+        text.textContent = `${tagText(n.t, d.tagTypes)} ${n.count}`
         const hit = document.createElementNS(NS, 'rect')
         hit.setAttribute('class', 'graph-hit')
         hit.setAttribute('x', -40)

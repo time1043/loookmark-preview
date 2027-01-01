@@ -6,13 +6,32 @@ import { firstTagOf, linkedOf, notesOf, tagsOf } from '../store/select.js'
 import { FORMAT_ICON, overlayBadge, statusBadge } from './meta.js'
 import { coverHTML } from './cover.js'
 
-/** `#Vue` for topics, `@EvanYou` for people, plain name otherwise. */
-export const tagText = (tag) =>
-  tag.tagTypeId === 'topic'
-    ? `#${tag.name}`
-    : tag.tagTypeId === 'people'
-      ? `@${tag.name}`
-      : tag.name
+const DEFAULT_PREFIX = {
+  topic: '#',
+  people: '@',
+  source: ':',
+  format: '.',
+}
+
+/** Prefix from the `tagTypes` rows when provided; falls back to `#` / `@` / `:` / `.`. */
+export const tagPrefix = (tagTypeId, tagTypes) => {
+  if (Array.isArray(tagTypes)) {
+    const found = tagTypes.find((tt) => tt.id === tagTypeId)
+    if (found) return found.prefix ?? ''
+  }
+  return DEFAULT_PREFIX[tagTypeId] ?? ''
+}
+
+/** `#Vue` for topics, `@EvanYou` for people, `:Bilibili` for sources, `.Video` for formats. */
+export const tagText = (tag, tagTypes) =>
+  `${tagPrefix(tag.tagTypeId, tagTypes)}${tag.name}`
+
+/** Where a resource comes from: its source tag as a filter button, else the hostname as plain text. */
+const sourceHTML = (r, tags) => {
+  const tag = tags.find((t) => t.tagTypeId === 'source')
+  if (!tag) return `<span>${esc(hostnameOf(r.url))}</span>`
+  return `<button data-action="tag" data-tag="${tag.id}" class="transition-colors hover:text-accent">${esc(tag.name)}</button>`
+}
 
 /** Cover-on-top card for the grid. */
 export function cardHTML(d, r, { delay = null } = {}) {
@@ -20,8 +39,6 @@ export function cardHTML(d, r, { delay = null } = {}) {
   const chips = tags.filter(
     (t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people',
   )
-  const source =
-    tags.find((t) => t.tagTypeId === 'source')?.name ?? hostnameOf(r.url)
   const isVideo = firstTagOf(d, r.id, 'format')?.name === 'Video'
   const links = linkedOf(d, r.id).length
   const noteCount = notesOf(d, r.id).length
@@ -43,7 +60,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
         <button data-action="open" data-id="${r.id}" class="text-left transition-colors hover:text-accent">${esc(r.title)}</button>
       </h3>
       <p class="flex items-center gap-1.5 font-mono text-[11px] leading-4 text-muted">
-        <span>${esc(source)}</span>
+        ${sourceHTML(r, tags)}
         <span>·</span>
         <span>${timeAgo(r.createdAt)}</span>
         ${links ? `<span class="inline-flex items-center gap-0.5" title="${links} linked">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
@@ -54,7 +71,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
           .slice(0, 3)
           .map(
             (t) =>
-              `<button data-action="tag" data-tag="${t.id}" class="transition-colors hover:text-accent${t.tagTypeId === 'people' ? ' text-fg/70' : ''}">${esc(tagText(t))}</button>`,
+              `<button data-action="tag" data-tag="${t.id}" class="transition-colors hover:text-accent${t.tagTypeId === 'people' ? ' text-fg/70' : ''}">${esc(tagText(t, d.tagTypes))}</button>`,
           )
           .join('')}
         ${chips.length > 3 ? `<span>+${chips.length - 3}</span>` : ''}
@@ -68,8 +85,6 @@ export function rowHTML(d, r, { delay = null } = {}) {
   const chips = tags.filter(
     (t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people',
   )
-  const source =
-    tags.find((t) => t.tagTypeId === 'source')?.name ?? hostnameOf(r.url)
   const links = linkedOf(d, r.id).length
   const noteCount = notesOf(d, r.id).length
   const dim = r.status === 'archived' ? ' opacity-50 grayscale' : ''
@@ -84,14 +99,14 @@ export function rowHTML(d, r, { delay = null } = {}) {
           <button data-action="open" data-id="${r.id}" class="text-left transition-colors hover:text-accent">${esc(r.title)}</button>
         </h3>
         <p class="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] leading-4 text-muted">
-          <span>${esc(source)}</span>
+          ${sourceHTML(r, tags)}
           <span>·</span>
           <span>${timeAgo(r.createdAt)}</span>
           ${links ? `<span class="inline-flex items-center gap-0.5">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
           ${noteCount ? `<span class="inline-flex items-center gap-0.5">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
         </p>
         <p class="mt-1 hidden flex-wrap gap-x-2 gap-y-0.5 text-xs leading-4 text-muted sm:flex">
-          ${chips.map((t) => `<button data-action="tag" data-tag="${t.id}" class="transition-colors hover:text-accent${t.tagTypeId === 'people' ? ' text-fg/70' : ''}">${esc(tagText(t))}</button>`).join('')}
+          ${chips.map((t) => `<button data-action="tag" data-tag="${t.id}" class="transition-colors hover:text-accent${t.tagTypeId === 'people' ? ' text-fg/70' : ''}">${esc(tagText(t, d.tagTypes))}</button>`).join('')}
         </p>
       </div>
       <span class="w-14 shrink-0 text-right">${statusBadge(r.status, { label: true })}</span>

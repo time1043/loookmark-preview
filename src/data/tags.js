@@ -1,12 +1,15 @@
 /**
  * Tag vocabulary and the typing rules shared by seed data and quick save.
+ * A leading prefix picks the tag type (the `prefix` of the `tagTypes` rows):
  *
- * `#vue`   -> topic
- * `@evan`  -> people
- * `Video`  -> format
- * `Bilibili`-> source
- * `vue`    -> topic (default)
+ * `@evan`     -> people
+ * `#vue`      -> topic
+ * `.video`    -> format
+ * `:bilibili` -> source
+ * `vue`       -> topic (default; a known format / source name keeps its type)
  */
+
+import { TAG_TYPES } from './schema.js'
 
 const FORMATS = new Map([
   ['video', 'Video'],
@@ -22,31 +25,57 @@ const SOURCES = new Map([
   ['blog', 'Blog'],
 ])
 
+/** Where a name without a prefix, outside the vocabulary, goes. */
+const DEFAULT_TYPE = 'topic'
+
 /** @typedef {{ name: string, tagTypeId: 'topic' | 'people' | 'format' | 'source' }} TagInput */
 
-/** @param {string} raw */
-export function resolveTagType(raw) {
-  const name = raw.replace(/^[#@]/, '').trim()
-  if (raw.startsWith('#')) return { name, tagTypeId: 'topic' }
-  if (raw.startsWith('@')) return { name, tagTypeId: 'people' }
-  const format = FORMATS.get(name.toLowerCase())
-  if (format) return { name: format, tagTypeId: 'format' }
-  const source = SOURCES.get(name.toLowerCase())
-  if (source) return { name: source, tagTypeId: 'source' }
-  return { name, tagTypeId: 'topic' }
+/** Tag types with a prefix, longest prefix first. The built-ins when there are none. */
+const prefixedTypes = (tagTypes) =>
+  (tagTypes.length ? tagTypes : TAG_TYPES)
+    .filter((tt) => tt.prefix)
+    .sort((a, b) => b.prefix.length - a.prefix.length)
+
+/** Display casing of a well-known format / source name, `name` itself otherwise. */
+function canonicalName(name, tagTypeId) {
+  const key = name.toLowerCase()
+  if (tagTypeId === 'format') return FORMATS.get(key) ?? name
+  if (tagTypeId === 'source') return SOURCES.get(key) ?? name
+  return name
 }
 
 /**
- * "#vue @evan video, bilibili" -> [{ name, tagTypeId }]
+ * @param {string} raw
+ * @param {import('./schema.js').TagType[]} [tagTypes] the user's tag types
+ */
+export function resolveTagType(raw, tagTypes = TAG_TYPES) {
+  const text = String(raw ?? '').trim()
+  const type = prefixedTypes(tagTypes).find((tt) => text.startsWith(tt.prefix))
+  if (type) {
+    return {
+      name: canonicalName(text.slice(type.prefix.length).trim(), type.id),
+      tagTypeId: type.id,
+    }
+  }
+  const format = FORMATS.get(text.toLowerCase())
+  if (format) return { name: format, tagTypeId: 'format' }
+  const source = SOURCES.get(text.toLowerCase())
+  if (source) return { name: source, tagTypeId: 'source' }
+  return { name: text, tagTypeId: DEFAULT_TYPE }
+}
+
+/**
+ * "@evan #vue .video, :bilibili" -> [{ name, tagTypeId }]
  * Splits on commas and whitespace, drops empties.
  * @param {string} input
+ * @param {import('./schema.js').TagType[]} [tagTypes]
  * @returns {TagInput[]}
  */
-export function parseTagInput(input) {
+export function parseTagInput(input, tagTypes = TAG_TYPES) {
   return String(input || '')
     .split(/[,，\s]+/)
     .filter(Boolean)
-    .map(resolveTagType)
+    .map((raw) => resolveTagType(raw, tagTypes))
 }
 
 /**

@@ -1,11 +1,14 @@
 import { data } from '../store/store.js'
-import { patchUI, toggleTagFilter, ui } from '../store/ui.js'
+import { ui } from '../store/ui.js'
 import { navigate } from '../lib/router.js'
 import { actions, esc } from '../lib/dom.js'
 import { icon } from '../lib/icons.js'
 import { TAG_TYPES } from '../data/schema.js'
 import { tagText } from '../components/card.js'
-import { tagById, tagUsage } from '../store/select.js'
+import { activeTagFilter, filterBarActions } from '../components/filter-bar.js'
+import { tagTypesInOrder, tagUsage } from '../store/select.js'
+
+const TYPE_HINTS = new Map(TAG_TYPES.map((t) => [t.id, t.hint]))
 
 /** Every tag, flat, grouped by type. Toggles the global tag filter. */
 export function mountTags(el) {
@@ -13,9 +16,15 @@ export function mountTags(el) {
     const d = data.get()
     const u = ui.get()
     const usage = tagUsage(d)
-    const selectedSet = new Set(u.tagIds)
-    const selectedTags = u.tagIds.map((id) => tagById(d, id)).filter(Boolean)
-    const sections = TAG_TYPES.map((type) => {
+    // picked here or on a card, or typed into the search box
+    const selectedTags = activeTagFilter(d, u)
+    const selectedSet = new Set(selectedTags.map((tag) => tag.id))
+    // the user's tag types (`tag_types_table`) in display order; the built-ins while there are none
+    const types = tagTypesInOrder(d).map((tt) => ({
+      ...tt,
+      hint: TYPE_HINTS.get(tt.id) ?? '',
+    }))
+    const sections = types.map((type) => {
       const tags = d.tags
         .filter((t) => t.tagTypeId === type.id)
         .map((t) => ({ t, count: usage.get(t.id) ?? 0 }))
@@ -32,7 +41,7 @@ export function mountTags(el) {
               .map(({ t, count }) => {
                 const active = selectedSet.has(t.id)
                 return `<button data-action="tag" data-tag="${t.id}" aria-pressed="${active}" class="pill transition-colors ${active ? 'border-accent/40 bg-accent-soft text-accent' : 'text-muted hover:border-accent/40 hover:text-accent'}">
-              <span class="${active ? '' : 'text-fg'}">${esc(tagText(t))}</span>
+              <span class="${active ? '' : 'text-fg'}">${esc(tagText(t, d.tagTypes))}</span>
               <span class="tnum font-mono text-[11px] opacity-60">${count}</span>
             </button>`
               })
@@ -56,7 +65,7 @@ export function mountTags(el) {
       ${
         selectedTags.length
           ? `<div class="mb-5 flex flex-wrap items-center gap-1.5">
-              ${selectedTags.map((tag) => `<button data-action="remove-tag" data-tag="${tag.id}" class="pill border-accent/40 bg-accent-soft text-accent">${esc(tagText(tag))} ${icon('x', 'h-3 w-3')}</button>`).join('')}
+              ${selectedTags.map((tag) => `<button data-action="remove-tag" data-tag="${tag.id}" class="pill border-accent/40 bg-accent-soft text-accent">${esc(tagText(tag, d.tagTypes))} ${icon('x', 'h-3 w-3')}</button>`).join('')}
               ${selectedTags.length > 1 ? `<button data-action="clear-tags" class="px-1.5 font-mono text-[11px] text-muted transition-colors hover:text-fg">Clear tags</button>` : ''}
             </div>`
           : ''
@@ -65,10 +74,7 @@ export function mountTags(el) {
   }
 
   actions(el, {
-    tag: (ds) => toggleTagFilter(ds.tag),
-    'remove-tag': (ds) =>
-      patchUI({ tagIds: ui.get().tagIds.filter((id) => id !== ds.tag) }),
-    'clear-tags': () => patchUI({ tagIds: [] }),
+    ...filterBarActions,
     'open-library': () => navigate({ view: 'library', id: null }),
   })
 

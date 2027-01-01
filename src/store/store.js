@@ -4,7 +4,7 @@ import { createStore } from '../lib/emitter.js'
 import { nowISO, uid } from '../lib/util.js'
 import { normalizeUrl } from '../lib/url.js'
 
-const DATA_VERSION = '0.0.4'
+const DATA_VERSION = '0.0.5'
 const KEY = 'loookmark:data'
 const SEED_DATA_URL = new URL('../../data/loookmark-seed.json', import.meta.url)
 const EMPTY_DATA_URL = new URL('../../data/loookmark-empty.json', import.meta.url)
@@ -17,9 +17,33 @@ const cachedData = { seed: null, empty: null }
 const isTables = (tables) =>
   Boolean(
     tables &&
+      Array.isArray(tables.users) &&
       Array.isArray(tables.resources) &&
       Array.isArray(tables.tags),
   )
+
+/**
+ * The rows of the first user in `tables`, the way the backend would return
+ * them: that one `users` row and only the rows carrying its id.
+ * @param {import('../data/schema.js').Data} tables
+ * @returns {import('../data/schema.js').Data}
+ */
+function forCurrentUser(tables) {
+  const [user] = tables.users
+  if (!user) throw new Error('Data file has no user')
+  const owned = (rows) => rows.filter((row) => row.userId === user.id)
+  return {
+    users: [user],
+    resources: owned(tables.resources),
+    resourceRelations: owned(tables.resourceRelations ?? []),
+    tagTypes: owned(tables.tagTypes ?? []),
+    tags: owned(tables.tags),
+    resourceTags: owned(tables.resourceTags ?? []),
+    tagUrlRules: owned(tables.tagUrlRules ?? []),
+    notes: owned(tables.notes ?? []),
+    resourceSessions: owned(tables.resourceSessions ?? []),
+  }
+}
 
 /**
  * @param {'seed' | 'empty'} kind
@@ -34,7 +58,7 @@ async function loadDataFile(kind, url) {
     if (file?.version !== DATA_VERSION || !isTables(file?.tables)) {
       throw new Error(`Invalid ${kind} data format or version`)
     }
-    cachedData[kind] = file.tables
+    cachedData[kind] = forCurrentUser(file.tables)
   }
   return structuredClone(cachedData[kind])
 }
@@ -45,6 +69,7 @@ const loadEmptyData = () => loadDataFile('empty', EMPTY_DATA_URL)
 /** @returns {import('../data/schema.js').Data} */
 function emptyPlaceholder() {
   return {
+    users: [],
     resources: [],
     resourceRelations: [],
     tagTypes: [],
@@ -63,7 +88,7 @@ function load() {
     if (!raw) return null
     const file = JSON.parse(raw)
     return file?.version === DATA_VERSION && isTables(file.tables)
-      ? file.tables
+      ? forCurrentUser(file.tables)
       : null
   } catch {
     return null
@@ -105,20 +130,40 @@ function mutate(fn) {
 
 const byId = (d, id) => d.resources.find((r) => r.id === id)
 
+/** Id of the one user in the store; every row written must carry it. */
+const owner = (d) => {
+  const id = d.users[0]?.id
+  if (!id) throw new Error('No current user')
+  return id
+}
+
 function touch(r) {
   r.updatedAt = nowISO()
   return r
 }
 
-/** Find a tag by name or create it. */
+/**
+ * Find the user's tag of this type by name, or create it. A tag is identified
+ * by (tag type, name) like the unique key of `tags_table`; names are matched
+ * case-insensitively.
+ */
 function ensureTag(d, raw) {
-  const { name, tagTypeId } = resolveTagType(raw)
+  const { name, tagTypeId } = resolveTagType(raw, d.tagTypes)
   if (!name) return null
   const k = name.toLowerCase()
-  let tag = d.tags.find((t) => t.name.toLowerCase() === k)
+  let tag = d.tags.find(
+    (t) => t.tagTypeId === tagTypeId && t.name.toLowerCase() === k,
+  )
   if (!tag) {
     const now = nowISO()
-    tag = { id: `t_${uid()}`, name, tagTypeId, createdAt: now, updatedAt: now }
+    tag = {
+      id: `t_${uid()}`,
+      name,
+      tagTypeId,
+      createdAt: now,
+      updatedAt: now,
+      userId: owner(d),
+    }
     d.tags.push(tag)
   }
   return tag
@@ -153,6 +198,7 @@ export const data = {
     let created
     mutate((d) => {
       const now = nowISO()
+      const userId = owner(d)
       created = {
         id: `r_${uid()}`,
         url: normalized,
@@ -162,6 +208,7 @@ export const data = {
         status: 'unread',
         createdAt: now,
         updatedAt: now,
+        userId,
       }
       d.resources.push(created)
       const seen = new Set()
@@ -173,6 +220,7 @@ export const data = {
             resourceId: created.id,
             tagId: tag.id,
             createdAt: now,
+            userId,
           })
         }
       }
@@ -195,6 +243,7 @@ export const data = {
       const r = byId(d, id)
       if (!r || r.status === status) return
       const now = nowISO()
+      const userId = owner(d)
       const prev = r.status
       r.status = status
       r.updatedAt = now
@@ -211,6 +260,7 @@ export const data = {
             completedAt: null,
             createdAt: now,
             updatedAt: now,
+            userId,
           })
         }
       } else if (status === 'completed') {
@@ -225,6 +275,7 @@ export const data = {
             completedAt: now,
             createdAt: now,
             updatedAt: now,
+            userId,
           })
         }
       } else if (status === 'unread' && prev === 'in_progress' && active) {
@@ -256,7 +307,12 @@ export const data = {
           (rt) => rt.resourceId === resourceId && rt.tagId === tag.id,
         )
       ) {
-        d.resourceTags.push({ resourceId, tagId: tag.id, createdAt: nowISO() })
+        d.resourceTags.push({
+          resourceId,
+          tagId: tag.id,
+          createdAt: nowISO(),
+          userId: owner(d),
+        })
         touch(byId(d, resourceId))
       }
     })
@@ -287,6 +343,7 @@ export const data = {
         content: note.content.trim(),
         createdAt: now,
         updatedAt: now,
+        userId: owner(d),
       })
       touch(r)
     })
@@ -316,6 +373,7 @@ export const data = {
         resourceAId,
         resourceBId,
         createdAt: nowISO(),
+        userId: owner(d),
       })
     })
   },
@@ -342,7 +400,8 @@ export const data = {
   },
 
   /**
-   * Merge a JSON export into the current library.
+   * Merge a JSON export into the current library. Every imported row becomes
+   * the current user's, whatever user it belonged to before.
    * @returns {{ added: number, updated: number }}
    */
   importData(text) {
@@ -359,25 +418,33 @@ export const data = {
     const result = { added: 0, updated: 0 }
     mutate((d) => {
       const now = nowISO()
+      const userId = owner(d)
       for (const tt of incoming.tagTypes ?? []) {
         if (!d.tagTypes.some((x) => x.id === tt.id)) {
-          d.tagTypes.push({ ...tt, prefix: tt.prefix ?? '' })
+          d.tagTypes.push({ ...tt, prefix: tt.prefix ?? '', userId })
         }
       }
       const tagIds = new Map(d.tags.map((t) => [t.id, t.id]))
-      const tagNames = new Map(d.tags.map((t) => [t.name.toLowerCase(), t.id]))
+      // a tag is (tag type, name), the unique key of `tags_table`
+      const tagKeys = new Map(
+        d.tags.map((t) => [`${t.tagTypeId} ${t.name.toLowerCase()}`, t.id]),
+      )
       for (const t of incoming.tags) {
-        const byName = tagNames.get(t.name.toLowerCase())
-        if (byName) {
-          tagIds.set(t.id, byName)
+        const existing = tagKeys.get(`${t.tagTypeId} ${t.name.toLowerCase()}`)
+        if (existing) {
+          tagIds.set(t.id, existing)
           continue
         }
-        d.tags.push(t)
+        d.tags.push({ ...t, userId })
         tagIds.set(t.id, t.id)
-        tagNames.set(t.name.toLowerCase(), t.id)
+        tagKeys.set(`${t.tagTypeId} ${t.name.toLowerCase()}`, t.id)
       }
       for (const r of incoming.resources) {
-        const nextResource = { ...r, durationSeconds: r.durationSeconds ?? null }
+        const nextResource = {
+          ...r,
+          durationSeconds: r.durationSeconds ?? null,
+          userId,
+        }
         const i = d.resources.findIndex((x) => x.id === r.id)
         if (i >= 0) {
           d.resources[i] = nextResource
@@ -399,6 +466,7 @@ export const data = {
             resourceId: rt.resourceId,
             tagId,
             createdAt: rt.createdAt ?? now,
+            userId,
           })
         }
       }
@@ -417,6 +485,7 @@ export const data = {
             resourceAId,
             resourceBId,
             createdAt: rel.createdAt ?? now,
+            userId,
           })
         }
       }
@@ -434,6 +503,7 @@ export const data = {
             domain: rule.domain,
             createdAt: rule.createdAt ?? now,
             updatedAt: rule.updatedAt ?? now,
+            userId,
           })
         }
       }
@@ -443,6 +513,7 @@ export const data = {
             ...n,
             createdAt: n.createdAt ?? now,
             updatedAt: n.updatedAt ?? n.createdAt ?? now,
+            userId,
           })
         }
       }
@@ -463,6 +534,7 @@ export const data = {
           completedAt: s.completedAt ?? null,
           createdAt: s.createdAt ?? s.startedAt,
           updatedAt: s.updatedAt ?? s.completedAt ?? s.startedAt,
+          userId,
         })
       }
       pruneTags(d)

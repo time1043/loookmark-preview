@@ -91,8 +91,11 @@ export function mountShell(root) {
     })
   }
 
+  /** what the search box last reported; a `q` changed elsewhere is followed back into it */
+  let reported = ui.get().q
   const onSearch = debounce(() => {
-    patchUI({ q: search.value })
+    reported = search.value
+    patchUI({ q: reported })
     if (route.get().view !== 'library') navigate({ view: 'library', id: null })
   }, 120)
 
@@ -113,9 +116,14 @@ export function mountShell(root) {
 
   search.addEventListener('input', onSearch)
   search.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
+    if (e.key !== 'Escape') return
+    // the first Esc clears the box, a second one on an empty box gives up focus
+    if (search.value) {
       search.value = ''
       patchUI({ q: '', searchOpen: false })
+    } else {
+      search.blur()
+      patchUI({ searchOpen: false })
     }
   })
   document.addEventListener('keydown', onKey)
@@ -131,7 +139,14 @@ export function mountShell(root) {
   })
 
   ui.subscribe(() => {
-    searchWrap.className = ui.get().searchOpen ? SEARCH_OPEN : SEARCH_CLOSED
+    const u = ui.get()
+    searchWrap.className = u.searchOpen ? SEARCH_OPEN : SEARCH_CLOSED
+    // the filter bar edits the query too (removing a typed tag chip): follow
+    // it, but never undo what the user is typing before the debounce reports it
+    if (u.q !== reported) {
+      reported = u.q
+      search.value = u.q
+    }
   })
   const overlay = root.querySelector('#overlay-root')
   mountDrawer(overlay)

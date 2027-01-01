@@ -37,23 +37,27 @@ node scripts/serve.mjs --host   # 同时给出局域网地址，手机连同一�
 | **Tags**    | 扁平化，不用文件夹树                 | 四类标签的总览与使用次数，点一下跳到 Library 筛选结果     |
 | **Review**  | 统计历史：现在聚焦什么、这周做了什么 | 状态分布、Now / This week、12 周活动柱状图、Top topics    |
 
-右上角 **Save**（或按 `N`）是收集入口：贴 url、补几个标签、回车，几秒钟存一条。`···` 菜单里有 JSON 导入 / 导出和重置演示数据。
+右上角 **Save**（或按 `N`）是收集入口：贴 url、补几个标签、回车，几秒钟存一条。`···` 菜单里有 JSON 导入 / 导出、重置演示数据和清空数据。
+
+搜索框和标签过滤是一套：里面输入带前缀的标签（`#vue` `@evan` `.video` `:github`）会直接变成过滤条里的标签，和点卡片上的标签一样；删掉这个标签，搜索框里对应的词也一起没了。前缀后面打到能唯一确定一个标签就够（`@evan` → `@EvanYou`），剩下的文字按标题 / URL 搜索。
 
 ## 数据模型
 
-`src/data/schema.js` 里的 JSDoc 类型与目标数据库结构一一对应：`Resource`、`Tag`、`TagType`、`ResourceTag`、`ResourceRelation`。`localStorage` 里的数据就是这几张表的形状，导出的 JSON 也是。
+`src/data/schema.js` 里的 JSDoc 类型与 `mvp/db-schema` 的表结构一一对应（`src/db/schema/*.ts`，Drizzle + SQLite）：`User`、`Resource`、`ResourceRelation`、`TagType`、`Tag`、`ResourceTag`、`TagUrlRule`、`Note`、`ResourceSession`。每一行都带 `userId`，对应库里的 `user_id`。
 
-标签分四类，输入时用前缀区分：
+`data/loookmark-seed.json` / `data/loookmark-empty.json` 是模拟后端的数据：`tables` 里就是这几张表的形状。文件里的第一个用户当作当前用户，store 只装载这个用户的行，写进去的每一行都打上它的 `userId`。`localStorage` 里的数据和导出的 JSON 也是同一形状（`{ version, exportedAt?, tables }` 信封）；导入时所有行都归到当前用户名下。
+
+标签分四类，输入时用前缀区分（前缀来自 `tagTypes` 行，四类各不相同；显示顺序是内置四类在前、people 排第一，其它类型排在后面）：
 
 ```
-#vue          → topic
 @evanyou      → people
-video         → format   (video · post · article · repo)
-bilibili      → source   (bilibili · youtube · x · github · blog)
+#vue          → topic
+.video        → format   (video · post · article · repo)
+:bilibili     → source   (bilibili · youtube · x · github · blog)
 vue           → 默认 topic
 ```
 
-资源之间是有向的 `ResourceRelation`（part 1 → part 2、视频 → 仓库），图里用带箭头的线表示。
+同一个名字可以是不同类型下的两个标签，库里的唯一键是 用户 + 类型 + 名字。资源之间是无向的 `ResourceRelation`（有序对 `resourceAId < resourceBId`），图里用不带箭头的线表示。
 
 ## 目录
 
@@ -74,7 +78,7 @@ scripts/icons.mjs       生成 PWA 图标
 
 ## 快捷键
 
-`/` 搜索 · `N` 保存一条 · `Esc` 关闭抽屉 / 弹窗 · 抽屉里 `⌘/Ctrl + Enter` 添加反思
+`/` 搜索 · `N` 保存一条 · `Esc` 关闭抽屉 / 弹窗 · 搜索框里 `Esc` 先清空，已空时再按一次失焦 · 抽屉里 `⌘/Ctrl + Enter` 添加反思
 
 ## 原型里是假的、正式版要做的
 

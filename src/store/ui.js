@@ -16,15 +16,6 @@ export const ui = createStore({
 
 export const patchUI = (patch) => ui.set((u) => ({ ...u, ...patch }))
 
-export function toggleTagFilter(id) {
-  ui.set((u) => ({
-    ...u,
-    tagIds: u.tagIds.includes(id)
-      ? u.tagIds.filter((x) => x !== id)
-      : [...u.tagIds, id],
-  }))
-}
-
 export function setLayout(layout) {
   patchUI({ layout })
   try {
