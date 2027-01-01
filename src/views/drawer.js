@@ -6,7 +6,7 @@ import { icon } from '../lib/icons.js'
 import { toast } from '../lib/toast.js'
 import { copyText } from '../lib/clipboard.js'
 import { crumbOf } from '../lib/url.js'
-import { dateLong, timeAgo } from '../lib/util.js'
+import { dateLong, formatDuration, timeAgo } from '../lib/util.js'
 import {
   areLinked,
   linkedOf,
@@ -80,7 +80,15 @@ export function mountDrawer(root) {
           <h2 data-role="title" class="min-w-0 flex-1 text-lg font-semibold leading-snug tracking-tight">${esc(res.title)}</h2>
           <button class="${IB} -mt-1 shrink-0" data-action="edit-title" aria-label="Edit title">${icon('pencil')}</button>
         </div>
-        <p class="mt-1 font-mono text-xs text-muted">${res.publishedAt ? `published ${dateLong(res.publishedAt)} · ` : ''}saved ${dateLong(res.createdAt)} · updated ${timeAgo(res.updatedAt)}</p>
+        <p class="mt-1 font-mono text-xs text-muted">${[
+          res.publishedAt && `published ${dateLong(res.publishedAt)}`,
+          `saved ${dateLong(res.createdAt)}`,
+          `updated ${timeAgo(res.updatedAt)}`,
+          formatDuration(res.durationSeconds) &&
+            `duration ${formatDuration(res.durationSeconds)}`,
+        ]
+          .filter(Boolean)
+          .join(' · ')}</p>
       </div>
       ${statusHTML(res)}
       <div class="flex items-center gap-1">
