@@ -7,7 +7,8 @@ import { toast } from '../lib/toast.js'
 export const openImport = () => patchUI({ dialog: 'import' })
 
 /**
- * The url to fetch: an http(s) url. '' when it is not one.
+ * The url to fetch: an http(s) url, with the page of a github file swapped
+ * for its raw json. '' when it is not one.
  * @param {string} input
  */
 function fetchUrl(input) {
@@ -17,7 +18,13 @@ function fetchUrl(input) {
   } catch {
     return ''
   }
-  return /^https?:$/.test(u.protocol) ? u.href : ''
+  if (!/^https?:$/.test(u.protocol)) return ''
+  const page = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/.exec(
+    u.href,
+  )
+  return page
+    ? `https://raw.githubusercontent.com/${page[1]}/${page[2]}/refs/heads/${page[3]}`
+    : u.href
 }
 
 /** Import a JSON export, from a url or a file. Bottom sheet on phones. */
