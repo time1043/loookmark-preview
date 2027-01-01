@@ -116,9 +116,14 @@ export function mountShell(root) {
 
   search.addEventListener('input', onSearch)
   search.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
+    if (e.key !== 'Escape') return
+    // the first Esc clears the box, a second one on an empty box gives up focus
+    if (search.value) {
       search.value = ''
       patchUI({ q: '', searchOpen: false })
+    } else {
+      search.blur()
+      patchUI({ searchOpen: false })
     }
   })
   document.addEventListener('keydown', onKey)
