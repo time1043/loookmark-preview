@@ -2,6 +2,7 @@ import { data } from '../store/store.js'
 import { icon } from '../lib/icons.js'
 import { $, actions } from '../lib/dom.js'
 import { toast } from '../lib/toast.js'
+import { openImport } from './import-json.js'
 
 const ITEM =
   'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] text-muted transition-colors hover:bg-active hover:text-fg'
@@ -18,11 +19,9 @@ export function mountMenu(root) {
       <div class="my-1 h-px bg-line"></div>
       <button class="${ITEM} text-fail hover:text-fail" data-action="reset" role="menuitem">${icon('reset')} <span>Reset demo data</span></button>
       <button class="${ITEM} text-fail hover:text-fail" data-action="clear" role="menuitem">${icon('trash')} <span>Clear all data</span></button>
-    </div>
-    <input id="import-file" type="file" accept="application/json,.json" class="hidden" />`
+    </div>`
 
   const menu = $('#menu', root)
-  const file = $('#import-file', root)
   const installItem = $('[data-action="install"]', root)
   const close = () => menu.classList.add('hidden')
   const isOpen = () => !menu.classList.contains('hidden')
@@ -84,7 +83,10 @@ export function mountMenu(root) {
       close()
       toast('Exported')
     },
-    import: () => file.click(),
+    import: () => {
+      close()
+      openImport()
+    },
     reset: (_, btn) =>
       withConfirm(btn, 'Reset demo data', 'Really reset demo data?', async () => {
         try {
@@ -105,26 +107,6 @@ export function mountMenu(root) {
           toast('Failed to load empty data', 'fail')
         }
       }),
-  })
-
-  file.addEventListener('change', async () => {
-    const f = file.files?.[0]
-    file.value = ''
-    if (!f) return
-    try {
-      const result = data.importData(await f.text())
-      toast(
-        `Imported: ${result.added} added, ${result.updated} updated`,
-        'pass',
-      )
-    } catch (err) {
-      toast(
-        err instanceof Error && err.message.startsWith('Unsupported export')
-          ? err.message
-          : 'Not a loookmark export',
-        'fail',
-      )
-    }
   })
 
   document.addEventListener('click', (e) => {

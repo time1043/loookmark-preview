@@ -37,7 +37,7 @@ node scripts/serve.mjs --host   # 同时给出局域网地址，手机连同一�
 | **Tags**    | 扁平化，不用文件夹树                 | 四类标签的总览与使用次数，点一下跳到 Library 筛选结果     |
 | **Review**  | 统计历史：现在聚焦什么、这周做了什么 | 状态分布、Now / This week、12 周活动柱状图、Top topics    |
 
-右上角 **Save**（或按 `N`）是收集入口：贴 url、补几个标签、回车，几秒钟存一条。`···` 菜单里有 JSON 导入 / 导出、重置演示数据和清空数据。
+右上角 **Save**（或按 `N`）是收集入口：贴 url、补几个标签、回车，几秒钟存一条。`···` 菜单里有 JSON 导入（贴一个 url，或选文件）、导出、重置演示数据和清空数据。
 
 搜索框和标签过滤是一套：里面输入带前缀的标签（`#vue` `@evan` `.video` `:github`）会直接变成过滤条里的标签，和点卡片上的标签一样；删掉这个标签，搜索框里对应的词也一起没了。前缀后面打到能唯一确定一个标签就够（`@evan` → `@EvanYou`），剩下的文字按标题 / URL 搜索。
 
@@ -46,6 +46,8 @@ node scripts/serve.mjs --host   # 同时给出局域网地址，手机连同一�
 `src/data/schema.js` 里的 JSDoc 类型与 `mvp/db-schema` 的表结构一一对应（`src/db/schema/*.ts`，Drizzle + SQLite）：`User`、`Resource`、`ResourceRelation`、`TagType`、`Tag`、`ResourceTag`、`TagUrlRule`、`Note`、`ResourceSession`。每一行都带 `userId`，对应库里的 `user_id`。
 
 `data/loookmark-seed.json` / `data/loookmark-empty.json` 是模拟后端的数据：`tables` 里就是这几张表的形状。文件里的第一个用户当作当前用户，store 只装载这个用户的行，写进去的每一行都打上它的 `userId`。`localStorage` 里的数据和导出的 JSON 也是同一形状（`{ version, exportedAt?, tables }` 信封）；导入时所有行都归到当前用户名下。
+
+导入除了选文件，还可以贴一个 url（比如 [loookmark-data](https://github.com/time1043/loookmark-data) 里数据的 raw 地址，输入框旁边有它的链接）。页面直接 `fetch` 它，所以要先联网，对方也要允许跨域（GitHub raw、静态托管都可以）；`github.com` 上文件的页面地址会自动换成对应的 raw 地址。导入是合并：已有的资源按 id 更新，其余新增。
 
 标签分四类，输入时用前缀区分（前缀来自 `tagTypes` 行，四类各不相同；显示顺序是内置四类在前、people 排第一，其它类型排在后面）：
 
@@ -59,6 +61,8 @@ vue           → 默认 topic
 
 同一个名字可以是不同类型下的两个标签，库里的唯一键是 用户 + 类型 + 名字。资源之间是无向的 `ResourceRelation`（有序对 `resourceAId < resourceBId`），图里用不带箭头的线表示。
 
+`Resource.createdAt` 是存进来的时间，卡片上的「4d」和列表排序都按它算；`publishedAt` 是资源本身的发布时间（抽屉里显示），仓库、频道这类没有发布时间的为 `null`。
+
 ## 目录
 
 ```
@@ -70,7 +74,7 @@ src/styles/base.css     颜色变量、明暗主题、少量动画
 src/data/               schema、标签规则、演示数据
 src/store/              数据 store（localStorage）、UI 状态、selectors
 src/lib/                路由、图标、工具函数、toast、主题
-src/views/              shell、library、drawer、graph、tags、review、quick-save、menu
+src/views/              shell、library、drawer、graph、tags、review、quick-save、import-json、menu
 src/components/         卡片、封面、状态/格式元信息
 scripts/serve.mjs       零依赖静态服务器
 scripts/icons.mjs       生成 PWA 图标
@@ -82,5 +86,5 @@ scripts/icons.mjs       生成 PWA 图标
 
 ## 原型里是假的、正式版要做的
 
-- 标题和封面：现在只有 GitHub 仓库会自动拿到封面，其余靠演示数据或占位。正式版由 Chrome 扩展（clipper）抓 `og:title` / `og:image`，bilibili 走接口。
+- 标题、封面和发布时间：现在只有 GitHub 仓库会自动拿到封面，其余靠演示数据或占位，新存的资源 `publishedAt` 都是 `null`。正式版由 Chrome 扩展（clipper）抓 `og:title` / `og:image`，bilibili 走接口。
 - 数据在 `localStorage`，换设备不同步；正式版换 Supabase。装成 PWA 之后数据也只在那台设备、那个浏览器里。

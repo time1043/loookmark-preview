@@ -53,6 +53,7 @@
  * @property {string} title
  * @property {string | null} coverUrl
  * @property {number | null} durationSeconds
+ * @property {string | null} publishedAt ISO date string or null when unknown
  * @property {ResourceStatus} status
  * @property {string} createdAt ISO date string
  * @property {string} updatedAt ISO date string
@@ -127,7 +128,7 @@
 /**
  * Serialized JSON envelope (used by data/loookmark-seed.json, data/loookmark-empty.json, localStorage, and exports).
  * @typedef {Object} DataFile
- * @property {string} version SemVer string (e.g. "0.0.5")
+ * @property {string} version SemVer string (e.g. "0.0.6")
  * @property {string} [exportedAt] ISO date string, added on export
  * @property {Data} tables
  */
