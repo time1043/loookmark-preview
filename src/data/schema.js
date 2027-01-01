@@ -11,12 +11,26 @@
  */
 
 /**
- * A reflection attached to a resource.
+ * A note attached to a resource (`notes_table` in the DB).
  * @typedef {Object} Note
- * @property {string} id needed to delete a note, the DB table would have it too
+ * @property {string} id
+ * @property {string} resourceId FK to Resource.id
  * @property {string} title
  * @property {string} content
  * @property {string} createdAt ISO date string
+ * @property {string} updatedAt ISO date string
+ */
+
+/**
+ * A reading/watching session for a resource (`resource_sessions_table` in the DB).
+ * At most one active session (`completedAt === null`) per resource.
+ * @typedef {Object} ResourceSession
+ * @property {string} id
+ * @property {string} resourceId FK to Resource.id
+ * @property {string} startedAt ISO date string
+ * @property {string | null} completedAt ISO date string or null while active
+ * @property {string} createdAt ISO date string
+ * @property {string} updatedAt ISO date string
  */
 
 /**
@@ -25,9 +39,8 @@
  * @property {string} url unique
  * @property {string} title
  * @property {string | null} coverUrl
+ * @property {number | null} durationSeconds
  * @property {ResourceStatus} status
- * @property {Note[]} reflections embedded in the prototype, a `notes` table in the DB
- * @property {string | null} completedAt set when status becomes `completed`, powers 回顾
  * @property {string} createdAt ISO date string
  * @property {string} updatedAt ISO date string
  */
@@ -36,6 +49,7 @@
  * @typedef {Object} TagType
  * @property {string} id
  * @property {string} name
+ * @property {string} prefix
  * @property {string} createdAt
  * @property {string} updatedAt
  */
@@ -44,7 +58,7 @@
  * @typedef {Object} Tag
  * @property {string} id
  * @property {string} name unique
- * @property {string} type FK to TagType.id
+ * @property {string} tagTypeId FK to TagType.id
  * @property {string} createdAt
  * @property {string} updatedAt
  */
@@ -53,23 +67,46 @@
  * @typedef {Object} ResourceTag
  * @property {string} resourceId
  * @property {string} tagId
+ * @property {string} createdAt ISO date string
  */
 
 /**
- * Directed link between two resources (source -> target).
+ * Domain rule that auto-suggests a tag when saving a URL (`tag_url_rules_table` in the DB).
+ * @typedef {Object} TagUrlRule
+ * @property {string} id
+ * @property {string} tagId FK to Tag.id
+ * @property {string} domain
+ * @property {string} createdAt ISO date string
+ * @property {string} updatedAt ISO date string
+ */
+
+/**
+ * Undirected link between two resources (ordered pair: resourceAId < resourceBId).
  * @typedef {Object} ResourceRelation
- * @property {string} sourceId
- * @property {string} targetId
+ * @property {string} resourceAId
+ * @property {string} resourceBId
  * @property {string} createdAt
  */
 
 /**
+ * Table collections mirroring the database schema one-to-one.
  * @typedef {Object} Data
  * @property {Resource[]} resources
- * @property {Tag[]} tags
+ * @property {ResourceRelation[]} resourceRelations
  * @property {TagType[]} tagTypes
+ * @property {Tag[]} tags
  * @property {ResourceTag[]} resourceTags
- * @property {ResourceRelation[]} relations
+ * @property {TagUrlRule[]} tagUrlRules
+ * @property {Note[]} notes
+ * @property {ResourceSession[]} resourceSessions
+ */
+
+/**
+ * Serialized JSON envelope (used by data/loookmark-seed.json, data/loookmark-empty.json, localStorage, and exports).
+ * @typedef {Object} DataFile
+ * @property {string} version SemVer string (e.g. "0.0.4")
+ * @property {string} [exportedAt] ISO date string, added on export
+ * @property {Data} tables
  */
 
 /** @type {ResourceStatus[]} */

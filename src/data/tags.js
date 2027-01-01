@@ -22,22 +22,22 @@ const SOURCES = new Map([
   ['blog', 'Blog'],
 ])
 
-/** @typedef {{ name: string, type: 'topic' | 'people' | 'format' | 'source' }} TagInput */
+/** @typedef {{ name: string, tagTypeId: 'topic' | 'people' | 'format' | 'source' }} TagInput */
 
 /** @param {string} raw */
 export function resolveTagType(raw) {
   const name = raw.replace(/^[#@]/, '').trim()
-  if (raw.startsWith('#')) return { name, type: 'topic' }
-  if (raw.startsWith('@')) return { name, type: 'people' }
+  if (raw.startsWith('#')) return { name, tagTypeId: 'topic' }
+  if (raw.startsWith('@')) return { name, tagTypeId: 'people' }
   const format = FORMATS.get(name.toLowerCase())
-  if (format) return { name: format, type: 'format' }
+  if (format) return { name: format, tagTypeId: 'format' }
   const source = SOURCES.get(name.toLowerCase())
-  if (source) return { name: source, type: 'source' }
-  return { name, type: 'topic' }
+  if (source) return { name: source, tagTypeId: 'source' }
+  return { name, tagTypeId: 'topic' }
 }
 
 /**
- * "#vue @evan video, bilibili" -> [{ name, type }]
+ * "#vue @evan video, bilibili" -> [{ name, tagTypeId }]
  * Splits on commas and whitespace, drops empties.
  * @param {string} input
  * @returns {TagInput[]}
@@ -49,40 +49,51 @@ export function parseTagInput(input) {
     .map(resolveTagType)
 }
 
-/** Guess format + source tags from a URL, used by quick save as defaults. */
-export function guessTags(url) {
+/**
+ * Guess source (from tagUrlRules table) + format tags from a URL, used by quick save.
+ * @param {string} url
+ * @param {import('./schema.js').TagUrlRule[]} [tagUrlRules]
+ * @param {import('./schema.js').Tag[]} [allTags]
+ */
+export function guessTags(url, tagUrlRules = [], allTags = []) {
   let host = ''
   let path = ''
   try {
     const u = new URL(url)
-    host = u.hostname.replace(/^www\./, '')
+    host = u.hostname.replace(/^www\./, '').toLowerCase()
     path = u.pathname
   } catch {
     return []
   }
   const tags = []
-  const has = (...s) => s.some((x) => host === x || host.endsWith('.' + x))
-  if (has('bilibili.com', 'b23.tv'))
-    tags.push({ name: 'Bilibili', type: 'source' })
-  else if (has('youtube.com', 'youtu.be'))
-    tags.push({ name: 'YouTube', type: 'source' })
-  else if (has('x.com', 'twitter.com')) tags.push({ name: 'X', type: 'source' })
-  else if (has('github.com')) tags.push({ name: 'GitHub', type: 'source' })
+  const seen = new Set()
+  const byId = new Map(allTags.map((t) => [t.id, t]))
+  for (const rule of tagUrlRules) {
+    const domain = rule.domain.toLowerCase()
+    if (host === domain || host.endsWith('.' + domain)) {
+      const tag = byId.get(rule.tagId)
+      if (tag && !seen.has(tag.id)) {
+        seen.add(tag.id)
+        tags.push({ name: tag.name, tagTypeId: tag.tagTypeId })
+      }
+    }
+  }
 
-  if (tags[0]?.name === 'X' && /\/status\//.test(path)) {
-    tags.push({ name: 'Post', type: 'format' })
+  const source = tags.find((t) => t.tagTypeId === 'source')?.name
+  if (source === 'X' && /\/status\//.test(path)) {
+    tags.push({ name: 'Post', tagTypeId: 'format' })
   } else if (
-    tags[0]?.name === 'GitHub' &&
+    source === 'GitHub' &&
     path.split('/').filter(Boolean).length >= 2
   ) {
-    tags.push({ name: 'Repo', type: 'format' })
+    tags.push({ name: 'Repo', tagTypeId: 'format' })
   } else if (
-    (tags[0]?.name === 'Bilibili' && /\/video\//.test(path)) ||
-    tags[0]?.name === 'YouTube'
+    (source === 'Bilibili' && /\/video\//.test(path)) ||
+    source === 'YouTube'
   ) {
-    tags.push({ name: 'Video', type: 'format' })
+    tags.push({ name: 'Video', tagTypeId: 'format' })
   } else {
-    tags.push({ name: 'Article', type: 'format' })
+    tags.push({ name: 'Article', tagTypeId: 'format' })
   }
   return tags
 }

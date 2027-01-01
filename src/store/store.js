@@ -1,34 +1,97 @@
 import { STATUSES } from '../data/schema.js'
-import { createSeed } from '../data/seed.js'
 import { resolveTagType } from '../data/tags.js'
 import { createStore } from '../lib/emitter.js'
 import { nowISO, uid } from '../lib/util.js'
 import { normalizeUrl } from '../lib/url.js'
 
-const KEY = 'loookmark:data:v1'
+const DATA_VERSION = '0.0.4'
+const KEY = 'loookmark:data'
+const SEED_DATA_URL = new URL('../../data/loookmark-seed.json', import.meta.url)
+const EMPTY_DATA_URL = new URL('../../data/loookmark-empty.json', import.meta.url)
+
+const orderPair = (a, b) => (a < b ? [a, b] : [b, a])
+
+/** @type {{ seed: import('../data/schema.js').Data | null, empty: import('../data/schema.js').Data | null }} */
+const cachedData = { seed: null, empty: null }
+
+const isTables = (tables) =>
+  Boolean(
+    tables &&
+      Array.isArray(tables.resources) &&
+      Array.isArray(tables.tags),
+  )
+
+/**
+ * @param {'seed' | 'empty'} kind
+ * @param {URL} url
+ * @returns {Promise<import('../data/schema.js').Data>}
+ */
+async function loadDataFile(kind, url) {
+  if (!cachedData[kind]) {
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`Failed to load ${kind} data (${res.status})`)
+    const file = await res.json()
+    if (file?.version !== DATA_VERSION || !isTables(file?.tables)) {
+      throw new Error(`Invalid ${kind} data format or version`)
+    }
+    cachedData[kind] = file.tables
+  }
+  return structuredClone(cachedData[kind])
+}
+
+const loadSeedData = () => loadDataFile('seed', SEED_DATA_URL)
+const loadEmptyData = () => loadDataFile('empty', EMPTY_DATA_URL)
+
+/** @returns {import('../data/schema.js').Data} */
+function emptyPlaceholder() {
+  return {
+    resources: [],
+    resourceRelations: [],
+    tagTypes: [],
+    tags: [],
+    resourceTags: [],
+    tagUrlRules: [],
+    notes: [],
+    resourceSessions: [],
+  }
+}
 
 /** @returns {import('../data/schema.js').Data | null} */
 function load() {
   try {
     const raw = globalThis.localStorage?.getItem(KEY)
     if (!raw) return null
-    const data = JSON.parse(raw)
-    return data?.version === 1 ? data : null
+    const file = JSON.parse(raw)
+    return file?.version === DATA_VERSION && isTables(file.tables)
+      ? file.tables
+      : null
   } catch {
     return null
   }
 }
 
-/** @param {import('../data/schema.js').Data} data */
-function save(data) {
+/** @param {import('../data/schema.js').Data} tables */
+function save(tables) {
   try {
-    globalThis.localStorage?.setItem(KEY, JSON.stringify(data))
+    /** @type {import('../data/schema.js').DataFile} */
+    const file = { version: DATA_VERSION, tables }
+    globalThis.localStorage?.setItem(KEY, JSON.stringify(file))
   } catch {
     // private mode or quota: keep working from memory
   }
 }
 
-const store = createStore(load() ?? createSeed())
+const store = createStore(load() ?? emptyPlaceholder())
+
+/** Populate the store from localStorage or, on first load, data/loookmark-seed.json. */
+export async function initData() {
+  const saved = load()
+  if (saved) {
+    store.set(saved)
+    return
+  }
+  store.set(await loadSeedData())
+}
 
 /**
  * @param {(d: import('../data/schema.js').Data) => void} fn
@@ -49,21 +112,24 @@ function touch(r) {
 
 /** Find a tag by name or create it. */
 function ensureTag(d, raw) {
-  const { name, type } = resolveTagType(raw)
+  const { name, tagTypeId } = resolveTagType(raw)
   if (!name) return null
   const k = name.toLowerCase()
   let tag = d.tags.find((t) => t.name.toLowerCase() === k)
   if (!tag) {
     const now = nowISO()
-    tag = { id: `t_${uid()}`, name, type, createdAt: now, updatedAt: now }
+    tag = { id: `t_${uid()}`, name, tagTypeId, createdAt: now, updatedAt: now }
     d.tags.push(tag)
   }
   return tag
 }
 
-/** Drop tags no resource uses anymore. */
+/** Drop tags no resource or URL rule uses anymore. */
 function pruneTags(d) {
-  const used = new Set(d.resourceTags.map((rt) => rt.tagId))
+  const used = new Set([
+    ...d.resourceTags.map((rt) => rt.tagId),
+    ...d.tagUrlRules.map((rule) => rule.tagId),
+  ])
   d.tags = d.tags.filter((t) => used.has(t.id))
 }
 
@@ -92,9 +158,8 @@ export const data = {
         url: normalized,
         title: title.trim() || normalized,
         coverUrl,
+        durationSeconds: null,
         status: 'unread',
-        reflections: [],
-        completedAt: null,
         createdAt: now,
         updatedAt: now,
       }
@@ -104,7 +169,11 @@ export const data = {
         const tag = ensureTag(d, raw)
         if (tag && !seen.has(tag.id)) {
           seen.add(tag.id)
-          d.resourceTags.push({ resourceId: created.id, tagId: tag.id })
+          d.resourceTags.push({
+            resourceId: created.id,
+            tagId: tag.id,
+            createdAt: now,
+          })
         }
       }
     })
@@ -124,10 +193,43 @@ export const data = {
     if (!STATUSES.includes(status)) return
     mutate((d) => {
       const r = byId(d, id)
-      if (!r) return
-      touch(r)
+      if (!r || r.status === status) return
+      const now = nowISO()
+      const prev = r.status
       r.status = status
-      r.completedAt = status === 'completed' ? r.updatedAt : null
+      r.updatedAt = now
+
+      const active = d.resourceSessions.find(
+        (s) => s.resourceId === id && s.completedAt === null,
+      )
+      if (status === 'in_progress') {
+        if (!active) {
+          d.resourceSessions.push({
+            id: `s_${uid()}`,
+            resourceId: id,
+            startedAt: now,
+            completedAt: null,
+            createdAt: now,
+            updatedAt: now,
+          })
+        }
+      } else if (status === 'completed') {
+        if (active) {
+          active.completedAt = now
+          active.updatedAt = now
+        } else {
+          d.resourceSessions.push({
+            id: `s_${uid()}`,
+            resourceId: id,
+            startedAt: now,
+            completedAt: now,
+            createdAt: now,
+            updatedAt: now,
+          })
+        }
+      } else if (status === 'unread' && prev === 'in_progress' && active) {
+        d.resourceSessions = d.resourceSessions.filter((s) => s.id !== active.id)
+      }
     })
   },
 
@@ -135,9 +237,11 @@ export const data = {
     mutate((d) => {
       d.resources = d.resources.filter((r) => r.id !== id)
       d.resourceTags = d.resourceTags.filter((rt) => rt.resourceId !== id)
-      d.relations = d.relations.filter(
-        (rel) => rel.sourceId !== id && rel.targetId !== id,
+      d.resourceRelations = d.resourceRelations.filter(
+        (rel) => rel.resourceAId !== id && rel.resourceBId !== id,
       )
+      d.notes = d.notes.filter((n) => n.resourceId !== id)
+      d.resourceSessions = d.resourceSessions.filter((s) => s.resourceId !== id)
       pruneTags(d)
     })
   },
@@ -152,7 +256,7 @@ export const data = {
           (rt) => rt.resourceId === resourceId && rt.tagId === tag.id,
         )
       ) {
-        d.resourceTags.push({ resourceId, tagId: tag.id })
+        d.resourceTags.push({ resourceId, tagId: tag.id, createdAt: nowISO() })
         touch(byId(d, resourceId))
       }
     })
@@ -170,58 +274,71 @@ export const data = {
   },
 
   /** @param {{ title: string, content: string }} note */
-  addReflection(resourceId, note) {
+  addNote(resourceId, note) {
     if (!note.content.trim()) return
     mutate((d) => {
       const r = byId(d, resourceId)
       if (!r) return
-      r.reflections.push({
+      const now = nowISO()
+      d.notes.push({
         id: uid(),
+        resourceId,
         title: note.title.trim(),
         content: note.content.trim(),
-        createdAt: nowISO(),
+        createdAt: now,
+        updatedAt: now,
       })
       touch(r)
     })
   },
 
-  removeReflection(resourceId, noteId) {
+  removeNote(resourceId, noteId) {
     mutate((d) => {
       const r = byId(d, resourceId)
       if (!r) return
-      r.reflections = r.reflections.filter((n) => n.id !== noteId)
+      d.notes = d.notes.filter(
+        (n) => !(n.id === noteId && n.resourceId === resourceId),
+      )
       touch(r)
     })
   },
 
-  addRelation(sourceId, targetId) {
-    if (sourceId === targetId) return
+  addRelation(a, b) {
+    if (a === b) return
+    const [resourceAId, resourceBId] = orderPair(a, b)
     mutate((d) => {
-      const exists = d.relations.some(
+      const exists = d.resourceRelations.some(
         (rel) =>
-          (rel.sourceId === sourceId && rel.targetId === targetId) ||
-          (rel.sourceId === targetId && rel.targetId === sourceId),
+          rel.resourceAId === resourceAId && rel.resourceBId === resourceBId,
       )
       if (exists) return
-      d.relations.push({ sourceId, targetId, createdAt: nowISO() })
+      d.resourceRelations.push({
+        resourceAId,
+        resourceBId,
+        createdAt: nowISO(),
+      })
     })
   },
 
   removeRelation(a, b) {
+    const [resourceAId, resourceBId] = orderPair(a, b)
     mutate((d) => {
-      d.relations = d.relations.filter(
+      d.resourceRelations = d.resourceRelations.filter(
         (rel) =>
-          !(
-            (rel.sourceId === a && rel.targetId === b) ||
-            (rel.sourceId === b && rel.targetId === a)
-          ),
+          !(rel.resourceAId === resourceAId && rel.resourceBId === resourceBId),
       )
     })
   },
 
-  /** Whole library as pretty JSON, same shape as the DB tables. */
+  /** Whole library as pretty JSON envelope, mirroring the DB tables. */
   exportData() {
-    return JSON.stringify({ ...store.get(), exportedAt: nowISO() }, null, 2)
+    /** @type {import('../data/schema.js').DataFile} */
+    const file = {
+      version: DATA_VERSION,
+      exportedAt: nowISO(),
+      tables: store.get(),
+    }
+    return JSON.stringify(file, null, 2)
   },
 
   /**
@@ -229,13 +346,24 @@ export const data = {
    * @returns {{ added: number, updated: number }}
    */
   importData(text) {
-    const incoming = JSON.parse(text)
-    if (!Array.isArray(incoming?.resources) || !Array.isArray(incoming?.tags)) {
-      throw new Error('Not a loookmark export')
+    const file = JSON.parse(text)
+    if (file?.version !== DATA_VERSION || !isTables(file?.tables)) {
+      throw new Error(
+        file?.version && file.version !== DATA_VERSION
+          ? `Unsupported export version (${file.version}, expected ${DATA_VERSION})`
+          : 'Not a loookmark export',
+      )
     }
+    const incoming = file.tables
     /** @type {{ added: number, updated: number }} */
     const result = { added: 0, updated: 0 }
     mutate((d) => {
+      const now = nowISO()
+      for (const tt of incoming.tagTypes ?? []) {
+        if (!d.tagTypes.some((x) => x.id === tt.id)) {
+          d.tagTypes.push({ ...tt, prefix: tt.prefix ?? '' })
+        }
+      }
       const tagIds = new Map(d.tags.map((t) => [t.id, t.id]))
       const tagNames = new Map(d.tags.map((t) => [t.name.toLowerCase(), t.id]))
       for (const t of incoming.tags) {
@@ -249,12 +377,13 @@ export const data = {
         tagNames.set(t.name.toLowerCase(), t.id)
       }
       for (const r of incoming.resources) {
+        const nextResource = { ...r, durationSeconds: r.durationSeconds ?? null }
         const i = d.resources.findIndex((x) => x.id === r.id)
         if (i >= 0) {
-          d.resources[i] = r
+          d.resources[i] = nextResource
           result.updated++
         } else {
-          d.resources.push(r)
+          d.resources.push(nextResource)
           result.added++
         }
       }
@@ -266,25 +395,92 @@ export const data = {
             (x) => x.resourceId === rt.resourceId && x.tagId === tagId,
           )
         ) {
-          d.resourceTags.push({ resourceId: rt.resourceId, tagId })
+          d.resourceTags.push({
+            resourceId: rt.resourceId,
+            tagId,
+            createdAt: rt.createdAt ?? now,
+          })
         }
       }
-      for (const rel of incoming.relations ?? []) {
-        const exists = d.relations.some(
-          (x) =>
-            (x.sourceId === rel.sourceId && x.targetId === rel.targetId) ||
-            (x.sourceId === rel.targetId && x.targetId === rel.sourceId),
+      for (const rel of incoming.resourceRelations ?? []) {
+        if (rel.resourceAId === rel.resourceBId) continue
+        const [resourceAId, resourceBId] = orderPair(
+          rel.resourceAId,
+          rel.resourceBId,
         )
-        if (!exists) d.relations.push(rel)
+        const exists = d.resourceRelations.some(
+          (x) =>
+            x.resourceAId === resourceAId && x.resourceBId === resourceBId,
+        )
+        if (!exists) {
+          d.resourceRelations.push({
+            resourceAId,
+            resourceBId,
+            createdAt: rel.createdAt ?? now,
+          })
+        }
+      }
+      for (const rule of incoming.tagUrlRules ?? []) {
+        const tagId = tagIds.get(rule.tagId)
+        if (
+          tagId &&
+          !d.tagUrlRules.some(
+            (x) => x.tagId === tagId && x.domain === rule.domain,
+          )
+        ) {
+          d.tagUrlRules.push({
+            id: rule.id ?? `tur_${uid()}`,
+            tagId,
+            domain: rule.domain,
+            createdAt: rule.createdAt ?? now,
+            updatedAt: rule.updatedAt ?? now,
+          })
+        }
+      }
+      for (const n of incoming.notes ?? []) {
+        if (!d.notes.some((x) => x.id === n.id)) {
+          d.notes.push({
+            ...n,
+            createdAt: n.createdAt ?? now,
+            updatedAt: n.updatedAt ?? n.createdAt ?? now,
+          })
+        }
+      }
+      for (const s of incoming.resourceSessions ?? []) {
+        if (!s.startedAt || d.resourceSessions.some((x) => x.id === s.id)) {
+          continue
+        }
+        if (
+          s.completedAt === null &&
+          d.resourceSessions.some(
+            (x) => x.resourceId === s.resourceId && x.completedAt === null,
+          )
+        ) {
+          continue
+        }
+        d.resourceSessions.push({
+          ...s,
+          completedAt: s.completedAt ?? null,
+          createdAt: s.createdAt ?? s.startedAt,
+          updatedAt: s.updatedAt ?? s.completedAt ?? s.startedAt,
+        })
       }
       pruneTags(d)
     })
     return result
   },
 
-  /** Back to the demo data. */
-  reset() {
-    store.set(createSeed())
-    save(store.get())
+  /** Back to the seed data from data/loookmark-seed.json. */
+  async reset() {
+    const seed = await loadSeedData()
+    store.set(seed)
+    save(seed)
+  },
+
+  /** Empty the library using data/loookmark-empty.json. */
+  async clear() {
+    const empty = await loadEmptyData()
+    store.set(empty)
+    save(empty)
   },
 }

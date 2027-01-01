@@ -56,7 +56,7 @@ export function mountQuickSave(root) {
   let autoTags = ''
 
   const chip = (t) =>
-    `<span class="badge text-muted">${esc(t.type === 'topic' ? '#' : t.type === 'people' ? '@' : '')}${esc(t.name)}</span>`
+    `<span class="badge text-muted">${esc(t.tagTypeId === 'topic' ? '#' : t.tagTypeId === 'people' ? '@' : '')}${esc(t.name)}</span>`
 
   function sync() {
     const open = ui.get().dialog === 'save'
@@ -86,7 +86,10 @@ export function mountQuickSave(root) {
       hint.textContent = ''
       url.closest('label').classList.remove('text-fail')
     }
-    const guessed = normalized ? guessTags(normalized) : []
+    const d = data.get()
+    const guessed = normalized
+      ? guessTags(normalized, d.tagUrlRules, d.tags)
+      : []
     const next = guessed.map((t) => t.name.toLowerCase()).join(' ')
     if (tags.value.trim() === autoTags.trim()) {
       tags.value = next

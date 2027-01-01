@@ -7,7 +7,13 @@ import { toast } from '../lib/toast.js'
 import { copyText } from '../lib/clipboard.js'
 import { crumbOf } from '../lib/url.js'
 import { dateLong, timeAgo } from '../lib/util.js'
-import { areLinked, linkedOf, suggestLinks, tagsOf } from '../store/select.js'
+import {
+  areLinked,
+  linkedOf,
+  notesOf,
+  suggestLinks,
+  tagsOf,
+} from '../store/select.js'
 import { STATUSES } from '../data/schema.js'
 import { STATUS_COLOR, statusIcon } from '../components/meta.js'
 import { coverHTML } from '../components/cover.js'
@@ -82,7 +88,7 @@ export function mountDrawer(root) {
       </div>
       ${section('Tags', tagsOf(d, res.id).length, tagsHTML(d, res))}
       ${section('Links', linkedOf(d, res.id).length, linksHTML(d, res))}
-      ${section('Reflections', res.reflections.length, notesHTML(res))}
+      ${section('Reflections', notesOf(d, res.id).length, notesHTML(d, res))}
       <footer class="mt-auto flex items-center justify-between border-t border-line pt-3 text-xs text-muted">
         <span class="font-mono">${esc(res.id)}</span>
         <button data-action="delete" class="text-fail opacity-70 transition-opacity hover:opacity-100">Delete</button>
@@ -175,7 +181,7 @@ export function mountDrawer(root) {
       <div class="flex flex-wrap items-center gap-1.5">
         ${TAG_GROUPS.map((type) =>
           tags
-            .filter((t) => t.type === type)
+            .filter((t) => t.tagTypeId === type)
             .map(
               (
                 t,
@@ -192,10 +198,12 @@ export function mountDrawer(root) {
       <p class="mt-2 font-mono text-[11px] text-muted opacity-70">#topic&nbsp;&nbsp;@people&nbsp;&nbsp;video · post · article · repo&nbsp;&nbsp;bilibili · youtube · x · github</p>`
   }
 
-  const notesHTML = (res) => `
+  const notesHTML = (d, res) => {
+    const notes = notesOf(d, res.id)
+    return `
     ${
-      res.reflections.length
-        ? `<ul class="flex flex-col gap-2">${res.reflections
+      notes.length
+        ? `<ul class="flex flex-col gap-2">${notes
             .map(
               (n) => `
           <li class="group/note rounded-md border border-line bg-soft p-3">
@@ -218,6 +226,7 @@ export function mountDrawer(root) {
         <button type="submit" class="btn">${icon('note')} Add reflection</button>
       </div>
     </form>`
+  }
 
   /** Full re-render that keeps whatever the user was typing. */
   function render() {
@@ -268,7 +277,7 @@ export function mountDrawer(root) {
       const note = { title: title.value, content: body.value }
       title.value = ''
       body.value = ''
-      data.addReflection(res.id, note)
+      data.addNote(res.id, note)
       $('[data-keep="note-content"]', content)?.focus()
     })
     $('[data-keep="note-content"]', content)?.addEventListener(
@@ -318,7 +327,7 @@ export function mountDrawer(root) {
     copy: async () =>
       toast((await copyText(r().url)) ? 'Url copied' : 'Could not copy'),
     'remove-tag': (ds) => data.removeTag(r().id, ds.tag),
-    'remove-note': (ds) => data.removeReflection(r().id, ds.note),
+    'remove-note': (ds) => data.removeNote(r().id, ds.note),
     open: (ds) => navigate({ id: ds.id }),
     link: (ds, btn) => {
       if (btn.closest('#link-results')) {

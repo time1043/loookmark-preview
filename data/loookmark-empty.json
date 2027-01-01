@@ -1,0 +1,13 @@
+{
+  "version": "0.0.4",
+  "tables": {
+    "resources": [],
+    "resourceRelations": [],
+    "tagTypes": [],
+    "tags": [],
+    "resourceTags": [],
+    "tagUrlRules": [],
+    "notes": [],
+    "resourceSessions": []
+  }
+}

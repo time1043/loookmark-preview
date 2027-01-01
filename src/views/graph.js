@@ -239,9 +239,9 @@ export function mountGraph(el) {
       }
     }
     let relCount = 0
-    for (const rel of d.relations) {
-      const a = byId.get(rel.sourceId)
-      const b = byId.get(rel.targetId)
+    for (const rel of d.resourceRelations) {
+      const a = byId.get(rel.resourceAId)
+      const b = byId.get(rel.resourceBId)
       if (a && b) {
         links.push({ a, b, kind: 'rel' })
         relCount++

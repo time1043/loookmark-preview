@@ -1,6 +1,19 @@
+import { initData } from './store/store.js'
 import { mountShell } from './views/shell.js'
 
-mountShell(document.getElementById('app'))
+async function boot() {
+  await initData()
+  mountShell(document.getElementById('app'))
+}
+
+boot().catch((err) => {
+  console.error(err)
+  const app = document.getElementById('app')
+  if (app) {
+    app.innerHTML =
+      '<div class="flex min-h-screen items-center justify-center p-6 text-sm text-muted">Failed to load demo data from <code>data/loookmark-seed.json</code>.</div>'
+  }
+})
 
 // Installable and offline. Needs a secure origin (https or localhost),
 // so this is a no-op when the phone opens a lan ip over http.

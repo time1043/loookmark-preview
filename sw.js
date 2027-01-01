@@ -5,7 +5,7 @@
 //   images                    cache first, the newest 150 are kept
 //
 // Bump VERSION to drop every cache.
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL = `shell-${VERSION}`
 const CDN = `cdn-${VERSION}`
 const IMAGES = `images-${VERSION}`
@@ -15,6 +15,8 @@ const IMAGE_LIMIT = 150
 // jsDelivr can be slow.
 const SHELL_URLS = [
   './',
+  './data/loookmark-seed.json',
+  './data/loookmark-empty.json',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

@@ -17,6 +17,7 @@ export function mountMenu(root) {
       <button class="${ITEM}" data-action="export" role="menuitem">${icon('download')} Export JSON</button>
       <div class="my-1 h-px bg-line"></div>
       <button class="${ITEM} text-fail hover:text-fail" data-action="reset" role="menuitem">${icon('reset')} <span>Reset demo data</span></button>
+      <button class="${ITEM} text-fail hover:text-fail" data-action="clear" role="menuitem">${icon('trash')} <span>Clear all data</span></button>
     </div>
     <input id="import-file" type="file" accept="application/json,.json" class="hidden" />`
 
@@ -39,6 +40,27 @@ export function mountMenu(root) {
     installItem.classList.add('hidden')
   })
 
+  const confirmTimers = new WeakMap()
+  const withConfirm = async (btn, idleText, confirmText, fn) => {
+    const label = $('span', btn)
+    if (btn.dataset.confirm === '1') {
+      clearTimeout(confirmTimers.get(btn))
+      delete btn.dataset.confirm
+      label.textContent = idleText
+      await fn()
+    } else {
+      btn.dataset.confirm = '1'
+      label.textContent = confirmText
+      confirmTimers.set(
+        btn,
+        setTimeout(() => {
+          delete btn.dataset.confirm
+          label.textContent = idleText
+        }, 3000),
+      )
+    }
+  }
+
   actions(root, {
     menu: () => menu.classList.toggle('hidden'),
     install: async () => {
@@ -50,31 +72,39 @@ export function mountMenu(root) {
       installItem.classList.add('hidden')
     },
     export: () => {
+      const now = new Date()
+      const p = (n) => String(n).padStart(2, '0')
+      const stamp = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}-${p(now.getHours())}-${p(now.getMinutes())}-${p(now.getSeconds())}`
       const blob = new Blob([data.exportData()], { type: 'application/json' })
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
-      a.download = `loookmark-${new Date().toISOString().slice(0, 10)}.json`
+      a.download = `loookmark-${stamp}.json`
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 1000)
       close()
       toast('Exported')
     },
     import: () => file.click(),
-    reset: (_, btn) => {
-      const label = $('span', btn)
-      if (btn.dataset.confirm === '1') {
-        data.reset()
-        close()
-        toast('Demo data restored')
-      } else {
-        btn.dataset.confirm = '1'
-        label.textContent = 'Really reset everything?'
-        setTimeout(() => {
-          delete btn.dataset.confirm
-          label.textContent = 'Reset demo data'
-        }, 3000)
-      }
-    },
+    reset: (_, btn) =>
+      withConfirm(btn, 'Reset demo data', 'Really reset demo data?', async () => {
+        try {
+          await data.reset()
+          close()
+          toast('Demo data restored')
+        } catch {
+          toast('Failed to load demo data', 'fail')
+        }
+      }),
+    clear: (_, btn) =>
+      withConfirm(btn, 'Clear all data', 'Really clear everything?', async () => {
+        try {
+          await data.clear()
+          close()
+          toast('All data cleared')
+        } catch {
+          toast('Failed to load empty data', 'fail')
+        }
+      }),
   })
 
   file.addEventListener('change', async () => {
@@ -87,8 +117,13 @@ export function mountMenu(root) {
         `Imported: ${result.added} added, ${result.updated} updated`,
         'pass',
       )
-    } catch {
-      toast('Not a loookmark export', 'fail')
+    } catch (err) {
+      toast(
+        err instanceof Error && err.message.startsWith('Unsupported export')
+          ? err.message
+          : 'Not a loookmark export',
+        'fail',
+      )
     }
   })
 

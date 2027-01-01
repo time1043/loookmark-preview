@@ -17,7 +17,7 @@ export function mountTags(el) {
     const selectedTags = u.tagIds.map((id) => tagById(d, id)).filter(Boolean)
     const sections = TAG_TYPES.map((type) => {
       const tags = d.tags
-        .filter((t) => t.type === type.id)
+        .filter((t) => t.tagTypeId === type.id)
         .map((t) => ({ t, count: usage.get(t.id) ?? 0 }))
         .sort((a, b) => b.count - a.count || a.t.name.localeCompare(b.t.name))
       return `
