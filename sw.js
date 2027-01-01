@@ -15,7 +15,8 @@ const IMAGE_LIMIT = 150
 // jsDelivr can be slow.
 const SHELL_URLS = [
   './',
-  './data/loookmark.json',
+  './data/loookmark-seed.json',
+  './data/loookmark-empty.json',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

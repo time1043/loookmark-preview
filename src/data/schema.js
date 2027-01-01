@@ -102,7 +102,7 @@
  */
 
 /**
- * Serialized JSON envelope (used by data/loookmark.json, localStorage, and exports).
+ * Serialized JSON envelope (used by data/loookmark-seed.json, data/loookmark-empty.json, localStorage, and exports).
  * @typedef {Object} DataFile
  * @property {string} version SemVer string (e.g. "0.0.4")
  * @property {string} [exportedAt] ISO date string, added on export

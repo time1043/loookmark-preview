@@ -11,7 +11,7 @@ boot().catch((err) => {
   const app = document.getElementById('app')
   if (app) {
     app.innerHTML =
-      '<div class="flex min-h-screen items-center justify-center p-6 text-sm text-muted">Failed to load demo data from <code>data/loookmark.json</code>.</div>'
+      '<div class="flex min-h-screen items-center justify-center p-6 text-sm text-muted">Failed to load demo data from <code>data/loookmark-seed.json</code>.</div>'
   }
 })
 

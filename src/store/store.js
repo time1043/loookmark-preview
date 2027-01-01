@@ -6,12 +6,13 @@ import { normalizeUrl } from '../lib/url.js'
 
 const DATA_VERSION = '0.0.4'
 const KEY = 'loookmark:data:v2'
-const DEMO_DATA_URL = new URL('../../data/loookmark.json', import.meta.url)
+const SEED_DATA_URL = new URL('../../data/loookmark-seed.json', import.meta.url)
+const EMPTY_DATA_URL = new URL('../../data/loookmark-empty.json', import.meta.url)
 
 const orderPair = (a, b) => (a < b ? [a, b] : [b, a])
 
-/** @type {import('../data/schema.js').Data | null} */
-let cachedDemoData = null
+/** @type {{ seed: import('../data/schema.js').Data | null, empty: import('../data/schema.js').Data | null }} */
+const cachedData = { seed: null, empty: null }
 
 const isTables = (tables) =>
   Boolean(
@@ -20,17 +21,24 @@ const isTables = (tables) =>
       Array.isArray(tables.tags),
   )
 
-/** @returns {Promise<import('../data/schema.js').Data>} */
-async function loadDemoData() {
-  if (!cachedDemoData) {
-    const res = await fetch(DEMO_DATA_URL)
-    if (!res.ok) throw new Error(`Failed to load demo data (${res.status})`)
+/**
+ * @param {'seed' | 'empty'} kind
+ * @param {URL} url
+ * @returns {Promise<import('../data/schema.js').Data>}
+ */
+async function loadDataFile(kind, url) {
+  if (!cachedData[kind]) {
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`Failed to load ${kind} data (${res.status})`)
     const file = await res.json()
-    if (!isTables(file?.tables)) throw new Error('Invalid demo data format')
-    cachedDemoData = file.tables
+    if (!isTables(file?.tables)) throw new Error(`Invalid ${kind} data format`)
+    cachedData[kind] = file.tables
   }
-  return structuredClone(cachedDemoData)
+  return structuredClone(cachedData[kind])
 }
+
+const loadSeedData = () => loadDataFile('seed', SEED_DATA_URL)
+const loadEmptyData = () => loadDataFile('empty', EMPTY_DATA_URL)
 
 /** @returns {import('../data/schema.js').Data} */
 function emptyPlaceholder() {
@@ -73,14 +81,14 @@ function save(tables) {
 
 const store = createStore(load() ?? emptyPlaceholder())
 
-/** Populate the store from localStorage or, on first load, data/loookmark.json. */
+/** Populate the store from localStorage or, on first load, data/loookmark-seed.json. */
 export async function initData() {
   const saved = load()
   if (saved) {
     store.set(saved)
     return
   }
-  store.set(await loadDemoData())
+  store.set(await loadSeedData())
 }
 
 /**
@@ -456,10 +464,17 @@ export const data = {
     return result
   },
 
-  /** Back to the demo data from data/loookmark.json. */
+  /** Back to the seed data from data/loookmark-seed.json. */
   async reset() {
-    const demo = await loadDemoData()
-    store.set(demo)
-    save(demo)
+    const seed = await loadSeedData()
+    store.set(seed)
+    save(seed)
+  },
+
+  /** Empty the library using data/loookmark-empty.json. */
+  async clear() {
+    const empty = await loadEmptyData()
+    store.set(empty)
+    save(empty)
   },
 }

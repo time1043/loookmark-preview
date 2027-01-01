@@ -17,6 +17,7 @@ export function mountMenu(root) {
       <button class="${ITEM}" data-action="export" role="menuitem">${icon('download')} Export JSON</button>
       <div class="my-1 h-px bg-line"></div>
       <button class="${ITEM} text-fail hover:text-fail" data-action="reset" role="menuitem">${icon('reset')} <span>Reset demo data</span></button>
+      <button class="${ITEM} text-fail hover:text-fail" data-action="clear" role="menuitem">${icon('trash')} <span>Clear all data</span></button>
     </div>
     <input id="import-file" type="file" accept="application/json,.json" class="hidden" />`
 
@@ -38,6 +39,27 @@ export function mountMenu(root) {
     installPrompt = null
     installItem.classList.add('hidden')
   })
+
+  const confirmTimers = new WeakMap()
+  const withConfirm = async (btn, idleText, confirmText, fn) => {
+    const label = $('span', btn)
+    if (btn.dataset.confirm === '1') {
+      clearTimeout(confirmTimers.get(btn))
+      delete btn.dataset.confirm
+      label.textContent = idleText
+      await fn()
+    } else {
+      btn.dataset.confirm = '1'
+      label.textContent = confirmText
+      confirmTimers.set(
+        btn,
+        setTimeout(() => {
+          delete btn.dataset.confirm
+          label.textContent = idleText
+        }, 3000),
+      )
+    }
+  }
 
   actions(root, {
     menu: () => menu.classList.toggle('hidden'),
@@ -63,9 +85,8 @@ export function mountMenu(root) {
       toast('Exported')
     },
     import: () => file.click(),
-    reset: async (_, btn) => {
-      const label = $('span', btn)
-      if (btn.dataset.confirm === '1') {
+    reset: (_, btn) =>
+      withConfirm(btn, 'Reset demo data', 'Really reset demo data?', async () => {
         try {
           await data.reset()
           close()
@@ -73,15 +94,17 @@ export function mountMenu(root) {
         } catch {
           toast('Failed to load demo data', 'fail')
         }
-      } else {
-        btn.dataset.confirm = '1'
-        label.textContent = 'Really reset everything?'
-        setTimeout(() => {
-          delete btn.dataset.confirm
-          label.textContent = 'Reset demo data'
-        }, 3000)
-      }
-    },
+      }),
+    clear: (_, btn) =>
+      withConfirm(btn, 'Clear all data', 'Really clear everything?', async () => {
+        try {
+          await data.clear()
+          close()
+          toast('All data cleared')
+        } catch {
+          toast('Failed to load empty data', 'fail')
+        }
+      }),
   })
 
   file.addEventListener('change', async () => {
