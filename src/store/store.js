@@ -5,7 +5,7 @@ import { nowISO, uid } from '../lib/util.js'
 import { normalizeUrl } from '../lib/url.js'
 
 const DATA_VERSION = '0.0.4'
-const KEY = 'loookmark:data:v2'
+const KEY = 'loookmark:data'
 const SEED_DATA_URL = new URL('../../data/loookmark-seed.json', import.meta.url)
 const EMPTY_DATA_URL = new URL('../../data/loookmark-empty.json', import.meta.url)
 
