@@ -19,6 +19,7 @@ const FORMATS = new Map([
 ])
 const SOURCES = new Map([
   ['bilibili', 'Bilibili'],
+  ['up', 'UP'],
   ['youtube', 'YouTube'],
   ['youtuber', 'YouTuber'],
   ['x', 'X'],
@@ -113,8 +114,14 @@ export function guessTags(url, tagUrlRules = [], allTags = []) {
   const isYouTubeChannel =
     source === 'YouTube' &&
     /^\/(@[^/]+|channel\/[^/]+|c\/[^/]+|user\/[^/]+)(\/|$)/i.test(path)
+  const isBilibiliSpace =
+    source === 'Bilibili' &&
+    host === 'space.bilibili.com' &&
+    /^\/\d+(\/|$)/.test(path)
   if (isYouTubeChannel) {
     tags.unshift({ name: 'YouTuber', tagTypeId: 'source' })
+  } else if (isBilibiliSpace) {
+    tags.unshift({ name: 'UP', tagTypeId: 'source' })
   }
   if (source === 'X' && /\/status\//.test(path)) {
     tags.push({ name: 'Post', tagTypeId: 'format' })
@@ -124,7 +131,7 @@ export function guessTags(url, tagUrlRules = [], allTags = []) {
   ) {
     tags.push({ name: 'Repo', tagTypeId: 'format' })
   } else if (
-    (source === 'Bilibili' && /\/video\//.test(path)) ||
+    (source === 'Bilibili' && (/\/video\//.test(path) || isBilibiliSpace)) ||
     source === 'YouTube'
   ) {
     tags.push({ name: 'Video', tagTypeId: 'format' })

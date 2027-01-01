@@ -203,6 +203,18 @@
         "userId": "user-001"
       },
       {
+        "id": "r_antfu_bili",
+        "url": "https://space.bilibili.com/668380",
+        "title": "AnthonyFu一个托尼 — Bilibili space",
+        "coverUrl": null,
+        "durationSeconds": null,
+        "publishedAt": null,
+        "status": "unread",
+        "createdAt": "2027-01-01T12:49:21.000Z",
+        "updatedAt": "2027-01-01T12:49:21.000Z",
+        "userId": "user-001"
+      },
+      {
         "id": "r_fireship",
         "url": "https://www.youtube.com/@Fireship",
         "title": "Fireship — YouTube channel",
@@ -318,6 +330,14 @@
         "tagTypeId": "format",
         "createdAt": "2026-12-27T22:00:00.000Z",
         "updatedAt": "2026-12-27T22:00:00.000Z",
+        "userId": "user-001"
+      },
+      {
+        "id": "t_up",
+        "name": "UP",
+        "tagTypeId": "source",
+        "createdAt": "2027-01-01T12:49:21.000Z",
+        "updatedAt": "2027-01-01T12:49:21.000Z",
         "userId": "user-001"
       },
       {
@@ -874,6 +894,30 @@
         "resourceId": "r_devtools",
         "tagId": "t_tooling",
         "createdAt": "2026-12-07T04:00:00.000Z",
+        "userId": "user-001"
+      },
+      {
+        "resourceId": "r_antfu_bili",
+        "tagId": "t_video",
+        "createdAt": "2027-01-01T12:49:21.000Z",
+        "userId": "user-001"
+      },
+      {
+        "resourceId": "r_antfu_bili",
+        "tagId": "t_up",
+        "createdAt": "2027-01-01T12:49:21.000Z",
+        "userId": "user-001"
+      },
+      {
+        "resourceId": "r_antfu_bili",
+        "tagId": "t_bilibili",
+        "createdAt": "2027-01-01T12:49:21.000Z",
+        "userId": "user-001"
+      },
+      {
+        "resourceId": "r_antfu_bili",
+        "tagId": "t_antfu",
+        "createdAt": "2027-01-01T12:49:21.000Z",
         "userId": "user-001"
       },
       {
