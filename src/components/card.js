@@ -1,7 +1,7 @@
 import { icon } from '../lib/icons.js'
 import { esc } from '../lib/dom.js'
 import { hostnameOf } from '../lib/url.js'
-import { dateLong, timeAgo } from '../lib/util.js'
+import { dateLong, formatDuration, timeAgo } from '../lib/util.js'
 import { firstTagOf, linkedOf, notesOf, tagsOf } from '../store/select.js'
 import { FORMAT_ICON, overlayBadge, statusBadge } from './meta.js'
 import { coverHTML } from './cover.js'
@@ -47,6 +47,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
     (t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people',
   )
   const isVideo = firstTagOf(d, r.id, 'format')?.name === 'Video'
+  const duration = formatDuration(r.durationSeconds)
   const links = linkedOf(d, r.id).length
   const noteCount = notesOf(d, r.id).length
   const dim =
@@ -61,7 +62,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
       <div class="relative aspect-video w-full overflow-hidden rounded-md border border-line bg-active transition-colors duration-200 group-hover:border-fg/30">
         <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="absolute inset-0 h-full w-full text-left">
           <div class="absolute inset-0${dim}">${coverHTML(d, r, { thumb: true })}</div>
-          ${isVideo ? `<span class="absolute left-1.5 top-1.5">${overlayBadge(icon('play', 'h-3 w-3'))}</span>` : ''}
+          ${isVideo || duration ? `<span class="absolute left-1.5 top-1.5">${overlayBadge(`${isVideo ? icon('play', 'h-3 w-3') : ''}${duration ? `<span class="tnum">${duration}</span>` : ''}`)}</span>` : ''}
           <span class="absolute right-1.5 top-1.5">${statusBadge(r.status)}</span>
         </button>
         <a href="${esc(r.url)}" target="_blank" rel="noopener" title="Open link" aria-label="Open ${esc(r.title)} in new tab" class="absolute bottom-1.5 right-1.5 inline-flex h-[22px] w-[22px] items-center justify-center rounded bg-bg/85 text-fg/80 backdrop-blur transition-all hover:bg-bg hover:text-accent md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100">
@@ -99,6 +100,7 @@ export function rowHTML(d, r, { delay = null } = {}) {
   )
   const links = linkedOf(d, r.id).length
   const noteCount = notesOf(d, r.id).length
+  const duration = formatDuration(r.durationSeconds)
   const dim = r.status === 'archived' ? ' opacity-50 grayscale' : ''
 
   return `
@@ -114,6 +116,7 @@ export function rowHTML(d, r, { delay = null } = {}) {
           ${sourceHTML(r, tags)}
           <span>·</span>
           <span title="${esc(dateTitle(r))}">${timeAgo(r.createdAt)}</span>
+          ${duration ? `<span class="tnum">${duration}</span>` : ''}
           ${links ? `<span class="inline-flex items-center gap-0.5">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
           ${noteCount ? `<span class="inline-flex items-center gap-0.5">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
         </p>
