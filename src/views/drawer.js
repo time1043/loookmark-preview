@@ -12,9 +12,10 @@ import {
   linkedOf,
   notesOf,
   suggestLinks,
+  tagTypesInOrder,
   tagsOf,
 } from '../store/select.js'
-import { STATUSES, TAG_TYPES } from '../data/schema.js'
+import { STATUSES } from '../data/schema.js'
 import { STATUS_COLOR, statusIcon } from '../components/meta.js'
 import { coverHTML } from '../components/cover.js'
 import { tagText } from '../components/card.js'
@@ -175,10 +176,8 @@ export function mountDrawer(root) {
 
   const tagsHTML = (d, res) => {
     const tags = tagsOf(d, res.id)
-    // the user's tag types (`tag_types_table`); the built-ins while there are none
-    const groups = d.tagTypes.length
-      ? d.tagTypes.map((tt) => tt.id)
-      : TAG_TYPES.map((t) => t.id)
+    // the user's tag types (`tag_types_table`) in display order; the built-ins while there are none
+    const groups = tagTypesInOrder(d).map((tt) => tt.id)
     return `
       <div class="flex flex-wrap items-center gap-1.5">
         ${groups.map((type) =>
@@ -197,7 +196,7 @@ export function mountDrawer(root) {
         <input data-keep="tag" list="tag-suggestions" placeholder="+ tag" autocomplete="off" spellcheck="false" aria-label="Add tag" class="h-6 w-20 bg-transparent font-mono text-xs outline-none placeholder:text-muted/50" />
       </div>
       <datalist id="tag-suggestions">${d.tags.map((t) => `<option value="${esc(tagText(t, d.tagTypes))}"></option>`).join('')}</datalist>
-      <p class="mt-2 font-mono text-[11px] text-muted opacity-70">#topic&nbsp;&nbsp;@people&nbsp;&nbsp;:source&nbsp;&nbsp;.format</p>`
+      <p class="mt-2 font-mono text-[11px] text-muted opacity-70">@people&nbsp;&nbsp;#topic&nbsp;&nbsp;:source&nbsp;&nbsp;.format</p>`
   }
 
   const notesHTML = (d, res) => {

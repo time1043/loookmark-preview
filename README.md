@@ -45,11 +45,11 @@ node scripts/serve.mjs --host   # 同时给出局域网地址，手机连同一�
 
 `data/loookmark-seed.json` / `data/loookmark-empty.json` 是模拟后端的数据：`tables` 里就是这几张表的形状。文件里的第一个用户当作当前用户，store 只装载这个用户的行，写进去的每一行都打上它的 `userId`。`localStorage` 里的数据和导出的 JSON 也是同一形状（`{ version, exportedAt?, tables }` 信封）；导入时所有行都归到当前用户名下。
 
-标签分四类，输入时用前缀区分（前缀来自 `tagTypes` 行，四类各不相同）：
+标签分四类，输入时用前缀区分（前缀来自 `tagTypes` 行，四类各不相同；显示顺序是内置四类在前、people 排第一，其它类型排在后面）：
 
 ```
-#vue          → topic
 @evanyou      → people
+#vue          → topic
 .video        → format   (video · post · article · repo)
 :bilibili     → source   (bilibili · youtube · x · github · blog)
 vue           → 默认 topic

@@ -3,6 +3,21 @@ import { monday, weeksBetween } from '../lib/util.js'
 
 const TYPE_ORDER = TAG_TYPES.map((t) => t.id)
 
+/** Tag type ids in display order: the built-ins (people first), then any others as the rows list them. */
+const typeOrder = (d) => [
+  ...TYPE_ORDER,
+  ...d.tagTypes.map((tt) => tt.id).filter((id) => !TYPE_ORDER.includes(id)),
+]
+
+/** The `tagTypes` rows in display order; the built-ins while there are none. */
+export const tagTypesInOrder = (d) => {
+  if (!d.tagTypes.length) return TAG_TYPES
+  const order = typeOrder(d)
+  return [...d.tagTypes].sort(
+    (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
+  )
+}
+
 export const resourceById = (d, id) => d.resources.find((r) => r.id === id)
 
 export const tagById = (d, id) => d.tags.find((t) => t.id === id)
@@ -10,15 +25,16 @@ export const tagById = (d, id) => d.tags.find((t) => t.id === id)
 export const tagByType = (d, tagTypeId) =>
   d.tags.filter((t) => t.tagTypeId === tagTypeId)
 
-/** Tags of a resource, ordered topic -> people -> format -> source. */
+/** Tags of a resource, ordered by tag type in display order, then by name. */
 export function tagsOf(d, id) {
+  const order = typeOrder(d)
   return d.resourceTags
     .filter((rt) => rt.resourceId === id)
     .map((rt) => tagById(d, rt.tagId))
     .filter(Boolean)
     .sort(
       (a, b) =>
-        TYPE_ORDER.indexOf(a.tagTypeId) - TYPE_ORDER.indexOf(b.tagTypeId) ||
+        order.indexOf(a.tagTypeId) - order.indexOf(b.tagTypeId) ||
         a.name.localeCompare(b.name),
     )
 }

@@ -146,14 +146,14 @@ export const STATUS_META = {
 }
 
 /**
- * The built-in tag types, in display order. Fallback for the `tagTypes` rows
- * of the data (`tag_types_table`); `prefix` is the typing shortcut used in
- * seed data and in the quick save input.
+ * The built-in tag types, in display order (people first). Fallback for the
+ * `tagTypes` rows of the data (`tag_types_table`); `prefix` is the typing
+ * shortcut used in seed data and in the quick save input.
  * @type {{ id: string, name: string, prefix: '#' | '@' | '.' | ':', hint: string }[]}
  */
 export const TAG_TYPES = [
-  { id: 'topic', name: 'Topic', prefix: '#', hint: 'what it is about' },
   { id: 'people', name: 'People', prefix: '@', hint: 'who made it' },
+  { id: 'topic', name: 'Topic', prefix: '#', hint: 'what it is about' },
   {
     id: 'format',
     name: 'Format',

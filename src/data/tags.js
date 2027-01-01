@@ -2,8 +2,8 @@
  * Tag vocabulary and the typing rules shared by seed data and quick save.
  * A leading prefix picks the tag type (the `prefix` of the `tagTypes` rows):
  *
- * `#vue`      -> topic
  * `@evan`     -> people
+ * `#vue`      -> topic
  * `.video`    -> format
  * `:bilibili` -> source
  * `vue`       -> topic (default; a known format / source name keeps its type)
@@ -65,7 +65,7 @@ export function resolveTagType(raw, tagTypes = TAG_TYPES) {
 }
 
 /**
- * "#vue @evan .video, :bilibili" -> [{ name, tagTypeId }]
+ * "@evan #vue .video, :bilibili" -> [{ name, tagTypeId }]
  * Splits on commas and whitespace, drops empties.
  * @param {string} input
  * @param {import('./schema.js').TagType[]} [tagTypes]

@@ -5,7 +5,7 @@ import { actions, esc } from '../lib/dom.js'
 import { icon } from '../lib/icons.js'
 import { TAG_TYPES } from '../data/schema.js'
 import { tagText } from '../components/card.js'
-import { tagById, tagUsage } from '../store/select.js'
+import { tagById, tagTypesInOrder, tagUsage } from '../store/select.js'
 
 const TYPE_HINTS = new Map(TAG_TYPES.map((t) => [t.id, t.hint]))
 
@@ -17,10 +17,11 @@ export function mountTags(el) {
     const usage = tagUsage(d)
     const selectedSet = new Set(u.tagIds)
     const selectedTags = u.tagIds.map((id) => tagById(d, id)).filter(Boolean)
-    // the user's tag types (`tag_types_table`); the built-ins while there are none
-    const types = d.tagTypes.length
-      ? d.tagTypes.map((tt) => ({ ...tt, hint: TYPE_HINTS.get(tt.id) ?? '' }))
-      : TAG_TYPES
+    // the user's tag types (`tag_types_table`) in display order; the built-ins while there are none
+    const types = tagTypesInOrder(d).map((tt) => ({
+      ...tt,
+      hint: TYPE_HINTS.get(tt.id) ?? '',
+    }))
     const sections = types.map((type) => {
       const tags = d.tags
         .filter((t) => t.tagTypeId === type.id)

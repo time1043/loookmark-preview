@@ -260,17 +260,17 @@
     ],
     "tagTypes": [
       {
-        "id": "topic",
-        "name": "Topic",
-        "prefix": "#",
+        "id": "people",
+        "name": "People",
+        "prefix": "@",
         "createdAt": "2026-08-30T04:00:00.000Z",
         "updatedAt": "2026-08-30T04:00:00.000Z",
         "userId": "user-001"
       },
       {
-        "id": "people",
-        "name": "People",
-        "prefix": "@",
+        "id": "topic",
+        "name": "Topic",
+        "prefix": "#",
         "createdAt": "2026-08-30T04:00:00.000Z",
         "updatedAt": "2026-08-30T04:00:00.000Z",
         "userId": "user-001"
