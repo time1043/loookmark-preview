@@ -9,7 +9,7 @@ export const ui = createStore({
   q: '',
   layout: readLayout(),
   searchOpen: false,
-  /** open dialog: null | 'save' */
+  /** open dialog: null | 'save' | 'import' */
   dialog: null,
   graphTags: true,
 })

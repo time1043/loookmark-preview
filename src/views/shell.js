@@ -6,6 +6,7 @@ import { actions } from '../lib/dom.js'
 import { patchUI, ui } from '../store/ui.js'
 import { mountDrawer } from './drawer.js'
 import { mountGraph } from './graph.js'
+import { mountImport } from './import-json.js'
 import { mountLibrary } from './library.js'
 import { mountMenu } from './menu.js'
 import { mountQuickSave, openQuickSave } from './quick-save.js'
@@ -151,6 +152,7 @@ export function mountShell(root) {
   const overlay = root.querySelector('#overlay-root')
   mountDrawer(overlay)
   mountQuickSave(overlay)
+  mountImport(overlay)
   mountMenu(root.querySelector('#menu-root'))
   route.subscribe(renderView)
   renderView()
