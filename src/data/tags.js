@@ -20,6 +20,7 @@ const FORMATS = new Map([
 const SOURCES = new Map([
   ['bilibili', 'Bilibili'],
   ['youtube', 'YouTube'],
+  ['youtuber', 'YouTuber'],
   ['x', 'X'],
   ['github', 'GitHub'],
   ['blog', 'Blog'],
@@ -109,6 +110,12 @@ export function guessTags(url, tagUrlRules = [], allTags = []) {
   }
 
   const source = tags.find((t) => t.tagTypeId === 'source')?.name
+  const isYouTubeChannel =
+    source === 'YouTube' &&
+    /^\/(@[^/]+|channel\/[^/]+|c\/[^/]+|user\/[^/]+)(\/|$)/i.test(path)
+  if (isYouTubeChannel) {
+    tags.unshift({ name: 'YouTuber', tagTypeId: 'source' })
+  }
   if (source === 'X' && /\/status\//.test(path)) {
     tags.push({ name: 'Post', tagTypeId: 'format' })
   } else if (

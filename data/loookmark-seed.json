@@ -473,6 +473,14 @@
         "userId": "user-001"
       },
       {
+        "id": "t_youtuber",
+        "name": "YouTuber",
+        "tagTypeId": "source",
+        "createdAt": "2026-12-12T04:00:00.000Z",
+        "updatedAt": "2026-12-12T04:00:00.000Z",
+        "userId": "user-001"
+      },
+      {
         "id": "t_youtube",
         "name": "YouTube",
         "tagTypeId": "source",
@@ -871,6 +879,12 @@
       {
         "resourceId": "r_fireship",
         "tagId": "t_video",
+        "createdAt": "2026-12-12T04:00:00.000Z",
+        "userId": "user-001"
+      },
+      {
+        "resourceId": "r_fireship",
+        "tagId": "t_youtuber",
         "createdAt": "2026-12-12T04:00:00.000Z",
         "userId": "user-001"
       },

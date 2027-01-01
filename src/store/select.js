@@ -26,7 +26,7 @@ export const tagById = (d, id) => d.tags.find((t) => t.id === id)
 export const tagByType = (d, tagTypeId) =>
   d.tags.filter((t) => t.tagTypeId === tagTypeId)
 
-/** Tags of a resource, ordered by tag type in display order, then by name. */
+/** Tags of a resource, ordered by tag type in display order, then by name (source keeps saved order). */
 export function tagsOf(d, id) {
   const order = typeOrder(d)
   return d.resourceTags
@@ -36,7 +36,7 @@ export function tagsOf(d, id) {
     .sort(
       (a, b) =>
         order.indexOf(a.tagTypeId) - order.indexOf(b.tagTypeId) ||
-        a.name.localeCompare(b.name),
+        (a.tagTypeId === 'source' ? 0 : a.name.localeCompare(b.name)),
     )
 }
 
