@@ -117,7 +117,7 @@ export function rowHTML(d, r, { delay = null } = {}) {
           ${sourceHTML(r, tags)}
           <span>·</span>
           <span title="${esc(dateTitle(r))}">${timeAgo(r.createdAt)}</span>
-          ${duration ? `<span class="tnum">${duration}</span>` : ''}
+          ${duration ? `<span class="hidden tnum sm:inline">${duration}</span>` : ''}
           ${links ? `<span class="inline-flex shrink-0 items-center gap-0.5">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
           ${noteCount ? `<span class="inline-flex shrink-0 items-center gap-0.5">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
         </p>
