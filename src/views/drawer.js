@@ -80,15 +80,21 @@ export function mountDrawer(root) {
           <h2 data-role="title" class="min-w-0 flex-1 text-lg font-semibold leading-snug tracking-tight">${esc(res.title)}</h2>
           <button class="${IB} -mt-1 shrink-0" data-action="edit-title" aria-label="Edit title">${icon('pencil')}</button>
         </div>
-        <p class="mt-1 font-mono text-xs text-muted">${[
-          res.publishedAt && `published ${dateLong(res.publishedAt)}`,
-          `saved ${dateLong(res.createdAt)}`,
-          `updated ${timeAgo(res.updatedAt)}`,
-          formatDuration(res.durationSeconds) &&
-            `duration ${formatDuration(res.durationSeconds)}`,
-        ]
-          .filter(Boolean)
-          .join(' · ')}</p>
+        <div class="mt-1 overflow-hidden">
+          <p class="-ml-3 flex flex-wrap gap-y-0.5 font-mono text-xs text-muted">${[
+            res.publishedAt && `published ${dateLong(res.publishedAt)}`,
+            `saved ${dateLong(res.createdAt)}`,
+            `updated ${timeAgo(res.updatedAt)}`,
+            formatDuration(res.durationSeconds) &&
+              `duration ${formatDuration(res.durationSeconds)}`,
+          ]
+            .filter(Boolean)
+            .map(
+              (item) =>
+                `<span class="whitespace-nowrap before:inline-block before:w-3 before:text-center before:content-['·']">${item}</span>`,
+            )
+            .join('')}</p>
+        </div>
       </div>
       ${statusHTML(res)}
       <div class="flex items-center gap-1">
