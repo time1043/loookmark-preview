@@ -104,28 +104,28 @@ export function rowHTML(d, r, { delay = null } = {}) {
   const dim = r.status === 'archived' ? ' opacity-50 grayscale' : ''
 
   return `
-    <div class="group flex items-center gap-3 px-3 py-2 transition-colors hover:bg-active${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
-      <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="relative aspect-video w-28 shrink-0 overflow-hidden rounded border border-line bg-active">
+    <div class="group flex items-center gap-2.5 px-3 py-2 transition-colors hover:bg-active sm:gap-3${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
+      <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="relative aspect-video w-24 shrink-0 overflow-hidden rounded border border-line bg-active sm:w-28">
         <div class="absolute inset-0${dim}">${coverHTML(d, r, { thumb: true, iconSize: 'h-4 w-4' })}</div>
+        <span class="absolute right-1 top-1 sm:hidden">${statusBadge(r.status)}</span>
       </button>
       <div class="min-w-0 flex-1">
-        <h3 class="truncate text-[13px] font-medium leading-snug">
+        <h3 class="line-clamp-2 text-[13px] font-medium leading-snug sm:truncate">
           <button data-action="open" data-id="${r.id}" class="text-left transition-colors hover:text-accent">${esc(r.title)}</button>
         </h3>
-        <p class="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] leading-4 text-muted">
+        <p class="mt-0.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap font-mono text-[11px] leading-4 text-muted">
           ${sourceHTML(r, tags)}
           <span>·</span>
           <span title="${esc(dateTitle(r))}">${timeAgo(r.createdAt)}</span>
           ${duration ? `<span class="tnum">${duration}</span>` : ''}
-          ${links ? `<span class="inline-flex items-center gap-0.5">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
-          ${noteCount ? `<span class="inline-flex items-center gap-0.5">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
+          ${links ? `<span class="inline-flex shrink-0 items-center gap-0.5">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
+          ${noteCount ? `<span class="inline-flex shrink-0 items-center gap-0.5">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
         </p>
         <p class="mt-1 hidden flex-wrap gap-x-2 gap-y-0.5 text-xs leading-4 text-muted sm:flex">
           ${chips.map((t) => `<button data-action="tag" data-tag="${t.id}" class="transition-colors hover:text-accent${t.tagTypeId === 'people' ? ' text-fg/70' : ''}">${esc(tagText(t, d.tagTypes))}</button>`).join('')}
         </p>
       </div>
-      <span class="w-14 shrink-0 text-right">${statusBadge(r.status, { label: true })}</span>
+      <span class="hidden w-14 shrink-0 text-right sm:inline-block">${statusBadge(r.status, { label: true })}</span>
       <a href="${esc(r.url)}" target="_blank" rel="noopener" title="Open link" aria-label="Open ${esc(r.title)} in new tab" class="icon-btn shrink-0 transition-opacity hover:text-accent md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100">${icon('external', 'h-3.5 w-3.5')}</a>
-      ${icon('chevronRight', 'h-4 w-4 shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-60')}
     </div>`
 }
