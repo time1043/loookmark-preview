@@ -61,6 +61,8 @@ vue           → 默认 topic
 
 同一个名字可以是不同类型下的两个标签，库里的唯一键是 用户 + 类型 + 名字。资源之间是无向的 `ResourceRelation`（有序对 `resourceAId < resourceBId`），图里用不带箭头的线表示。
 
+`Resource.createdAt` 是存进来的时间，卡片上的「4d」和列表排序都按它算；`publishedAt` 是资源本身的发布时间（抽屉里显示），仓库、频道这类没有发布时间的为 `null`。
+
 ## 目录
 
 ```
@@ -84,5 +86,5 @@ scripts/icons.mjs       生成 PWA 图标
 
 ## 原型里是假的、正式版要做的
 
-- 标题和封面：现在只有 GitHub 仓库会自动拿到封面，其余靠演示数据或占位。正式版由 Chrome 扩展（clipper）抓 `og:title` / `og:image`，bilibili 走接口。
+- 标题、封面和发布时间：现在只有 GitHub 仓库会自动拿到封面，其余靠演示数据或占位，新存的资源 `publishedAt` 都是 `null`。正式版由 Chrome 扩展（clipper）抓 `og:title` / `og:image`，bilibili 走接口。
 - 数据在 `localStorage`，换设备不同步；正式版换 Supabase。装成 PWA 之后数据也只在那台设备、那个浏览器里。

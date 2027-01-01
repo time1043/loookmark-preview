@@ -4,7 +4,7 @@ import { createStore } from '../lib/emitter.js'
 import { nowISO, uid } from '../lib/util.js'
 import { normalizeUrl } from '../lib/url.js'
 
-const DATA_VERSION = '0.0.5'
+const DATA_VERSION = '0.0.6'
 const KEY = 'loookmark:data'
 const SEED_DATA_URL = new URL('../../data/loookmark-seed.json', import.meta.url)
 const EMPTY_DATA_URL = new URL('../../data/loookmark-empty.json', import.meta.url)
@@ -205,6 +205,7 @@ export const data = {
         title: title.trim() || normalized,
         coverUrl,
         durationSeconds: null,
+        publishedAt: null,
         status: 'unread',
         createdAt: now,
         updatedAt: now,
@@ -443,6 +444,7 @@ export const data = {
         const nextResource = {
           ...r,
           durationSeconds: r.durationSeconds ?? null,
+          publishedAt: r.publishedAt ?? null,
           userId,
         }
         const i = d.resources.findIndex((x) => x.id === r.id)
