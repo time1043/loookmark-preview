@@ -58,11 +58,16 @@ export function cardHTML(d, r, { delay = null } = {}) {
 
   return `
     <article class="group flex min-w-0 flex-col gap-2${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
-      <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="relative aspect-video w-full overflow-hidden rounded-md border border-line bg-active text-left transition-colors duration-200 group-hover:border-fg/30">
-        <div class="absolute inset-0${dim}">${coverHTML(d, r, { thumb: true })}</div>
-        ${isVideo ? `<span class="absolute left-1.5 top-1.5">${overlayBadge(icon('play', 'h-3 w-3'))}</span>` : ''}
-        <span class="absolute right-1.5 top-1.5">${statusBadge(r.status)}</span>
-      </button>
+      <div class="relative aspect-video w-full overflow-hidden rounded-md border border-line bg-active transition-colors duration-200 group-hover:border-fg/30">
+        <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="absolute inset-0 h-full w-full text-left">
+          <div class="absolute inset-0${dim}">${coverHTML(d, r, { thumb: true })}</div>
+          ${isVideo ? `<span class="absolute left-1.5 top-1.5">${overlayBadge(icon('play', 'h-3 w-3'))}</span>` : ''}
+          <span class="absolute right-1.5 top-1.5">${statusBadge(r.status)}</span>
+        </button>
+        <a href="${esc(r.url)}" target="_blank" rel="noopener" title="Open link" aria-label="Open ${esc(r.title)} in new tab" class="absolute bottom-1.5 right-1.5 inline-flex h-[22px] w-[22px] items-center justify-center rounded bg-bg/85 text-fg/80 backdrop-blur transition-all hover:bg-bg hover:text-accent md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100">
+          ${icon('external', 'h-3 w-3')}
+        </a>
+      </div>
       <h3 class="line-clamp-2 text-[13px] font-medium leading-snug">
         <button data-action="open" data-id="${r.id}" class="text-left transition-colors hover:text-accent">${esc(r.title)}</button>
       </h3>
@@ -117,6 +122,7 @@ export function rowHTML(d, r, { delay = null } = {}) {
         </p>
       </div>
       <span class="w-14 shrink-0 text-right">${statusBadge(r.status, { label: true })}</span>
+      <a href="${esc(r.url)}" target="_blank" rel="noopener" title="Open link" aria-label="Open ${esc(r.title)} in new tab" class="icon-btn shrink-0 transition-opacity hover:text-accent md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100">${icon('external', 'h-3.5 w-3.5')}</a>
       ${icon('chevronRight', 'h-4 w-4 shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-60')}
     </div>`
 }
