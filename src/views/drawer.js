@@ -9,6 +9,7 @@ import { crumbOf } from '../lib/url.js'
 import { dateLong, formatDuration, timeAgo } from '../lib/util.js'
 import {
   areLinked,
+  firstTagOf,
   linkedOf,
   notesOf,
   suggestLinks,
@@ -16,7 +17,7 @@ import {
   tagsOf,
 } from '../store/select.js'
 import { STATUSES } from '../data/schema.js'
-import { STATUS_COLOR, statusIcon } from '../components/meta.js'
+import { overlayBadge, STATUS_COLOR, statusIcon } from '../components/meta.js'
 import { coverHTML } from '../components/cover.js'
 import { tagText } from '../components/card.js'
 
@@ -62,6 +63,16 @@ export function mountDrawer(root) {
       }).join('')}
     </div>`
 
+  const metaPair = (label, value) =>
+    `<span class="whitespace-nowrap"><span class="text-muted/60">${label}</span> <span class="tnum text-fg/80">${value}</span></span>`
+
+  const coverCornerBadge = (d, res) => {
+    const isVideo = firstTagOf(d, res.id, 'format')?.name === 'Video'
+    const duration = formatDuration(res.durationSeconds)
+    if (!isVideo && !duration) return ''
+    return `<span class="absolute left-1.5 top-1.5">${overlayBadge(`${isVideo ? icon('play', 'h-3 w-3') : ''}${duration ? `<span class="tnum">${duration}</span>` : ''}`)}</span>`
+  }
+
   const bodyHTML = (d, res) => `
     <div class="flex h-11 shrink-0 items-center gap-1 border-b border-line px-2">
       <button class="${IB} md:hidden" data-action="close" aria-label="Back">${icon('arrowLeft')}</button>
@@ -73,6 +84,7 @@ export function mountDrawer(root) {
       <div>
         <a href="${esc(res.url)}" target="_blank" rel="noopener" class="group relative block aspect-video overflow-hidden rounded-md border border-line bg-active transition-colors hover:border-fg/30">
           ${coverHTML(d, res, { iconSize: 'h-8 w-8' })}
+          ${coverCornerBadge(d, res)}
         </a>
       </div>
       <div>
@@ -80,20 +92,12 @@ export function mountDrawer(root) {
           <h2 data-role="title" class="min-w-0 flex-1 text-lg font-semibold leading-snug tracking-tight">${esc(res.title)}</h2>
           <button class="${IB} -mt-1 shrink-0" data-action="edit-title" aria-label="Edit title">${icon('pencil')}</button>
         </div>
-        <div class="mt-1 overflow-hidden">
-          <p class="-ml-3 flex flex-wrap gap-y-0.5 font-mono text-xs text-muted">${[
-            res.publishedAt && `published ${dateLong(res.publishedAt)}`,
-            `saved ${dateLong(res.createdAt)}`,
-            `updated ${timeAgo(res.updatedAt)}`,
-            formatDuration(res.durationSeconds) &&
-              `duration ${formatDuration(res.durationSeconds)}`,
-          ]
-            .filter(Boolean)
-            .map(
-              (item) =>
-                `<span class="whitespace-nowrap before:inline-block before:w-3 before:text-center before:content-['·']">${item}</span>`,
-            )
-            .join('')}</p>
+        <div class="mt-1.5 flex flex-col gap-0.5 font-mono text-xs">
+          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
+            ${metaPair('saved', dateLong(res.createdAt))}
+            ${metaPair('updated', timeAgo(res.updatedAt))}
+          </div>
+          ${res.publishedAt ? `<div>${metaPair('published', dateLong(res.publishedAt))}</div>` : ''}
         </div>
       </div>
       ${statusHTML(res)}
