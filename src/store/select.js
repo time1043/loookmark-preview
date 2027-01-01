@@ -1,4 +1,5 @@
 import { TAG_TYPES } from '../data/schema.js'
+import { resolveTagType } from '../data/tags.js'
 import { monday, weeksBetween } from '../lib/util.js'
 
 const TYPE_ORDER = TAG_TYPES.map((t) => t.id)
@@ -107,21 +108,56 @@ function matchesQuery(d, r, needle) {
 }
 
 /**
+ * The tag a search token stands for. `#vue`, `@evan`, `.video` and `:github`
+ * pick their tag type by prefix; the name must be one tag exactly, or the
+ * unique start of one (`@evan` -> EvanYou). Anything else is not a tag.
+ */
+function tagForToken(d, token) {
+  const { name, tagTypeId } = resolveTagType(token, d.tagTypes)
+  const k = name.toLowerCase()
+  if (!k) return null
+  const ofType = d.tags.filter((t) => t.tagTypeId === tagTypeId)
+  const exact = ofType.find((t) => t.name.toLowerCase() === k)
+  if (exact) return exact
+  const starting = ofType.filter((t) => t.name.toLowerCase().startsWith(k))
+  return starting.length === 1 ? starting[0] : null
+}
+
+/**
+ * Split a search box query into the tags it names and the plain text left
+ * over. A prefixed token that is not a tag (`#vu`) stays text, minus its prefix.
+ * @returns {{ tags: { token: string, tag: import('../data/schema.js').Tag }[], text: string }}
+ */
+export function parseQuery(d, q) {
+  const tags = []
+  const words = []
+  for (const token of String(q ?? '').split(/[\s,，]+/).filter(Boolean)) {
+    const tag = /^[#@:.]/.test(token) ? tagForToken(d, token) : null
+    if (tag) tags.push({ token, tag })
+    else words.push(token.replace(/^[#@:.]/, ''))
+  }
+  return { tags, text: words.filter(Boolean).join(' ') }
+}
+
+/**
  * The library list. "all" means everything except archived,
- * newest saved first.
+ * newest saved first. Tags picked in the UI and tags typed into the
+ * search box filter the same way.
  */
 export function filterResources(
   d,
   { status = 'all', tagIds = [], q = '' } = {},
 ) {
-  const needle = q.trim().toLowerCase()
+  const { tags, text } = parseQuery(d, q)
+  const needle = text.toLowerCase()
+  const required = [...new Set([...tagIds, ...tags.map((x) => x.tag.id)])]
   return d.resources
     .filter((r) => {
       if (status === 'all' ? r.status === 'archived' : r.status !== status)
         return false
       if (
-        tagIds.length &&
-        !tagIds.every((tagId) =>
+        required.length &&
+        !required.every((tagId) =>
           d.resourceTags.some(
             (rt) => rt.resourceId === r.id && rt.tagId === tagId,
           ),

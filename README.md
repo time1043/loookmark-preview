@@ -39,6 +39,8 @@ node scripts/serve.mjs --host   # 同时给出局域网地址，手机连同一�
 
 右上角 **Save**（或按 `N`）是收集入口：贴 url、补几个标签、回车，几秒钟存一条。`···` 菜单里有 JSON 导入 / 导出、重置演示数据和清空数据。
 
+搜索框和标签过滤是一套：里面输入带前缀的标签（`#vue` `@evan` `.video` `:github`）会直接变成过滤条里的标签，和点卡片上的标签一样；删掉这个标签，搜索框里对应的词也一起没了。前缀后面打到能唯一确定一个标签就够（`@evan` → `@EvanYou`），剩下的文字按标题 / URL 搜索。
+
 ## 数据模型
 
 `src/data/schema.js` 里的 JSDoc 类型与 `mvp/db-schema` 的表结构一一对应（`src/db/schema/*.ts`，Drizzle + SQLite）：`User`、`Resource`、`ResourceRelation`、`TagType`、`Tag`、`ResourceTag`、`TagUrlRule`、`Note`、`ResourceSession`。每一行都带 `userId`，对应库里的 `user_id`。

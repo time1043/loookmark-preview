@@ -1,8 +1,9 @@
 import { esc } from '../lib/dom.js'
 import { icon } from '../lib/icons.js'
 import { STATUSES } from '../data/schema.js'
-import { countsByStatus, tagById } from '../store/select.js'
-import { patchUI, toggleTagFilter, ui } from '../store/ui.js'
+import { countsByStatus, parseQuery, tagById } from '../store/select.js'
+import { data } from '../store/store.js'
+import { patchUI, ui } from '../store/ui.js'
 import { tagText } from './card.js'
 import { STATUS_COLOR, statusIcon } from './meta.js'
 
@@ -15,10 +16,57 @@ const FILTER_LABEL = {
   archived: 'Archived',
 }
 
+/** The tags the filter is limited to: picked in the UI, plus the ones named in the search box. */
+export const activeTagFilter = (d, u) =>
+  [
+    ...u.tagIds.map((id) => tagById(d, id)),
+    ...parseQuery(d, u.q).tags.map((x) => x.tag),
+  ]
+    .filter(Boolean)
+    .filter((tag, i, all) => all.findIndex((t) => t.id === tag.id) === i)
+
+/** `q` without `tokens`. */
+const dropTokens = (q, tokens) =>
+  String(q ?? '')
+    .split(/[\s,，]+/)
+    .filter((token) => token && !tokens.has(token))
+    .join(' ')
+
+/** Search box tokens that name one of `tagIds`. */
+const tokensOf = (tagIds) =>
+  new Set(
+    parseQuery(data.get(), ui.get().q).tags
+      .filter((x) => tagIds.includes(x.tag.id))
+      .map((x) => x.token),
+  )
+
+/** Take `id` out of the tag filter, here and in the search box. */
+export function removeTagFilter(id) {
+  const u = ui.get()
+  patchUI({
+    tagIds: u.tagIds.filter((x) => x !== id),
+    q: dropTokens(u.q, tokensOf([id])),
+  })
+}
+
+/** Add `id` to the tag filter, or take it out if it is already in, picked or typed. */
+export function toggleTagFilter(id) {
+  const u = ui.get()
+  if (u.tagIds.includes(id) || tokensOf([id]).size) removeTagFilter(id)
+  else patchUI({ tagIds: [...u.tagIds, id] })
+}
+
+/** Take every tag out of the filter; words that are not tags stay in the search box. */
+export function clearTagFilters() {
+  const u = ui.get()
+  const ids = activeTagFilter(data.get(), u).map((tag) => tag.id)
+  patchUI({ tagIds: [], q: dropTokens(u.q, tokensOf(ids)) })
+}
+
 /** Shared status + multi-tag filter bar used by parallel views (Library, Graph). */
 export function filterBarHTML(d, u) {
   const counts = countsByStatus(d)
-  const selectedTags = u.tagIds.map((id) => tagById(d, id)).filter(Boolean)
+  const selectedTags = activeTagFilter(d, u)
   const pills = FILTERS.map((s) => {
     const active = s === u.status
     return `<button data-action="status" data-status="${s}" class="pill ${active ? 'border-fg/40 bg-fg/10 text-fg' : 'text-muted'}">
@@ -46,8 +94,7 @@ export function filterBarHTML(d, u) {
 export const filterBarActions = {
   status: (ds) => patchUI({ status: ds.status }),
   tag: (ds) => toggleTagFilter(ds.tag),
-  'remove-tag': (ds) =>
-    patchUI({ tagIds: ui.get().tagIds.filter((id) => id !== ds.tag) }),
-  'clear-tags': () => patchUI({ tagIds: [] }),
+  'remove-tag': (ds) => removeTagFilter(ds.tag),
+  'clear-tags': clearTagFilters,
   'reset-filters': () => patchUI({ status: 'all', tagIds: [], q: '' }),
 }

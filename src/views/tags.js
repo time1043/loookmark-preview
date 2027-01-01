@@ -1,11 +1,12 @@
 import { data } from '../store/store.js'
-import { patchUI, toggleTagFilter, ui } from '../store/ui.js'
+import { ui } from '../store/ui.js'
 import { navigate } from '../lib/router.js'
 import { actions, esc } from '../lib/dom.js'
 import { icon } from '../lib/icons.js'
 import { TAG_TYPES } from '../data/schema.js'
 import { tagText } from '../components/card.js'
-import { tagById, tagTypesInOrder, tagUsage } from '../store/select.js'
+import { activeTagFilter, filterBarActions } from '../components/filter-bar.js'
+import { tagTypesInOrder, tagUsage } from '../store/select.js'
 
 const TYPE_HINTS = new Map(TAG_TYPES.map((t) => [t.id, t.hint]))
 
@@ -15,8 +16,9 @@ export function mountTags(el) {
     const d = data.get()
     const u = ui.get()
     const usage = tagUsage(d)
-    const selectedSet = new Set(u.tagIds)
-    const selectedTags = u.tagIds.map((id) => tagById(d, id)).filter(Boolean)
+    // picked here or on a card, or typed into the search box
+    const selectedTags = activeTagFilter(d, u)
+    const selectedSet = new Set(selectedTags.map((tag) => tag.id))
     // the user's tag types (`tag_types_table`) in display order; the built-ins while there are none
     const types = tagTypesInOrder(d).map((tt) => ({
       ...tt,
@@ -72,10 +74,7 @@ export function mountTags(el) {
   }
 
   actions(el, {
-    tag: (ds) => toggleTagFilter(ds.tag),
-    'remove-tag': (ds) =>
-      patchUI({ tagIds: ui.get().tagIds.filter((id) => id !== ds.tag) }),
-    'clear-tags': () => patchUI({ tagIds: [] }),
+    ...filterBarActions,
     'open-library': () => navigate({ view: 'library', id: null }),
   })
 
