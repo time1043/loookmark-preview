@@ -80,7 +80,7 @@ export function mountDrawer(root) {
           <h2 data-role="title" class="min-w-0 flex-1 text-lg font-semibold leading-snug tracking-tight">${esc(res.title)}</h2>
           <button class="${IB} -mt-1 shrink-0" data-action="edit-title" aria-label="Edit title">${icon('pencil')}</button>
         </div>
-        <p class="mt-1 font-mono text-xs text-muted">saved ${dateLong(res.createdAt)} · updated ${timeAgo(res.updatedAt)}</p>
+        <p class="mt-1 font-mono text-xs text-muted">${res.publishedAt ? `published ${dateLong(res.publishedAt)} · ` : ''}saved ${dateLong(res.createdAt)} · updated ${timeAgo(res.updatedAt)}</p>
       </div>
       ${statusHTML(res)}
       <div class="flex items-center gap-1">
