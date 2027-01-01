@@ -69,8 +69,8 @@ export function cardHTML(d, r, { delay = null } = {}) {
           ${icon('external', 'h-3 w-3')}
         </a>
       </div>
-      <h3 class="line-clamp-2 text-[13px] font-medium leading-snug">
-        <button data-action="open" data-id="${r.id}" class="text-left transition-colors hover:text-accent">${esc(r.title)}</button>
+      <h3 class="text-[13px] font-medium leading-snug">
+        <button data-action="open" data-id="${r.id}" class="block max-w-full truncate text-left transition-colors hover:text-accent">${esc(r.title)}</button>
       </h3>
       <p class="flex items-center gap-1.5 font-mono text-[11px] leading-4 text-muted">
         ${sourceHTML(r, tags)}
