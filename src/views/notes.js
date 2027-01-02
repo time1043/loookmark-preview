@@ -296,6 +296,19 @@ export function mountNotes(el) {
     data.updateNote(shownId, { title: e.target.value })
   })
 
+  el.addEventListener('keydown', (e) => {
+    if (e.target?.id !== 'notes-search' || e.key !== 'Escape') return
+    e.stopPropagation()
+    // First Esc clears the box; a second Esc on an empty box blurs it.
+    if (e.target.value) {
+      e.target.value = ''
+      query = ''
+      renderList()
+    } else {
+      e.target.blur()
+    }
+  })
+
   const onMqChange = () => sync()
   mq.addEventListener('change', onMqChange)
 
