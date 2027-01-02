@@ -9,7 +9,7 @@ import {
   filterBarHTML,
   toggleTagFilter,
 } from '../components/filter-bar.js'
-import { filterResources, resourceById, tagsOf } from '../store/select.js'
+import { filterResources, resourceById } from '../store/select.js'
 
 const NS = 'http://www.w3.org/2000/svg'
 const FILL = {
@@ -177,13 +177,9 @@ export function mountGraph(el) {
     const old = new Map(nodes.map((n) => [n.id, n]))
     const resources = filterResources(d, u)
     const resourceIds = new Set(resources.map((r) => r.id))
-    const focusTagIds = focusRes
-      ? new Set(tagsOf(d, focusRes.id).map((t) => t.id))
-      : null
     const usage = new Map()
     for (const rt of d.resourceTags) {
       if (!resourceIds.has(rt.resourceId)) continue
-      if (focusTagIds && !focusTagIds.has(rt.tagId)) continue
       usage.set(rt.tagId, (usage.get(rt.tagId) ?? 0) + 1)
     }
     const cx = width / 2
