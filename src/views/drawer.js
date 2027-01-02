@@ -49,8 +49,14 @@ export function mountDrawer(root) {
   let openedAt = 0
   /** current text of the "link a resource" search */
   let linkQuery = ''
+  const hasResource = (id) =>
+    Boolean(id && data.get().resources.some((x) => x.id === id))
   const r = () => data.get().resources.find((x) => x.id === shownId)
-  const close = () => navigate({ id: null })
+  const close = () => {
+    const { subId } = route.get()
+    if (hasResource(subId)) navigate({ subId: null })
+    else navigate({ id: null })
+  }
 
   const statusHTML = (res) => `
     <div class="flex items-center gap-0.5 rounded-md border border-line p-0.5" role="radiogroup" aria-label="Status">
@@ -107,7 +113,7 @@ export function mountDrawer(root) {
       </div>
       ${section('Tags', tagsOf(d, res.id).length, tagsHTML(d, res))}
       ${section('Links', linkedOf(d, res.id).length, linksHTML(d, res))}
-      ${section('Reflections', notesOf(d, res.id).length, notesHTML(d, res))}
+      ${section('Notes', notesOf(d, res.id).length, notesHTML(d, res))}
       <footer class="mt-auto flex items-center justify-between border-t border-line pt-3 text-xs text-muted">
         <span class="font-mono">${esc(res.id)}</span>
         <button data-action="delete" class="text-fail opacity-70 transition-opacity hover:opacity-100">Delete</button>
@@ -217,33 +223,49 @@ export function mountDrawer(root) {
       <p class="mt-2 font-mono text-[11px] text-muted opacity-70">@people&nbsp;&nbsp;#topic&nbsp;&nbsp;:source&nbsp;&nbsp;.format</p>`
   }
 
+  /** Plain-text snippet of markdown content for compact previews in the drawer. */
+  const notePreview = (md) =>
+    String(md ?? '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(
+        /^[\t ]*(?:#{1,6}\s+|>+\s*|[-*+]\s+\[[ xX]\]\s*|[-*+]\s+|\d+\.\s+|---+\s*$)/gm,
+        '',
+      )
+      .replace(/^[\t ]*\|?(?:[\t ]*:?-{3,}:?[\t ]*\|)+[\t ]*:?-{3,}:?[\t ]*\|?[\t ]*$/gm, '')
+      .replace(/[*_~`|]+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+
   const notesHTML = (d, res) => {
     const notes = notesOf(d, res.id)
     return `
     ${
       notes.length
         ? `<ul class="flex flex-col gap-2">${notes
-            .map(
-              (n) => `
-          <li class="group/note rounded-md border border-line bg-soft p-3">
+            .map((n) => {
+              const preview = notePreview(n.content)
+              return `
+          <li class="group/note rounded-md border border-line bg-soft p-3 transition-colors hover:bg-active">
             <div class="flex items-center gap-2">
-              <span class="min-w-0 flex-1 text-[13px] font-medium leading-snug">${esc(n.title || 'Untitled')}</span>
+              <button data-action="edit-note" data-note="${n.id}" class="min-w-0 flex-1 truncate text-left text-[13px] font-medium leading-snug transition-colors hover:text-accent">${esc(n.title || 'Untitled')}</button>
               <span class="shrink-0 font-mono text-[11px] text-muted">${timeAgo(n.createdAt)}</span>
               <button data-action="edit-note" data-note="${n.id}" class="shrink-0 opacity-30 transition-opacity hover:opacity-100 group-hover/note:opacity-70" aria-label="Edit in Notes">${icon('pencil', 'h-3.5 w-3.5')}</button>
-              <button data-action="remove-note" data-note="${n.id}" class="shrink-0 opacity-30 transition-opacity hover:opacity-100 group-hover/note:opacity-70" aria-label="Delete reflection">${icon('x', 'h-3.5 w-3.5')}</button>
+              <button data-action="remove-note" data-note="${n.id}" class="shrink-0 opacity-30 transition-opacity hover:opacity-100 group-hover/note:opacity-70" aria-label="Delete note">${icon('x', 'h-3.5 w-3.5')}</button>
             </div>
-            <p class="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-fg/80">${esc(n.content)}</p>
-          </li>`,
-            )
+            ${preview ? `<p class="mt-1 line-clamp-2 text-[13px] leading-relaxed text-fg/80">${esc(preview)}</p>` : ''}
+          </li>`
+            })
             .join('')}</ul>`
-        : `<p class="text-xs text-muted">No reflections yet. One line is enough.</p>`
+        : `<p class="text-xs text-muted">No notes yet. One line is enough.</p>`
     }
     <form data-form="note" class="mt-3 flex flex-col gap-1.5">
-      <input data-keep="note-title" placeholder="Title (optional)" autocomplete="off" aria-label="Reflection title" class="field h-8 w-full text-[13px]" />
-      <textarea data-keep="note-content" rows="2" placeholder="What did you take away?" aria-label="Reflection" class="w-full resize-y rounded-md border border-line bg-transparent px-2 py-1.5 text-[13px] outline-none transition-colors placeholder:text-muted/50 focus:border-accent focus:ring-2 focus:ring-accent-soft"></textarea>
+      <input data-keep="note-title" placeholder="Title (optional)" autocomplete="off" aria-label="Note title" class="field h-8 w-full text-[13px]" />
+      <textarea data-keep="note-content" rows="2" placeholder="What did you take away?" aria-label="Note" class="w-full resize-y rounded-md border border-line bg-transparent px-2 py-1.5 text-[13px] outline-none transition-colors placeholder:text-muted/50 focus:border-accent focus:ring-2 focus:ring-accent-soft"></textarea>
       <div class="flex items-center justify-between">
         <span class="font-mono text-[11px] text-muted opacity-70">⌘↵ to add</span>
-        <button type="submit" class="btn">${icon('note')} Add reflection</button>
+        <button type="submit" class="btn">${icon('note')} Add note</button>
       </div>
     </form>`
   }
@@ -349,8 +371,12 @@ export function mountDrawer(root) {
     'remove-tag': (ds) => data.removeTag(r().id, ds.tag),
     'remove-note': (ds) => data.removeNote(r().id, ds.note),
     // the drawer is for quick one-liners; the markdown editor lives on the notes page
-    'edit-note': (ds) => navigate({ view: 'notes', id: ds.note }),
-    open: (ds) => navigate({ id: ds.id }),
+    'edit-note': (ds) => navigate({ view: 'notes', id: ds.note, subId: null }),
+    open: (ds) => {
+      const { subId } = route.get()
+      if (hasResource(subId)) navigate({ subId: ds.id })
+      else navigate({ id: ds.id })
+    },
     link: (ds, btn) => {
       if (btn.closest('#link-results')) {
         const input = $('[data-keep="link"]', content)
@@ -381,10 +407,10 @@ export function mountDrawer(root) {
   })
 
   function sync() {
-    // `id` names a resource except in the notes view, where it names a note
-    const { view, id } = route.get()
-    const resourceId = view === 'notes' ? null : id
-    if (resourceId && data.get().resources.some((x) => x.id === resourceId)) {
+    // Open whenever `subId` (e.g. `#/notes/<noteId>/<resourceId>`) or `id` names a resource.
+    const { id, subId } = route.get()
+    const resourceId = hasResource(subId) ? subId : hasResource(id) ? id : null
+    if (resourceId) {
       const opening = !shownId
       const switching = shownId && shownId !== resourceId
       shownId = resourceId

@@ -23,7 +23,12 @@
   --blockquote-color: var(--c-accent);
   --blockquote-border-color: var(--c-accent);
   --blockquote-text-color: var(--c-muted);
+  --ir-heading-color: var(--c-accent);
+  --ir-bi-color: var(--c-muted);
   --ir-link-color: var(--c-accent);
+  --ir-title-color: var(--c-muted);
+  --ir-bracket-color: var(--c-accent);
+  --ir-paren-color: var(--c-muted);
   --count-background-color: var(--c-accent-soft);
   --panel-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
 }
@@ -45,8 +50,8 @@
   background: transparent;
   /* the content is a <pre>: wrap paragraphs like prose, only code blocks scroll sideways */
   white-space: pre-wrap;
-  word-break: break-word;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  line-break: strict;
 }
 
 /* the page's own type rhythm for rendered markdown */
@@ -58,6 +63,11 @@
 #note-editor .vditor-reset h6 {
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+#note-editor .vditor-reset h1,
+#note-editor .vditor-reset h2 {
+  padding-bottom: 0.25em;
+  border-bottom-color: var(--c-line);
 }
 #note-editor .vditor-reset h1 {
   font-size: 1.6em;
@@ -78,14 +88,14 @@
 
 /* code: inline and blocks */
 #note-editor .vditor-reset code:not(.hljs):not([class*='language-']) {
-  padding: 0.15em 0.4em;
+  padding: 0.1em 0.3em;
   border-radius: 0.25rem;
   background: var(--c-active);
   color: var(--c-fg);
   font-family: var(--ff-mono);
   font-size: 0.85em;
 }
-#note-editor .vditor-reset pre {
+#note-editor .vditor-reset pre:not(.vditor-ir__marker) {
   margin: 1em 0;
   padding: 0.85em 1em;
   border: 1px solid var(--c-line);
@@ -94,11 +104,27 @@
   white-space: pre;
   overflow-x: auto;
 }
-#note-editor .vditor-reset pre code {
+#note-editor .vditor-reset pre code,
+#note-editor .vditor-reset pre code:not(.hljs):not([class*='language-']) {
+  padding: 0;
+  border-radius: 0;
   font-family: var(--ff-mono);
   font-size: 0.82em;
   line-height: 1.65;
   background: transparent;
+}
+#note-editor .vditor-ir__node--expand > pre.vditor-ir__marker--pre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  white-space: pre;
+  overflow-x: auto;
+}
+#note-editor .vditor-ir__node:not(.vditor-ir__node--expand) > pre.vditor-ir__marker--pre {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 /* blockquote: a quiet bar in the accent colour */
@@ -149,9 +175,18 @@
 }
 
 /* links and footnote / toc references, hardcoded blue in Vditor */
-#note-editor .vditor-wysiwyg span[data-type='link-ref'],
-#note-editor .vditor-wysiwyg sup[data-type='footnotes-ref'],
-#note-editor .vditor-wysiwyg span[data-type='toc-h'] {
+#note-editor .vditor-ir__node[data-type='link-ref'],
+#note-editor .vditor-ir__node[data-type='footnotes-ref'],
+#note-editor .vditor-ir span[data-type='toc-h'] {
+  color: var(--c-accent);
+}
+#note-editor .vditor-ir__node--expand .vditor-ir__marker {
+  color: var(--c-muted);
+}
+#note-editor .vditor-ir__node--expand .vditor-ir__marker--heading,
+#note-editor .vditor-ir__node--expand .vditor-ir__marker--info,
+#note-editor .vditor-ir__node--expand .vditor-ir__marker--link,
+#note-editor .vditor-ir__node--expand .vditor-ir__marker--bracket {
   color: var(--c-accent);
 }
 
@@ -186,7 +221,7 @@
 }
 
 /* the ghost text before the first keystroke (Vditor: pre.vditor-reset:empty::before) */
-#note-editor .vditor-wysiwyg pre.vditor-reset:empty::before {
+#note-editor .vditor-ir pre.vditor-reset:empty::before {
   color: var(--c-muted);
   opacity: 0.6;
 }

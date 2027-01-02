@@ -41,7 +41,7 @@ export function mountShell(root) {
   const tabButtons = Object.entries(VIEWS)
     .map(
       ([view, [label]]) => `
-        <button data-action="nav" data-view="${view}" data-nav="${view}" class="flex flex-1 flex-col items-center gap-0.5 py-2 text-muted transition-colors">
+        <button data-action="nav" data-view="${view}" data-nav="${view}" data-tab class="flex flex-1 flex-col items-center gap-0.5 py-2 text-muted transition-colors">
           ${icon(VIEW_ICON[view] ?? view, 'h-5 w-5')}
           <span class="font-mono text-[10px] leading-3">${label}</span>
         </button>`,
@@ -94,6 +94,7 @@ export function mountShell(root) {
       const active = el.dataset.nav === view
       el.classList.toggle('opacity-100', active)
       el.classList.toggle('text-accent', active)
+      if (el.hasAttribute('data-tab')) el.classList.toggle('text-muted', !active)
     })
   }
 
@@ -106,9 +107,10 @@ export function mountShell(root) {
   }, 120)
 
   const onKey = (e) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(
-      document.activeElement?.tagName,
-    )
+    const active = document.activeElement
+    const typing =
+      /^(INPUT|TEXTAREA|SELECT)$/.test(active?.tagName) ||
+      Boolean(active?.isContentEditable)
     if (e.key === '/' && !typing) {
       e.preventDefault()
       patchUI({ searchOpen: true })

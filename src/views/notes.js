@@ -6,22 +6,22 @@ import { debounce, timeAgo } from '../lib/util.js'
 import { toast } from '../lib/toast.js'
 import { createEditor } from '../lib/md-editor.js'
 
-const LIST_BTN =
-  'flex w-full flex-col items-start gap-0.5 rounded-md border px-3 py-2 text-left transition-colors'
-
 /**
- * Every reflection in one place, written in markdown. `#/notes/<id>` selects one.
+ * Every note in one place, written in markdown. `#/notes/<id>` selects one.
  *
  * The list and the editor live in separate nodes: the list is re-rendered on every data
  * change, the editor only when another note is selected. Saving a note must not touch the
  * editor, or the caret would jump while typing.
  */
 export function mountNotes(el) {
+  const mq = window.matchMedia('(min-width: 768px)')
   let editor = null
   /** id of the note in the editor */
   let shownId = null
   /** content as last saved, so a re-render can tell whether the editor is out of date */
   let savedContent = ''
+  /** whether the view has rendered at least once (for direct `#/notes/<resourceId>` loads) */
+  let rendered = false
   /** words the list is narrowed down to; lives and dies with this view */
   let query = ''
 
@@ -30,6 +30,23 @@ export function mountNotes(el) {
     [...data.get().notes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   const resourceOf = (note) =>
     note && data.get().resources.find((r) => r.id === note.resourceId)
+  /** Plain-text snippet of markdown content for compact previews in the mobile list. */
+  const notePreview = (md) =>
+    String(md ?? '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(
+        /^[\t ]*(?:#{1,6}\s+|>+\s*|[-*+]\s+\[[ xX]\]\s*|[-*+]\s+|\d+\.\s+|---+\s*$)/gm,
+        '',
+      )
+      .replace(
+        /^[\t ]*\|?(?:[\t ]*:?-{3,}:?[\t ]*\|)+[\t ]*:?-{3,}:?[\t ]*\|?[\t ]*$/gm,
+        '',
+      )
+      .replace(/[*_~`|]+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
   /** the title, or the first line of the content with its markdown stripped */
   const titleOf = (note) =>
     note.title ||
@@ -59,13 +76,21 @@ export function mountNotes(el) {
 
   const listItem = (note) => {
     const selected = note.id === selectedId()
+    const r = resourceOf(note)
+    const preview = notePreview(note.content)
     return `
-      <li class="shrink-0 md:shrink">
-        <button data-action="open" data-id="${note.id}" aria-current="${selected}" class="${LIST_BTN} ${selected ? 'border-accent/40 bg-accent-soft' : 'border-line hover:bg-active'}">
-          <span class="line-clamp-1 w-full text-[13px] font-medium leading-snug">${esc(titleOf(note))}</span>
-          <span class="line-clamp-1 w-full text-xs text-muted">${esc(resourceOf(note)?.title ?? '')}</span>
-          <span class="font-mono text-[11px] text-muted">${timeAgo(note.updatedAt)}</span>
-        </button>
+      <li class="group/item relative flex flex-col gap-1 rounded-md border px-3 py-2.5 transition-colors ${selected ? 'border-accent/40 bg-accent-soft' : 'border-line hover:bg-active'}">
+        <button data-action="open" data-id="${note.id}" aria-current="${selected}" aria-label="${esc(titleOf(note))}" class="absolute inset-0 rounded-md"></button>
+        <div class="pointer-events-none flex items-baseline gap-2">
+          <span class="min-w-0 flex-1 truncate text-[13px] font-medium leading-snug">${esc(titleOf(note))}</span>
+          <span class="shrink-0 font-mono text-[11px] text-muted">${timeAgo(note.updatedAt)}</span>
+        </div>
+        ${preview ? `<p class="pointer-events-none line-clamp-2 text-xs leading-relaxed text-fg/70 md:hidden">${esc(preview)}</p>` : ''}
+        ${
+          r
+            ? `<div class="mt-0.5 flex min-w-0"><button data-action="resource" data-id="${r.id}" title="Open resource in Library" class="relative z-10 inline-flex min-w-0 max-w-full items-center gap-1 text-left text-xs text-muted transition-colors hover:text-accent">${icon('external', 'h-3 w-3 shrink-0')}<span class="min-w-0 truncate">${esc(r.title)}</span></button></div>`
+            : ''
+        }
       </li>`
   }
 
@@ -80,8 +105,8 @@ export function mountNotes(el) {
     none.classList.toggle('hidden', Boolean(list.length))
     $('ul', nav).innerHTML = list.map(listItem).join('')
     $('#notes-count', el).textContent = query
-      ? `${list.length} of ${all.length} reflections`
-      : `${all.length} reflections`
+      ? `${list.length} of ${all.length} notes`
+      : `${all.length} notes`
     // the search box sits outside the list, so typing in it never loses the caret
     const input = $('#notes-search', el)
     if (input && input.value !== query) input.value = query
@@ -98,13 +123,14 @@ export function mountNotes(el) {
       ? [$('[data-role="title"]', head).selectionStart, $('[data-role="title"]', head).selectionEnd]
       : null
     head.innerHTML = `
+      <button data-action="back" class="icon-btn -ml-1.5 shrink-0 md:hidden" aria-label="Back to notes">${icon('arrowLeft')}</button>
       <input data-role="title" value="${esc(note.title)}" placeholder="Untitled" aria-label="Title" class="min-w-0 flex-1 bg-transparent text-lg font-semibold leading-snug tracking-tight outline-none placeholder:text-muted/50" />
       ${
         r
-          ? `<button data-action="resource" data-id="${r.id}" class="btn max-w-[14rem] shrink-0" title="Open in Library">${icon('external', 'h-3.5 w-3.5')} <span class="truncate">${esc(r.title)}</span></button>`
+          ? `<div class="order-last min-w-0 basis-full md:order-none md:basis-auto"><button data-action="resource" data-id="${r.id}" class="btn min-w-0 max-w-full md:max-w-[14rem]" title="Open resource">${icon('external', 'h-3.5 w-3.5 shrink-0')} <span class="min-w-0 truncate">${esc(r.title)}</span></button></div>`
           : ''
       }
-      <button data-action="delete" data-id="${note.id}" class="icon-btn shrink-0" aria-label="Delete reflection">${icon('trash')}</button>`
+      <button data-action="delete" data-id="${note.id}" class="icon-btn shrink-0" aria-label="Delete note">${icon('trash')}</button>`
     if (focused) {
       const input = $('[data-role="title"]', head)
       input.focus()
@@ -145,16 +171,48 @@ export function mountNotes(el) {
   }
 
   function sync() {
-    let note = data.get().notes.find((n) => n.id === selectedId()) ?? null
-    // nothing selected: show the most recently changed one instead of an empty editor.
-    // navigate() runs sync again right away; the rest is up to that run.
-    if (!note && !selectedId()) {
+    const id = selectedId()
+    const isResource = Boolean(
+      id && data.get().resources.some((r) => r.id === id),
+    )
+    if (isResource) {
+      // `#/notes/<resourceId>` opens the resource drawer over Notes.
+      // Render the list on a direct load; otherwise keep the current view behind it.
+      if (!rendered) {
+        rendered = true
+        $('#notes-page-header', el)?.classList.remove('hidden')
+        $('#notes-list-col', el)?.classList.remove('hidden')
+        const editorCol = $('#notes-editor-col', el)
+        editorCol?.classList.add('hidden')
+        editorCol?.classList.add('md:flex')
+        renderList()
+        renderHeader(null)
+        show(null)
+      }
+      return
+    }
+    let note = data.get().notes.find((n) => n.id === id) ?? null
+    // On desktop, auto-select the most recently changed note instead of showing an empty editor.
+    // On mobile, `#/notes` is the list page and `#/notes/<id>` is the editor page.
+    if (mq.matches && !note && !id) {
       const first = matching(notes())[0]
       if (first) {
         navigate({ view: 'notes', id: first.id }, { replace: true })
         return
       }
     }
+    // Two-level layout on mobile: show either the list or the editor; both side-by-side on desktop.
+    const inDetail = Boolean(note)
+    $('#notes-page-header', el)?.classList.toggle('hidden', inDetail)
+    $('#notes-page-header', el)?.classList.toggle('md:block', inDetail)
+    const listCol = $('#notes-list-col', el)
+    const editorCol = $('#notes-editor-col', el)
+    listCol?.classList.toggle('hidden', inDetail)
+    listCol?.classList.toggle('md:flex', inDetail)
+    editorCol?.classList.toggle('hidden', !inDetail)
+    editorCol?.classList.toggle('md:flex', !inDetail)
+
+    rendered = true
     renderList()
     renderHeader(note)
     if (note?.id === shownId) return
@@ -164,39 +222,45 @@ export function mountNotes(el) {
   }
 
   el.innerHTML = `
-    <div class="mb-5">
+    <div id="notes-page-header" class="mb-5">
       <h1 class="text-xl font-semibold tracking-tight">Notes</h1>
-      <p class="mt-0.5 font-mono text-xs text-muted"><span id="notes-count">0 reflections</span> · markdown</p>
+      <p class="mt-0.5 font-mono text-xs text-muted"><span id="notes-count">0 notes</span> · markdown</p>
     </div>
     <div id="notes-empty" class="hidden">
       <div class="flex flex-col items-center gap-2 py-16 text-center">
         ${icon('note', 'h-6 w-6 text-muted')}
-        <p class="text-sm">No reflections yet.</p>
-        <p class="max-w-xs text-xs text-muted">Open a resource in the Library and add one under Reflections.</p>
+        <p class="text-sm">No notes yet.</p>
+        <p class="max-w-xs text-xs text-muted">Open a resource in the Library and add one under Notes.</p>
       </div>
     </div>
     <div class="grid gap-4 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-6">
-      <div class="-mx-4 min-w-0 overflow-hidden md:mx-0 md:sticky md:top-16 md:flex md:max-h-[calc(100vh-5rem)] md:flex-col md:overflow-visible">
-        <div class="relative px-4 pb-2 md:px-0">
-          ${icon('search', 'pointer-events-none absolute left-7 top-2.5 h-3.5 w-3.5 text-muted md:left-2.5')}
+      <div id="notes-list-col" class="min-w-0 md:sticky md:top-16 md:flex md:max-h-[calc(100vh-5rem)] md:flex-col">
+        <div class="relative pb-3 md:pb-2">
+          ${icon('search', 'pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted')}
           <input id="notes-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search notes" aria-label="Search notes" class="field h-8 w-full pl-8 pr-7 font-mono text-xs" />
-          <button id="notes-clear" data-action="clear-search" class="icon-btn absolute right-7 top-0.5 hidden md:right-2" aria-label="Clear search">${icon('x', 'h-3.5 w-3.5')}</button>
+          <button id="notes-clear" data-action="clear-search" class="icon-btn absolute right-2 top-0.5 hidden" aria-label="Clear search">${icon('x', 'h-3.5 w-3.5')}</button>
         </div>
-        <nav aria-label="Reflections" class="overflow-y-auto">
-          <ul class="flex gap-2 overflow-x-auto px-4 pb-1 md:flex-col md:gap-1 md:overflow-visible md:px-0 md:pb-0"></ul>
+        <nav aria-label="Notes" class="overflow-y-auto">
+          <ul class="flex flex-col gap-2 md:gap-1"></ul>
         </nav>
-        <p id="notes-none" class="hidden px-4 py-6 text-xs text-muted md:px-0">No reflection matches.</p>
+        <p id="notes-none" class="hidden py-6 text-xs text-muted">No note matches.</p>
       </div>
-      <section class="flex min-w-0 flex-col">
-        <div id="notes-header" class="mb-3 flex flex-wrap items-center gap-2"></div>
-        <div id="notes-placeholder" class="hidden py-16 text-center text-sm text-muted">Pick a reflection on the left.</div>
-        <div id="note-editor" class="min-h-[28rem] min-w-0 md:min-h-[calc(100vh-13rem)]"></div>
+      <section id="notes-editor-col" class="flex min-w-0 flex-col">
+        <div id="notes-header" class="mb-3 flex flex-wrap items-center gap-2 md:flex-nowrap"></div>
+        <div id="notes-placeholder" class="hidden py-16 text-center text-sm text-muted">Pick a note on the left.</div>
+        <div id="note-editor" class="min-h-[calc(100dvh-13rem)] min-w-0 md:min-h-[calc(100vh-13rem)]"></div>
       </section>
     </div>`
 
   actions(el, {
     open: (ds) => navigate({ view: 'notes', id: ds.id }),
-    resource: (ds) => navigate({ view: 'library', id: ds.id }),
+    back: () => navigate({ view: 'notes', id: null }),
+    resource: (ds) => {
+      const { id } = route.get()
+      const inNote = Boolean(id && data.get().notes.some((n) => n.id === id))
+      if (inNote) navigate({ view: 'notes', id, subId: ds.id })
+      else navigate({ view: 'notes', id: ds.id, subId: null })
+    },
     delete: (ds) => {
       const note = data.get().notes.find((n) => n.id === ds.id)
       if (!note) return
@@ -224,6 +288,9 @@ export function mountNotes(el) {
     data.updateNote(shownId, { title: e.target.value })
   })
 
+  const onMqChange = () => sync()
+  mq.addEventListener('change', onMqChange)
+
   // subscribe before the first sync: it may navigate to select a note, which re-runs sync
   const unsubs = [
     data.subscribe(sync),
@@ -232,6 +299,7 @@ export function mountNotes(el) {
   sync()
   return () => {
     save.cancel()
+    mq.removeEventListener('change', onMqChange)
     unsubs.forEach((f) => f())
     editor?.destroy()
     editor = null
