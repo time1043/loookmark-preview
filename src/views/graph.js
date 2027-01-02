@@ -9,7 +9,7 @@ import {
   filterBarHTML,
   toggleTagFilter,
 } from '../components/filter-bar.js'
-import { filterResources } from '../store/select.js'
+import { filterResources, resourceById } from '../store/select.js'
 
 const NS = 'http://www.w3.org/2000/svg'
 const FILL = {
@@ -159,7 +159,7 @@ export function mountGraph(el) {
 
   const filterKey = () => {
     const u = ui.get()
-    return `${u.status}|${u.tagIds.join(',')}|${u.q}|${u.graphTags}`
+    return `${u.status}|${u.tagIds.join(',')}|${u.focusId ?? ''}|${u.q}|${u.graphTags}`
   }
   let lastFilterKey = filterKey()
 
@@ -169,6 +169,7 @@ export function mountGraph(el) {
     const u = ui.get()
     showTags = u.graphTags
     lastFilterKey = filterKey()
+    const focusRes = u.focusId ? resourceById(d, u.focusId) : null
     filtersEl.innerHTML = filterBarHTML(d, u)
     syncPills()
     if (!initialized) return
@@ -189,6 +190,9 @@ export function mountGraph(el) {
       if (prev) {
         n.x = prev.x
         n.y = prev.y
+      } else if (focusRes && n.id === focusRes.id) {
+        n.x = cx
+        n.y = cy
       } else {
         const a = (i / total) * Math.PI * 2 + Math.random() * 0.4
         n.x = cx + Math.cos(a) * R * ring + (Math.random() - 0.5) * 20
@@ -269,7 +273,8 @@ export function mountGraph(el) {
       g.setAttribute('class', 'graph-node')
       g.dataset.id = n.id
       if (n.kind === 'res') {
-        n.rad = clamp(5 + n.deg * 1.2, 5, 12)
+        const isFocus = Boolean(focusRes && n.id === focusRes.id)
+        n.rad = clamp(5 + n.deg * 1.2, 5, 12) + (isFocus ? 3 : 0)
         const hit = document.createElementNS(NS, 'circle')
         hit.setAttribute('class', 'graph-hit')
         hit.setAttribute('r', Math.max(22, n.rad + 8))
@@ -280,9 +285,22 @@ export function mountGraph(el) {
         circle.setAttribute('stroke-width', n.r.status === 'unread' ? 1.5 : 0)
         const text = document.createElementNS(NS, 'text')
         text.setAttribute('class', 'graph-label')
-        text.setAttribute('y', n.rad + 13)
+        text.setAttribute('y', n.rad + 14)
         text.textContent = shorten(n.r.title)
-        g.append(hit, circle, text)
+        if (isFocus) {
+          const halo = document.createElementNS(NS, 'circle')
+          halo.setAttribute('r', n.rad + 5)
+          halo.setAttribute('fill', 'none')
+          halo.setAttribute('stroke', 'var(--c-accent)')
+          halo.setAttribute('stroke-width', 1)
+          halo.setAttribute('opacity', 0.65)
+          text.setAttribute('fill', 'var(--c-fg)')
+          text.style.fill = 'var(--c-fg)'
+          text.style.fontWeight = '500'
+          g.append(hit, halo, circle, text)
+        } else {
+          g.append(hit, circle, text)
+        }
       } else {
         const text = document.createElementNS(NS, 'text')
         text.setAttribute('class', 'graph-label graph-label-tag')
@@ -298,7 +316,12 @@ export function mountGraph(el) {
       gNodes.append(g)
       n.el = g
     }
-    meta.textContent = `${resources.length} resources · ${tagCount} tags · ${relCount} links`
+    const otherCount = focusRes
+      ? resources.filter((r) => r.id !== focusRes.id).length
+      : 0
+    meta.textContent = focusRes
+      ? `${resources.some((r) => r.id === focusRes.id) ? 1 : 0} focus · ${otherCount} linked · ${tagCount} tags`
+      : `${resources.length} resources · ${tagCount} tags · ${relCount} links`
     emptyEl.classList.toggle('hidden', resources.length > 0)
     emptyEl.classList.toggle('flex', resources.length === 0)
     reheat(0.5)

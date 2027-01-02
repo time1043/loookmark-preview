@@ -6,6 +6,7 @@ const LAYOUT_KEY = 'loookmark:layout'
 export const ui = createStore({
   status: 'all',
   tagIds: [],
+  focusId: null,
   q: '',
   layout: readLayout(),
   searchOpen: false,

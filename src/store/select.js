@@ -140,12 +140,23 @@ export function parseQuery(d, q) {
   return { tags, text: words.filter(Boolean).join(' ') }
 }
 
-/** Resources matching tag and search filters across every status. */
-export function matchResources(d, { tagIds = [], q = '' } = {}) {
+/** Resources matching focus, tag, and search filters across every status. */
+export function matchResources(
+  d,
+  { tagIds = [], q = '', focusId = null } = {},
+) {
+  const focusRes = focusId ? resourceById(d, focusId) : null
+  const focusSet = focusRes
+    ? new Set([
+        focusRes.id,
+        ...linkedOf(d, focusRes.id).map((x) => x.resource.id),
+      ])
+    : null
   const { tags, text } = parseQuery(d, q)
   const needle = text.toLowerCase()
   const required = [...new Set([...tagIds, ...tags.map((x) => x.tag.id)])]
   return d.resources.filter((r) => {
+    if (focusSet && !focusSet.has(r.id)) return false
     if (
       required.length &&
       !required.every((tagId) =>
@@ -162,14 +173,14 @@ export function matchResources(d, { tagIds = [], q = '' } = {}) {
 
 /**
  * The library list. "all" means everything except archived,
- * newest saved first. Tags picked in the UI and tags typed into the
- * search box filter the same way.
+ * newest saved first. Tags picked in the UI, tags typed into the
+ * search box, and the focused resource filter the same way.
  */
 export function filterResources(
   d,
-  { status = 'all', tagIds = [], q = '' } = {},
+  { status = 'all', tagIds = [], q = '', focusId = null } = {},
 ) {
-  return matchResources(d, { tagIds, q })
+  return matchResources(d, { tagIds, q, focusId })
     .filter((r) =>
       status === 'all' ? r.status !== 'archived' : r.status === status,
     )

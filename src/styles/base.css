@@ -161,6 +161,17 @@ html {
   }
 }
 
+/* Active card / row while its resource drawer is open. */
+article[data-resource-id][data-active] {
+  border-color: color-mix(in srgb, var(--c-accent) 40%, transparent);
+  background: var(--c-accent-soft);
+}
+div[data-resource-id][data-active],
+div[data-resource-id][data-active]:hover {
+  background: var(--c-accent-soft);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--c-accent) 75%, transparent);
+}
+
 /* Number tabular figures wherever counts are shown. */
 .tnum {
   font-variant-numeric: tabular-nums;

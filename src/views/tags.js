@@ -6,7 +6,12 @@ import { icon } from '../lib/icons.js'
 import { TAG_TYPES } from '../data/schema.js'
 import { tagText } from '../components/card.js'
 import { activeTagFilter, filterBarActions } from '../components/filter-bar.js'
-import { filterResources, tagTypesInOrder, tagUsage } from '../store/select.js'
+import {
+  filterResources,
+  resourceById,
+  tagTypesInOrder,
+  tagUsage,
+} from '../store/select.js'
 
 const TYPE_HINTS = new Map(TAG_TYPES.map((t) => [t.id, t.hint]))
 
@@ -19,6 +24,8 @@ export function mountTags(el) {
     // picked here or on a card, or typed into the search box
     const selectedTags = activeTagFilter(d, u)
     const selectedSet = new Set(selectedTags.map((tag) => tag.id))
+    const focusRes = u.focusId ? resourceById(d, u.focusId) : null
+    const hasFilter = Boolean(focusRes) || selectedTags.length > 0
     const matched = filterResources(d, u).length
     const matchLabel = `${matched} ${matched === 1 ? 'match' : 'matches'}`
     // the user's tag types (`tag_types_table`) in display order; the built-ins while there are none
@@ -59,14 +66,15 @@ export function mountTags(el) {
           <p class="mt-0.5 font-mono text-xs text-muted">${d.tags.length} tags · flat, no folders</p>
         </div>
         ${
-          selectedTags.length
+          hasFilter
             ? `<button data-action="open-library" class="btn border-accent/40 text-accent hover:bg-accent-soft">View in Library <span class="tnum font-mono text-[11px] opacity-70">${matched}</span> ${icon('arrowRight', 'h-3.5 w-3.5')}</button>`
             : ''
         }
       </div>
       ${
-        selectedTags.length
+        hasFilter
           ? `<div class="mb-5 flex flex-wrap items-center gap-1.5">
+              ${focusRes ? `<button data-action="clear-focus" class="pill border-accent/40 bg-accent-soft text-accent" title="Clear focus">${icon('graph', 'h-3 w-3 shrink-0')}<span class="max-w-[14rem] truncate">${esc(focusRes.title)}</span>${icon('x', 'h-3 w-3 shrink-0')}</button>` : ''}
               ${selectedTags.map((tag) => `<button data-action="remove-tag" data-tag="${tag.id}" class="pill border-accent/40 bg-accent-soft text-accent">${esc(tagText(tag, d.tagTypes))} ${icon('x', 'h-3 w-3')}</button>`).join('')}
               ${selectedTags.length > 1 ? `<button data-action="clear-tags" class="px-1.5 font-mono text-[11px] text-muted transition-colors hover:text-fg">Clear tags</button>` : ''}
               <span class="tnum ml-1 font-mono text-[11px] text-muted">${matchLabel}</span>

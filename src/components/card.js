@@ -41,7 +41,7 @@ const dateTitle = (r) => {
 }
 
 /** Cover-on-top card for the grid. */
-export function cardHTML(d, r, { delay = null } = {}) {
+export function cardHTML(d, r, { delay = null, active = false } = {}) {
   const tags = tagsOf(d, r.id)
   const chips = tags.filter(
     (t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people',
@@ -58,7 +58,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
         : ''
 
   return `
-    <article class="group flex min-w-0 flex-col gap-2${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
+    <article data-resource-id="${esc(r.id)}"${active ? ' data-active' : ''} class="group -m-[5px] flex min-w-0 scroll-mt-24 scroll-mb-8 flex-col gap-2 rounded-lg border border-transparent p-1 transition-colors duration-200${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
       <div class="relative aspect-video w-full overflow-hidden rounded-md border border-line bg-active transition-colors duration-200 group-hover:border-fg/30">
         <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="absolute inset-0 h-full w-full text-left">
           <div class="absolute inset-0${dim}">${coverHTML(d, r, { thumb: true })}</div>
@@ -76,7 +76,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
         ${sourceHTML(r, tags)}
         <span>·</span>
         <span title="${esc(dateTitle(r))}">${timeAgo(r.createdAt)}</span>
-        ${links ? `<span class="inline-flex items-center gap-0.5" title="${links} linked">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
+        ${links ? `<button data-action="graph" data-id="${r.id}" class="inline-flex items-center gap-0.5 transition-colors hover:text-accent" title="View ${links} linked in Graph" aria-label="View ${esc(r.title)} in Graph">${icon('link', 'h-3 w-3')}${links}</button>` : ''}
         ${noteCount ? `<span class="inline-flex items-center gap-0.5" title="${noteCount} notes">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
       </p>
       <p class="flex flex-wrap gap-x-2 gap-y-0.5 text-xs leading-4 text-muted">
@@ -93,7 +93,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
 }
 
 /** One-line row for the list layout: thumbnail, title, meta, every tag. */
-export function rowHTML(d, r, { delay = null } = {}) {
+export function rowHTML(d, r, { delay = null, active = false } = {}) {
   const tags = tagsOf(d, r.id)
   const chips = tags.filter(
     (t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people',
@@ -104,7 +104,7 @@ export function rowHTML(d, r, { delay = null } = {}) {
   const dim = r.status === 'archived' ? ' opacity-50 grayscale' : ''
 
   return `
-    <div class="group flex items-center gap-2.5 px-3 py-2 transition-colors hover:bg-active sm:gap-3${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
+    <div data-resource-id="${esc(r.id)}"${active ? ' data-active' : ''} class="group flex scroll-mt-24 scroll-mb-8 items-center gap-2.5 px-3 py-2 transition-colors hover:bg-active sm:gap-3${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
       <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="relative aspect-video w-24 shrink-0 overflow-hidden rounded border border-line bg-active sm:w-28">
         <div class="absolute inset-0${dim}">${coverHTML(d, r, { thumb: true, iconSize: 'h-4 w-4' })}</div>
         <span class="absolute right-1 top-1 sm:hidden">${statusBadge(r.status)}</span>
@@ -118,7 +118,7 @@ export function rowHTML(d, r, { delay = null } = {}) {
           <span>·</span>
           <span title="${esc(dateTitle(r))}">${timeAgo(r.createdAt)}</span>
           ${duration ? `<span class="hidden tnum sm:inline">${duration}</span>` : ''}
-          ${links ? `<span class="inline-flex shrink-0 items-center gap-0.5">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
+          ${links ? `<button data-action="graph" data-id="${r.id}" class="inline-flex shrink-0 items-center gap-0.5 transition-colors hover:text-accent" title="View ${links} linked in Graph" aria-label="View ${esc(r.title)} in Graph">${icon('link', 'h-3 w-3')}${links}</button>` : ''}
           ${noteCount ? `<span class="inline-flex shrink-0 items-center gap-0.5">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
         </p>
         <p class="mt-1 hidden flex-wrap gap-x-2 gap-y-0.5 text-xs leading-4 text-muted sm:flex">

@@ -5,6 +5,7 @@ import {
   countsByStatus,
   matchResources,
   parseQuery,
+  resourceById,
   tagById,
 } from '../store/select.js'
 import { data } from '../store/store.js'
@@ -68,13 +69,14 @@ export function clearTagFilters() {
   patchUI({ tagIds: [], q: dropTokens(u.q, tokensOf(ids)) })
 }
 
-/** Shared status + multi-tag filter bar used by parallel views (Library, Graph). */
+/** Shared status + multi-tag + focus filter bar used by parallel views (Library, Graph). */
 export function filterBarHTML(d, u) {
   const matched = matchResources(d, u)
   const counts = countsByStatus(d, matched)
   const selectedTags = activeTagFilter(d, u)
+  const focusRes = u.focusId ? resourceById(d, u.focusId) : null
   const hasText = Boolean(parseQuery(d, u.q).text)
-  const showResultCount = selectedTags.length > 0 || hasText
+  const showResultCount = Boolean(focusRes) || selectedTags.length > 0 || hasText
   const resultCount = counts[u.status]
   const matchLabel = `${resultCount} ${resultCount === 1 ? 'match' : 'matches'}`
   const pills = FILTERS.map((s) => {
@@ -93,9 +95,10 @@ export function filterBarHTML(d, u) {
     ${
       showResultCount
         ? `<div class="mb-4 flex flex-wrap items-center gap-1.5">
+            ${focusRes ? `<button data-action="clear-focus" class="pill border-accent/40 bg-accent-soft text-accent" title="Clear focus">${icon('graph', 'h-3 w-3 shrink-0')}<span class="max-w-[14rem] truncate">${esc(focusRes.title)}</span>${icon('x', 'h-3 w-3 shrink-0')}</button>` : ''}
             ${selectedTags.map((tag) => `<button data-action="remove-tag" data-tag="${tag.id}" class="pill border-accent/40 bg-accent-soft text-accent">${esc(tagText(tag, d.tagTypes))} ${icon('x', 'h-3 w-3')}</button>`).join('')}
             ${selectedTags.length > 1 ? `<button data-action="clear-tags" class="px-1.5 font-mono text-[11px] text-muted transition-colors hover:text-fg">Clear tags</button>` : ''}
-            <span class="tnum${selectedTags.length ? ' ml-1' : ''} font-mono text-[11px] text-muted">${matchLabel}</span>
+            <span class="tnum${selectedTags.length || focusRes ? ' ml-1' : ''} font-mono text-[11px] text-muted">${matchLabel}</span>
           </div>`
         : ''
     }`
@@ -107,5 +110,7 @@ export const filterBarActions = {
   tag: (ds) => toggleTagFilter(ds.tag),
   'remove-tag': (ds) => removeTagFilter(ds.tag),
   'clear-tags': clearTagFilters,
-  'reset-filters': () => patchUI({ status: 'all', tagIds: [], q: '' }),
+  'clear-focus': () => patchUI({ focusId: null }),
+  'reset-filters': () =>
+    patchUI({ status: 'all', tagIds: [], q: '', focusId: null }),
 }
