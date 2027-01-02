@@ -1,0 +1,192 @@
+/*
+ * The markdown editor (Vditor) in the notes view, dressed in the app's design tokens.
+ *
+ * Vditor paints itself with its own set of CSS variables and a few hardcoded colours, and has
+ * a `vditor--dark` class for its dark theme. We ignore that class: everything below follows
+ * the app's `.dark` on <html>, so the editor switches with the rest of the page.
+ * Scoped to #note-editor so nothing leaks into the drawer or other views.
+ */
+
+#note-editor .vditor {
+  /* surfaces */
+  --panel-background-color: var(--c-bg);
+  --toolbar-background-color: var(--c-soft);
+  --textarea-background-color: transparent;
+  --textarea-text-color: var(--c-fg);
+  /* lines and secondary ink */
+  --border-color: var(--c-line);
+  --second-color: var(--c-active);
+  --toolbar-icon-color: var(--c-muted);
+  --toolbar-icon-hover-color: var(--c-fg);
+  /* one accent, as everywhere else */
+  --heading-border-color: var(--c-accent);
+  --blockquote-color: var(--c-accent);
+  --blockquote-border-color: var(--c-accent);
+  --blockquote-text-color: var(--c-muted);
+  --ir-link-color: var(--c-accent);
+  --count-background-color: var(--c-accent-soft);
+  --panel-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+
+/* the editor itself: no border of its own, the page is the frame */
+#note-editor .vditor {
+  border: 0;
+  background: transparent;
+}
+#note-editor .vditor-toolbar {
+  display: none;
+}
+#note-editor .vditor-reset {
+  color: var(--c-fg);
+  font-family: var(--ff-sans);
+  font-size: 15px;
+  line-height: 1.75;
+  padding: 0;
+  background: transparent;
+  /* the content is a <pre>: wrap paragraphs like prose, only code blocks scroll sideways */
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* the page's own type rhythm for rendered markdown */
+#note-editor .vditor-reset h1,
+#note-editor .vditor-reset h2,
+#note-editor .vditor-reset h3,
+#note-editor .vditor-reset h4,
+#note-editor .vditor-reset h5,
+#note-editor .vditor-reset h6 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+#note-editor .vditor-reset h1 {
+  font-size: 1.6em;
+}
+#note-editor .vditor-reset h2 {
+  font-size: 1.35em;
+}
+#note-editor .vditor-reset h3 {
+  font-size: 1.15em;
+}
+#note-editor .vditor-reset a {
+  color: var(--c-accent);
+  text-decoration-color: var(--c-accent-soft);
+}
+#note-editor .vditor-reset a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* code: inline and blocks */
+#note-editor .vditor-reset code:not(.hljs):not([class*='language-']) {
+  padding: 0.15em 0.4em;
+  border-radius: 0.25rem;
+  background: var(--c-active);
+  color: var(--c-fg);
+  font-family: var(--ff-mono);
+  font-size: 0.85em;
+}
+#note-editor .vditor-reset pre {
+  margin: 1em 0;
+  padding: 0.85em 1em;
+  border: 1px solid var(--c-line);
+  border-radius: 0.375rem;
+  background: var(--c-soft);
+  white-space: pre;
+  overflow-x: auto;
+}
+#note-editor .vditor-reset pre code {
+  font-family: var(--ff-mono);
+  font-size: 0.82em;
+  line-height: 1.65;
+  background: transparent;
+}
+
+/* blockquote: a quiet bar in the accent colour */
+#note-editor .vditor-reset blockquote:not(.callout) {
+  color: var(--c-fg);
+  opacity: 0.9;
+  margin: 1em 0;
+}
+#note-editor .vditor-reset blockquote:not(.callout)::before {
+  background-color: var(--c-accent);
+  opacity: 0.6;
+}
+
+/* tables */
+#note-editor .vditor-reset table {
+  margin: 1em 0;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+#note-editor .vditor-reset table tr,
+#note-editor .vditor-reset table tbody tr:nth-child(2n) {
+  background-color: transparent;
+  border-top: 1px solid var(--c-line);
+}
+#note-editor .vditor-reset table th,
+#note-editor .vditor-reset table td {
+  border: 1px solid var(--c-line);
+  padding: 0.4em 0.7em;
+  white-space: normal;
+}
+#note-editor .vditor-reset table th {
+  background: var(--c-soft);
+  font-weight: 600;
+}
+
+/* lists and rules */
+#note-editor .vditor-reset hr {
+  background-color: var(--c-line);
+}
+#note-editor .vditor-reset li::marker {
+  color: var(--c-muted);
+}
+#note-editor .vditor-reset kbd {
+  color: var(--c-fg);
+  background-color: var(--c-soft);
+  border-color: var(--c-line);
+  font-family: var(--ff-mono);
+}
+
+/* links and footnote / toc references, hardcoded blue in Vditor */
+#note-editor .vditor-wysiwyg span[data-type='link-ref'],
+#note-editor .vditor-wysiwyg sup[data-type='footnotes-ref'],
+#note-editor .vditor-wysiwyg span[data-type='toc-h'] {
+  color: var(--c-accent);
+}
+
+/* task checkboxes */
+#note-editor .vditor-reset input[type='checkbox'] {
+  accent-color: var(--c-accent);
+}
+
+/* popups: link tooltip, emoji picker, slash hints */
+#note-editor .vditor-panel {
+  border: 1px solid var(--c-line);
+  border-radius: 0.375rem;
+  background-color: var(--c-bg);
+  color: var(--c-fg);
+}
+#note-editor .vditor-panel em,
+#note-editor .vditor-panel button {
+  color: var(--c-fg);
+}
+#note-editor .vditor-hint button:hover,
+#note-editor .vditor-hint button--current {
+  background-color: var(--c-active);
+  color: var(--c-fg);
+}
+
+/* selection and caret */
+#note-editor .vditor-reset ::selection {
+  background: var(--c-accent-soft);
+}
+#note-editor .vditor-reset:focus {
+  outline: none;
+}
+
+/* the ghost text before the first keystroke (Vditor: pre.vditor-reset:empty::before) */
+#note-editor .vditor-wysiwyg pre.vditor-reset:empty::before {
+  color: var(--c-muted);
+  opacity: 0.6;
+}

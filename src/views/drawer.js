@@ -227,8 +227,9 @@ export function mountDrawer(root) {
               (n) => `
           <li class="group/note rounded-md border border-line bg-soft p-3">
             <div class="flex items-center gap-2">
-              <span class="min-w-0 flex-1 text-[13px] font-medium leading-snug">${esc(n.title)}</span>
+              <span class="min-w-0 flex-1 text-[13px] font-medium leading-snug">${esc(n.title || 'Untitled')}</span>
               <span class="shrink-0 font-mono text-[11px] text-muted">${timeAgo(n.createdAt)}</span>
+              <button data-action="edit-note" data-note="${n.id}" class="shrink-0 opacity-30 transition-opacity hover:opacity-100 group-hover/note:opacity-70" aria-label="Edit in Notes">${icon('pencil', 'h-3.5 w-3.5')}</button>
               <button data-action="remove-note" data-note="${n.id}" class="shrink-0 opacity-30 transition-opacity hover:opacity-100 group-hover/note:opacity-70" aria-label="Delete reflection">${icon('x', 'h-3.5 w-3.5')}</button>
             </div>
             <p class="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-fg/80">${esc(n.content)}</p>
@@ -347,6 +348,8 @@ export function mountDrawer(root) {
       toast((await copyText(r().url)) ? 'Url copied' : 'Could not copy'),
     'remove-tag': (ds) => data.removeTag(r().id, ds.tag),
     'remove-note': (ds) => data.removeNote(r().id, ds.note),
+    // the drawer is for quick one-liners; the markdown editor lives on the notes page
+    'edit-note': (ds) => navigate({ view: 'notes', id: ds.note }),
     open: (ds) => navigate({ id: ds.id }),
     link: (ds, btn) => {
       if (btn.closest('#link-results')) {
@@ -378,11 +381,13 @@ export function mountDrawer(root) {
   })
 
   function sync() {
-    const id = route.get().id
-    if (id && data.get().resources.some((x) => x.id === id)) {
+    // `id` names a resource except in the notes view, where it names a note
+    const { view, id } = route.get()
+    const resourceId = view === 'notes' ? null : id
+    if (resourceId && data.get().resources.some((x) => x.id === resourceId)) {
       const opening = !shownId
-      const switching = shownId && shownId !== id
-      shownId = id
+      const switching = shownId && shownId !== resourceId
+      shownId = resourceId
       if (switching) linkQuery = ''
       render()
       if (opening) {

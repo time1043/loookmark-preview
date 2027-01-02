@@ -5,11 +5,30 @@
 //   images                    cache first, the newest 150 are kept
 //
 // Bump VERSION to drop every cache.
-const VERSION = 'v2'
+const VERSION = 'v3'
 const SHELL = `shell-${VERSION}`
 const CDN = `cdn-${VERSION}`
 const IMAGES = `images-${VERSION}`
 const IMAGE_LIMIT = 150
+
+// The markdown editor is vendored for offline use; Vditor loads these at runtime by
+// appending the paths to its `cdn` option. Two of them carry a version query string
+// that has to be part of the cached URL, see vendor/vditor/README.md.
+const VDITOR = './vendor/vditor/dist'
+const VDITOR_URLS = [
+  `${VDITOR}/index.min.js`,
+  `${VDITOR}/index.css`,
+  `${VDITOR}/js/lute/lute.min.js`,
+  `${VDITOR}/js/highlight.js/highlight.min.js?v=11.7.0`,
+  `${VDITOR}/js/highlight.js/third-languages.js?v=1.0.1`,
+  `${VDITOR}/js/highlight.js/styles/github.min.css`,
+  `${VDITOR}/js/highlight.js/styles/github-dark.min.css`,
+  `${VDITOR}/js/icons/ant.js`,
+  `${VDITOR}/js/i18n/zh_CN.js`,
+  `${VDITOR}/js/i18n/en_US.js`,
+  `${VDITOR}/css/content-theme/light.css`,
+  `${VDITOR}/css/content-theme/dark.css`,
+]
 
 // The app shell has to be reachable for the install; the CDN is best effort,
 // jsDelivr can be slow.
@@ -24,6 +43,7 @@ const SHELL_URLS = [
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
+  ...VDITOR_URLS,
 ]
 const CDN_URLS = [
   'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4',
@@ -95,16 +115,38 @@ self.addEventListener('fetch', (event) => {
   if (req.destination === 'image') event.respondWith(cacheFirst(req, IMAGES))
 })
 
+// How long the network gets when a cached copy already exists. Online the answer comes
+// in tens of milliseconds; offline a request hangs until the browser gives up, which is
+// seconds per file and made a cold start take 20 s. Past the timeout the cached copy is
+// served and the network answer, if it ever comes, still refreshes the cache.
+const NETWORK_TIMEOUT = 400
+
 async function networkFirst(req, fallback) {
   const cache = await caches.open(SHELL)
-  try {
-    const res = await fetch(req)
-    if (res.ok) cache.put(req, res.clone()).catch(() => {})
-    return res
-  } catch {
-    const hit = await cache.match(req)
-    return hit || (fallback ? cache.match(fallback) : Response.error())
+  // The page is cached under one key whatever query string the tab was opened with, so a
+  // tab opened with one is served the same (current) page offline.
+  const key = fallback ?? req
+  const cached = await cache.match(key)
+  if (!cached) {
+    // nothing to fall back on: wait for the network like before
+    try {
+      const res = await fetch(req)
+      if (res.ok) cache.put(key, res.clone()).catch(() => {})
+      return res
+    } catch {
+      return fallback ? cache.match(fallback) : Response.error()
+    }
   }
+  const network = fetch(req)
+    .then((res) => {
+      if (res.ok) cache.put(key, res.clone()).catch(() => {})
+      return res
+    })
+    .catch(() => null)
+  const timedOut = new Promise((resolve) =>
+    setTimeout(() => resolve(null), NETWORK_TIMEOUT),
+  )
+  return (await Promise.race([network, timedOut])) || cached
 }
 
 async function staleWhileRevalidate(req, name) {

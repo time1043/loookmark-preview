@@ -26,20 +26,29 @@ node scripts/serve.mjs --host   # 同时给出局域网地址，手机连同一�
 
 缓存策略在 `sw.js` 里：同源的页面和模块 **网络优先**（在线时始终拿到最新代码，离线时退回缓存），jsDelivr 上的 Tailwind 和字体 **先用缓存后台更新**，封面图 **缓存优先**（最多留 150 张）。第一次打开后页面会把自己加载过的模块报给 Service Worker，所以**访问一次就够离线了**。改了代码不需要做任何事；想彻底清掉缓存，把 `sw.js` 顶部的 `VERSION` 加一。
 
+Markdown 编辑器（Vditor）是唯一带进仓库的第三方代码：放在 `vendor/vditor/`，安装时就一并预缓存，所以离线也能写笔记。更新版本用 `node scripts/vendor-vditor.mjs <版本号>`。
+
 图标是 `scripts/icons.mjs` 生成的（零依赖，画的是字标「looo」），想改样式就改那个脚本再跑一遍。
 
-## 四个视图
+## 五个视图
 
 | 视图        | 对应场景                             | 做什么                                                    |
 | ----------- | ------------------------------------ | --------------------------------------------------------- |
 | **Library** | 消费：有空了，看什么                 | 封面墙 / 列表，按状态、标签、搜索筛选，点开右侧抽屉       |
 | **Graph**   | 资源彼此之间有联系                   | 资源 ↔ 标签 ↔ 资源 的关系图，可拖、可缩放，点节点打开抽屉 |
 | **Tags**    | 扁平化，不用文件夹树                 | 四类标签的总览与使用次数，点一下跳到 Library 筛选结果     |
-| **Review**  | 统计历史：现在聚焦什么、这周做了什么 | 状态分布、Now / This week、12 周活动柱状图、Top topics    |
+| **Notes**   | 写下来的东西                         | 所有反思在一处，用 Markdown 编辑器写，边写边渲染          |
+| **Review**  | 统计历史：现在聚焦什么，这周做了什么 | 状态分布、Now / This week、12 周活动柱状图、Top topics    |
 
 右上角 **Save**（或按 `N`）是收集入口：贴 url、补几个标签、回车，几秒钟存一条。`···` 菜单里有 JSON 导入（贴一个 url，或选文件）、导出、重置演示数据和清空数据。
 
 搜索框和标签过滤是一套：里面输入带前缀的标签（`#vue` `@evan` `.video` `:github`）会直接变成过滤条里的标签，和点卡片上的标签一样；删掉这个标签，搜索框里对应的词也一起没了。前缀后面打到能唯一确定一个标签就够（`@evan` → `@EvanYou`），剩下的文字按标题 / URL 搜索。
+
+### 反思和 Notes 页
+
+每条资源都可以挂几条反思（`notes` 表，一条反思必须属于一条资源）。抽屉里是随手记一行的地方；想认真写，点反思旁边的铅笔进 Notes 页。
+
+Notes 页左边是所有反思的列表，可以按标题、内容、关联资源搜索；右边是一个编辑器，**写 Markdown，直接看到渲染结果**，没有源码 / 预览分栏，也没有保存按钮：内容在最后一次按键 400ms 后自动保存，标题是打进去就存。编辑器是 [Vditor](https://github.com/Vanessa219/vditor) 的所见即所得模式，手打 `**加粗**`、`` `代码` ``、`- [ ] 待办` 会即时变成格式；配色跟着页面的明暗主题走。
 
 ## 数据模型
 
@@ -70,14 +79,17 @@ index.html              页面骨架、设计 token（Tailwind browser build）�
 manifest.webmanifest    PWA 清单
 sw.js                   Service Worker（离线缓存）
 icons/                  PWA 图标，由 scripts/icons.mjs 生成
+vendor/vditor/          Markdown 编辑器 Vditor 4.0.1，由 scripts/vendor-vditor.mjs 下载
 src/styles/base.css     颜色变量、明暗主题、少量动画
+src/styles/editor.css   Markdown 编辑器的配色，接到 base.css 的变量上
 src/data/               schema、标签规则、演示数据
 src/store/              数据 store（localStorage）、UI 状态、selectors
-src/lib/                路由、图标、工具函数、toast、主题
-src/views/              shell、library、drawer、graph、tags、review、quick-save、import-json、menu
+src/lib/                路由、图标、工具函数、toast、主题、Markdown 编辑器封装（md-editor.js）
+src/views/              shell、library、drawer、graph、tags、notes、review、quick-save、import-json、menu
 src/components/         卡片、封面、状态/格式元信息
 scripts/serve.mjs       零依赖静态服务器
 scripts/icons.mjs       生成 PWA 图标
+scripts/vendor-vditor.mjs  下载 Vditor 到 vendor/
 ```
 
 ## 快捷键
@@ -88,3 +100,4 @@ scripts/icons.mjs       生成 PWA 图标
 
 - 标题、封面和发布时间：现在只有 GitHub 仓库会自动拿到封面，其余靠演示数据或占位，新存的资源 `publishedAt` 都是 `null`。正式版由 Chrome 扩展（clipper）抓 `og:title` / `og:image`，bilibili 走接口。
 - 数据在 `localStorage`，换设备不同步；正式版换 Supabase。装成 PWA 之后数据也只在那台设备、那个浏览器里。
+- 编辑器里贴图片：图片会变成 base64 直接嵌进笔记内容，没有上传。截图这样的图很快就会把 `localStorage` 撑满，正式版由 clipper 存到对象存储、笔记里只放链接。

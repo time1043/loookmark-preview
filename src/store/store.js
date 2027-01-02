@@ -361,6 +361,23 @@ export const data = {
     })
   },
 
+  /**
+   * Change the title and/or the markdown content of a note.
+   * @param {string} noteId
+   * @param {{ title?: string, content?: string }} patch
+   */
+  updateNote(noteId, patch) {
+    mutate((d) => {
+      const note = d.notes.find((n) => n.id === noteId)
+      if (!note) return
+      if (patch.title !== undefined) note.title = patch.title.trim()
+      if (patch.content !== undefined) note.content = patch.content
+      note.updatedAt = nowISO()
+      const r = byId(d, note.resourceId)
+      if (r) touch(r)
+    })
+  },
+
   addRelation(a, b) {
     if (a === b) return
     const [resourceAId, resourceBId] = orderPair(a, b)
