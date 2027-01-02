@@ -101,7 +101,7 @@ export function mountNotes(el) {
       <input data-role="title" value="${esc(note.title)}" placeholder="Untitled" aria-label="Title" class="min-w-0 flex-1 bg-transparent text-lg font-semibold leading-snug tracking-tight outline-none placeholder:text-muted/50" />
       ${
         r
-          ? `<div class="order-last basis-full md:order-none md:basis-auto"><button data-action="resource" data-id="${r.id}" class="btn max-w-full md:max-w-[14rem]" title="Open in Library">${icon('external', 'h-3.5 w-3.5 shrink-0')} <span class="truncate">${esc(r.title)}</span></button></div>`
+          ? `<div class="order-last min-w-0 basis-full md:order-none md:basis-auto"><button data-action="resource" data-id="${r.id}" class="btn min-w-0 max-w-full md:max-w-[14rem]" title="Open in Library">${icon('external', 'h-3.5 w-3.5 shrink-0')} <span class="min-w-0 truncate">${esc(r.title)}</span></button></div>`
           : ''
       }
       <button data-action="delete" data-id="${note.id}" class="icon-btn shrink-0" aria-label="Delete note">${icon('trash')}</button>`
