@@ -1047,6 +1047,15 @@
     ],
     "notes": [
       {
+        "id": "r_vapor_n1",
+        "title": "核心原理速记",
+        "content": "看下来最直观的感受是：Vapor 把原本运行时的 **VNode diff** 前移到了编译期。\n\n## 编译产物变化\n\n- 静态模板只生成一次 DOM，不再维护整棵虚拟 DOM 树\n- 动态绑定直接编译成 `renderEffect`，只更新真正变化的文本节点或属性\n\n```js\n// 思路示意：直接绑定状态到具体节点\nrenderEffect(() => {\n  setText(t0, ctx.count)\n})\n```\n\n## 限制与取舍\n\n- 动态组件与复杂 `render` 函数仍需要和普通 VDOM 模式共存\n- 适合性能敏感、高频更新的局部视图，渐进迁移成本低",
+        "resourceId": "r_vapor",
+        "createdAt": "2026-12-28T03:00:00.000Z",
+        "updatedAt": "2026-12-28T03:00:00.000Z",
+        "userId": "user-001"
+      },
+      {
         "id": "r_vapor_n0",
         "title": "为什么看",
         "content": "> 去掉虚拟 DOM，在编译期生成直接操作真实 DOM 的代码，按需精确更新。\n\n## 关注点\n\n- 和传统 Virtual DOM 在内存占用、首屏渲染上的取舍\n- 现有 Vue 3 模板与组合式 API 的兼容程度\n- 哪些场景适合混用 Vapor 组件与普通组件\n\n## 下一步\n\n- [x] 看完 VueConf 2024 演讲概览\n- [ ] 拉取 [vuejs/core-vapor](https://github.com/vuejs/core-vapor) 跑一遍 demo\n- [ ] 在 side project 里试写一个列表页对比渲染开销",
