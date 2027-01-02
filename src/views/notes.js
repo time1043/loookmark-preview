@@ -22,6 +22,8 @@ export function mountNotes(el) {
   let shownId = null
   /** content as last saved, so a re-render can tell whether the editor is out of date */
   let savedContent = ''
+  /** words the list is narrowed down to; lives and dies with this view */
+  let query = ''
 
   const selectedId = () => route.get().id
   const notes = () =>
@@ -36,6 +38,16 @@ export function mountNotes(el) {
       .map((line) => line.replace(/[#>*`~\[\]()!|-]/g, '').trim())
       .find(Boolean) ||
     'Untitled'
+  /** notes whose title, content or resource title contains every word of `query` */
+  const matching = (list) => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+    if (!words.length) return list
+    return list.filter((note) => {
+      const haystack =
+        `${note.title}\n${note.content}\n${resourceOf(note)?.title ?? ''}`.toLowerCase()
+      return words.every((w) => haystack.includes(w))
+    })
+  }
 
   const save = debounce(() => {
     if (!editor || !shownId) return
@@ -58,13 +70,22 @@ export function mountNotes(el) {
   }
 
   function renderList() {
-    const list = notes()
+    const all = notes()
+    const list = matching(all)
     const nav = $('nav', el)
     const empty = $('#notes-empty', el)
-    nav.classList.toggle('hidden', !list.length)
-    empty.classList.toggle('hidden', Boolean(list.length))
+    const none = $('#notes-none', el)
+    nav.classList.toggle('hidden', !all.length)
+    empty.classList.toggle('hidden', Boolean(all.length))
+    none.classList.toggle('hidden', Boolean(list.length))
     $('ul', nav).innerHTML = list.map(listItem).join('')
-    $('#notes-count', el).textContent = `${list.length} reflections`
+    $('#notes-count', el).textContent = query
+      ? `${list.length} of ${all.length} reflections`
+      : `${all.length} reflections`
+    // the search box sits outside the list, so typing in it never loses the caret
+    const input = $('#notes-search', el)
+    if (input && input.value !== query) input.value = query
+    $('#notes-clear', el)?.classList.toggle('hidden', !query)
   }
 
   function renderHeader(note) {
@@ -125,10 +146,14 @@ export function mountNotes(el) {
 
   function sync() {
     let note = data.get().notes.find((n) => n.id === selectedId()) ?? null
-    // nothing selected: show the most recently changed one instead of an empty editor
-    if (!note && !selectedId() && notes().length) {
-      note = notes()[0]
-      navigate({ view: 'notes', id: note.id }, { replace: true })
+    // nothing selected: show the most recently changed one instead of an empty editor.
+    // navigate() runs sync again right away; the rest is up to that run.
+    if (!note && !selectedId()) {
+      const first = matching(notes())[0]
+      if (first) {
+        navigate({ view: 'notes', id: first.id }, { replace: true })
+        return
+      }
     }
     renderList()
     renderHeader(note)
@@ -151,9 +176,17 @@ export function mountNotes(el) {
       </div>
     </div>
     <div class="grid gap-4 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-6">
-      <nav aria-label="Reflections" class="-mx-4 md:mx-0 md:sticky md:top-16 md:max-h-[calc(100vh-5rem)] md:overflow-y-auto">
-        <ul class="flex gap-2 overflow-x-auto pb-1 md:flex-col md:gap-1 md:overflow-visible md:pb-0"></ul>
-      </nav>
+      <div class="-mx-4 md:mx-0 md:sticky md:top-16 md:flex md:max-h-[calc(100vh-5rem)] md:flex-col">
+        <div class="relative px-4 pb-2 md:px-0">
+          ${icon('search', 'pointer-events-none absolute left-7 top-2.5 h-3.5 w-3.5 text-muted md:left-2.5')}
+          <input id="notes-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search notes" aria-label="Search notes" class="field h-8 w-full pl-8 pr-7 font-mono text-xs" />
+          <button id="notes-clear" data-action="clear-search" class="icon-btn absolute right-7 top-0.5 hidden md:right-2" aria-label="Clear search">${icon('x', 'h-3.5 w-3.5')}</button>
+        </div>
+        <nav aria-label="Reflections" class="overflow-y-auto">
+          <ul class="flex gap-2 overflow-x-auto px-4 pb-1 md:flex-col md:gap-1 md:overflow-visible md:px-0 md:pb-0"></ul>
+        </nav>
+        <p id="notes-none" class="hidden px-4 py-6 text-xs text-muted md:px-0">No reflection matches.</p>
+      </div>
       <section class="flex min-w-0 flex-col">
         <div id="notes-header" class="mb-3 flex flex-wrap items-center gap-2"></div>
         <div id="notes-placeholder" class="hidden py-16 text-center text-sm text-muted">Pick a reflection on the left.</div>
@@ -174,18 +207,29 @@ export function mountNotes(el) {
       // the url still names a note that no longer exists; drop it so the first one is picked
       if (wasSelected) navigate({ view: 'notes', id: null }, { replace: true })
     },
+    'clear-search': () => {
+      query = ''
+      renderList()
+      $('#notes-search', el)?.focus()
+    },
   })
 
   el.addEventListener('input', (e) => {
+    if (e.target?.id === 'notes-search') {
+      query = e.target.value.trim()
+      renderList()
+      return
+    }
     if (e.target?.dataset?.role !== 'title' || !shownId) return
     data.updateNote(shownId, { title: e.target.value })
   })
 
-  sync()
+  // subscribe before the first sync: it may navigate to select a note, which re-runs sync
   const unsubs = [
     data.subscribe(sync),
     route.subscribe(sync),
   ]
+  sync()
   return () => {
     save.cancel()
     unsubs.forEach((f) => f())
