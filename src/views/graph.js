@@ -540,8 +540,7 @@ export function mountGraph(el) {
       dragNode = null
       dragStart = null
       if (clicked?.kind === 'res') navigate({ view: 'graph', id: clicked.id })
-      else if (clicked?.kind === 'tag' && !ui.get().focusId)
-        toggleTagFilter(clicked.id)
+      else if (clicked?.kind === 'tag') toggleTagFilter(clicked.id)
       else if (moved) reheat(0.2)
       if (e.pointerType === 'touch') hover(null)
     }
