@@ -41,7 +41,7 @@ const dateTitle = (r) => {
 }
 
 /** Cover-on-top card for the grid. */
-export function cardHTML(d, r, { delay = null } = {}) {
+export function cardHTML(d, r, { delay = null, active = false } = {}) {
   const tags = tagsOf(d, r.id)
   const chips = tags.filter(
     (t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people',
@@ -58,7 +58,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
         : ''
 
   return `
-    <article class="group flex min-w-0 flex-col gap-2${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
+    <article data-resource-id="${esc(r.id)}"${active ? ' data-active' : ''} class="group -m-[5px] flex min-w-0 scroll-mt-24 scroll-mb-8 flex-col gap-2 rounded-lg border border-transparent p-1 transition-colors duration-200${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
       <div class="relative aspect-video w-full overflow-hidden rounded-md border border-line bg-active transition-colors duration-200 group-hover:border-fg/30">
         <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="absolute inset-0 h-full w-full text-left">
           <div class="absolute inset-0${dim}">${coverHTML(d, r, { thumb: true })}</div>
@@ -93,7 +93,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
 }
 
 /** One-line row for the list layout: thumbnail, title, meta, every tag. */
-export function rowHTML(d, r, { delay = null } = {}) {
+export function rowHTML(d, r, { delay = null, active = false } = {}) {
   const tags = tagsOf(d, r.id)
   const chips = tags.filter(
     (t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people',
@@ -104,7 +104,7 @@ export function rowHTML(d, r, { delay = null } = {}) {
   const dim = r.status === 'archived' ? ' opacity-50 grayscale' : ''
 
   return `
-    <div class="group flex items-center gap-2.5 px-3 py-2 transition-colors hover:bg-active sm:gap-3${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
+    <div data-resource-id="${esc(r.id)}"${active ? ' data-active' : ''} class="group flex scroll-mt-24 scroll-mb-8 items-center gap-2.5 px-3 py-2 transition-colors hover:bg-active sm:gap-3${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
       <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="relative aspect-video w-24 shrink-0 overflow-hidden rounded border border-line bg-active sm:w-28">
         <div class="absolute inset-0${dim}">${coverHTML(d, r, { thumb: true, iconSize: 'h-4 w-4' })}</div>
         <span class="absolute right-1 top-1 sm:hidden">${statusBadge(r.status)}</span>
