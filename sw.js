@@ -115,16 +115,38 @@ self.addEventListener('fetch', (event) => {
   if (req.destination === 'image') event.respondWith(cacheFirst(req, IMAGES))
 })
 
+// How long the network gets when a cached copy already exists. Online the answer comes
+// in tens of milliseconds; offline a request hangs until the browser gives up, which is
+// seconds per file and made a cold start take 20 s. Past the timeout the cached copy is
+// served and the network answer, if it ever comes, still refreshes the cache.
+const NETWORK_TIMEOUT = 400
+
 async function networkFirst(req, fallback) {
   const cache = await caches.open(SHELL)
-  try {
-    const res = await fetch(req)
-    if (res.ok) cache.put(req, res.clone()).catch(() => {})
-    return res
-  } catch {
-    const hit = await cache.match(req)
-    return hit || (fallback ? cache.match(fallback) : Response.error())
+  // The page is cached under one key whatever query string the tab was opened with, so a
+  // tab opened with one is served the same (current) page offline.
+  const key = fallback ?? req
+  const cached = await cache.match(key)
+  if (!cached) {
+    // nothing to fall back on: wait for the network like before
+    try {
+      const res = await fetch(req)
+      if (res.ok) cache.put(key, res.clone()).catch(() => {})
+      return res
+    } catch {
+      return fallback ? cache.match(fallback) : Response.error()
+    }
   }
+  const network = fetch(req)
+    .then((res) => {
+      if (res.ok) cache.put(key, res.clone()).catch(() => {})
+      return res
+    })
+    .catch(() => null)
+  const timedOut = new Promise((resolve) =>
+    setTimeout(() => resolve(null), NETWORK_TIMEOUT),
+  )
+  return (await Promise.race([network, timedOut])) || cached
 }
 
 async function staleWhileRevalidate(req, name) {
