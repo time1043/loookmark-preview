@@ -70,7 +70,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
         </a>
       </div>
       <h3 class="text-[13px] font-medium leading-snug">
-        <button data-action="open" data-id="${r.id}" class="block max-w-full truncate text-left transition-colors hover:text-accent">${esc(r.title)}</button>
+        <button data-action="open" data-id="${r.id}" class="block max-w-full text-left transition-colors hover:text-accent"><span class="line-clamp-2">${esc(r.title)}</span></button>
       </h3>
       <p class="flex items-center gap-1.5 font-mono text-[11px] leading-4 text-muted">
         ${sourceHTML(r, tags)}
@@ -111,7 +111,7 @@ export function rowHTML(d, r, { delay = null } = {}) {
       </button>
       <div class="min-w-0 flex-1">
         <h3 class="text-[13px] font-medium leading-snug">
-          <button data-action="open" data-id="${r.id}" class="block max-w-full truncate text-left transition-colors hover:text-accent">${esc(r.title)}</button>
+          <button data-action="open" data-id="${r.id}" class="block max-w-full text-left transition-colors hover:text-accent"><span class="line-clamp-2">${esc(r.title)}</span></button>
         </h3>
         <p class="mt-0.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap font-mono text-[11px] leading-4 text-muted">
           ${sourceHTML(r, tags)}
