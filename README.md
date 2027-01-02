@@ -26,6 +26,8 @@ node scripts/serve.mjs --host   # 同时给出局域网地址，手机连同一�
 
 缓存策略在 `sw.js` 里：同源的页面和模块 **网络优先**（在线时始终拿到最新代码，离线时退回缓存），jsDelivr 上的 Tailwind 和字体 **先用缓存后台更新**，封面图 **缓存优先**（最多留 150 张）。第一次打开后页面会把自己加载过的模块报给 Service Worker，所以**访问一次就够离线了**。改了代码不需要做任何事；想彻底清掉缓存，把 `sw.js` 顶部的 `VERSION` 加一。
 
+Markdown 编辑器（Vditor）是唯一带进仓库的第三方代码：放在 `vendor/vditor/`，安装时就一并预缓存，所以离线也能写笔记。更新版本用 `node scripts/vendor-vditor.mjs <版本号>`。
+
 图标是 `scripts/icons.mjs` 生成的（零依赖，画的是字标「looo」），想改样式就改那个脚本再跑一遍。
 
 ## 四个视图
@@ -70,6 +72,7 @@ index.html              页面骨架、设计 token（Tailwind browser build）�
 manifest.webmanifest    PWA 清单
 sw.js                   Service Worker（离线缓存）
 icons/                  PWA 图标，由 scripts/icons.mjs 生成
+vendor/vditor/          Markdown 编辑器 Vditor 4.0.1，由 scripts/vendor-vditor.mjs 下载
 src/styles/base.css     颜色变量、明暗主题、少量动画
 src/data/               schema、标签规则、演示数据
 src/store/              数据 store（localStorage）、UI 状态、selectors
@@ -78,6 +81,7 @@ src/views/              shell、library、drawer、graph、tags、review、quick
 src/components/         卡片、封面、状态/格式元信息
 scripts/serve.mjs       零依赖静态服务器
 scripts/icons.mjs       生成 PWA 图标
+scripts/vendor-vditor.mjs  下载 Vditor 到 vendor/
 ```
 
 ## 快捷键

@@ -4,3 +4,5 @@
 # for nodejs
 node_modules/
 dist/
+# the vendored editor keeps the npm package layout, which lives under dist/
+!vendor/vditor/dist/

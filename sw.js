@@ -5,11 +5,30 @@
 //   images                    cache first, the newest 150 are kept
 //
 // Bump VERSION to drop every cache.
-const VERSION = 'v2'
+const VERSION = 'v3'
 const SHELL = `shell-${VERSION}`
 const CDN = `cdn-${VERSION}`
 const IMAGES = `images-${VERSION}`
 const IMAGE_LIMIT = 150
+
+// The markdown editor is vendored for offline use; Vditor loads these at runtime by
+// appending the paths to its `cdn` option. Two of them carry a version query string
+// that has to be part of the cached URL, see vendor/vditor/README.md.
+const VDITOR = './vendor/vditor/dist'
+const VDITOR_URLS = [
+  `${VDITOR}/index.min.js`,
+  `${VDITOR}/index.css`,
+  `${VDITOR}/js/lute/lute.min.js`,
+  `${VDITOR}/js/highlight.js/highlight.min.js?v=11.7.0`,
+  `${VDITOR}/js/highlight.js/third-languages.js?v=1.0.1`,
+  `${VDITOR}/js/highlight.js/styles/github.min.css`,
+  `${VDITOR}/js/highlight.js/styles/github-dark.min.css`,
+  `${VDITOR}/js/icons/ant.js`,
+  `${VDITOR}/js/i18n/zh_CN.js`,
+  `${VDITOR}/js/i18n/en_US.js`,
+  `${VDITOR}/css/content-theme/light.css`,
+  `${VDITOR}/css/content-theme/dark.css`,
+]
 
 // The app shell has to be reachable for the install; the CDN is best effort,
 // jsDelivr can be slow.
@@ -24,6 +43,7 @@ const SHELL_URLS = [
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
+  ...VDITOR_URLS,
 ]
 const CDN_URLS = [
   'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4',
