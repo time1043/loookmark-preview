@@ -241,7 +241,7 @@ export function mountNotes(el) {
       <div id="notes-list-col" class="min-w-0 md:sticky md:top-16 md:flex md:max-h-[calc(100vh-5rem)] md:flex-col">
         <div class="relative pb-3 md:pb-2">
           ${icon('search', 'pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted')}
-          <input id="notes-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search notes" aria-label="Search notes" class="field h-8 w-full pl-8 pr-7 font-mono text-xs" />
+          <input id="notes-search" type="text" autocomplete="off" spellcheck="false" placeholder="Search notes" aria-label="Search notes" class="field h-8 w-full pl-8 pr-7 font-mono text-xs" />
           <button id="notes-clear" data-action="clear-search" class="icon-btn absolute right-2 top-0.5 hidden" aria-label="Clear search">${icon('x', 'h-3.5 w-3.5')}</button>
         </div>
         <nav aria-label="Notes" class="overflow-y-auto">
