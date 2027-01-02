@@ -9,6 +9,7 @@ import { mountGraph } from './graph.js'
 import { mountImport } from './import-json.js'
 import { mountLibrary } from './library.js'
 import { mountMenu } from './menu.js'
+import { mountNotes } from './notes.js'
 import { mountQuickSave, openQuickSave } from './quick-save.js'
 import { mountReview } from './review.js'
 import { mountTags } from './tags.js'
@@ -18,8 +19,12 @@ const VIEWS = {
   library: ['Library', mountLibrary],
   graph: ['Graph', mountGraph],
   tags: ['Tags', mountTags],
+  notes: ['Notes', mountNotes],
   review: ['Review', mountReview],
 }
+
+/** icon name per view, where it differs from the view name */
+const VIEW_ICON = { tags: 'tag', notes: 'note' }
 
 const SEARCH_CLOSED = 'hidden md:flex md:ml-auto md:w-44 md:focus-within:w-64'
 const SEARCH_OPEN =
@@ -37,7 +42,7 @@ export function mountShell(root) {
     .map(
       ([view, [label]]) => `
         <button data-action="nav" data-view="${view}" data-nav="${view}" class="flex flex-1 flex-col items-center gap-0.5 py-2 text-muted transition-colors">
-          ${icon(view === 'tags' ? 'tag' : view, 'h-5 w-5')}
+          ${icon(VIEW_ICON[view] ?? view, 'h-5 w-5')}
           <span class="font-mono text-[10px] leading-3">${label}</span>
         </button>`,
     )

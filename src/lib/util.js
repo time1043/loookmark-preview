@@ -72,10 +72,13 @@ export function formatDuration(seconds) {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`
 }
 
+/** Calls `fn` once input has settled for `ms`; `cancel()` drops a pending call. */
 export function debounce(fn, ms = 150) {
   let t
-  return (...args) => {
+  const debounced = (...args) => {
     clearTimeout(t)
     t = setTimeout(() => fn(...args), ms)
   }
+  debounced.cancel = () => clearTimeout(t)
+  return debounced
 }

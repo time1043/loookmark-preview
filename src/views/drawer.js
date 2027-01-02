@@ -378,11 +378,13 @@ export function mountDrawer(root) {
   })
 
   function sync() {
-    const id = route.get().id
-    if (id && data.get().resources.some((x) => x.id === id)) {
+    // `id` names a resource except in the notes view, where it names a note
+    const { view, id } = route.get()
+    const resourceId = view === 'notes' ? null : id
+    if (resourceId && data.get().resources.some((x) => x.id === resourceId)) {
       const opening = !shownId
-      const switching = shownId && shownId !== id
-      shownId = id
+      const switching = shownId && shownId !== resourceId
+      shownId = resourceId
       if (switching) linkQuery = ''
       render()
       if (opening) {

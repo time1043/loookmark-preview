@@ -1,6 +1,6 @@
 import { createStore } from './emitter.js'
 
-export const VIEWS = ['library', 'graph', 'tags', 'review']
+export const VIEWS = ['library', 'graph', 'tags', 'notes', 'review']
 
 /** `#/graph/r_vapor` or `#/r_vapor` -> { view, id } */
 export function parseHash() {
