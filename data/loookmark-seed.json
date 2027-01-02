@@ -1049,7 +1049,7 @@
       {
         "id": "r_vapor_n0",
         "title": "为什么看",
-        "content": "去掉虚拟 DOM，按需精确更新。看完决定要不要在 side project 里试 core-vapor。",
+        "content": "> 去掉虚拟 DOM，在编译期生成直接操作真实 DOM 的代码，按需精确更新。\n\n## 关注点\n\n- 和传统 Virtual DOM 在内存占用、首屏渲染上的取舍\n- 现有 Vue 3 模板与组合式 API 的兼容程度\n- 哪些场景适合混用 Vapor 组件与普通组件\n\n## 下一步\n\n- [x] 看完 VueConf 2024 演讲概览\n- [ ] 拉取 [vuejs/core-vapor](https://github.com/vuejs/core-vapor) 跑一遍 demo\n- [ ] 在 side project 里试写一个列表页对比渲染开销",
         "resourceId": "r_vapor",
         "createdAt": "2026-12-27T16:00:00.000Z",
         "updatedAt": "2026-12-27T16:00:00.000Z",
@@ -1058,7 +1058,7 @@
       {
         "id": "r_ts71_n0",
         "title": "结论",
-        "content": "TS 7 是 Go 重写的原生编译器，卖点是 10x 速度。跟进 tsgo。",
+        "content": "TS 7 的核心变化是用 **Go 重写原生编译器**（`tsgo`），目标是把类型检查和构建速度拉到数量级提升。\n\n| 维度 | 现有 `tsc` | `tsgo`（原生） |\n| --- | --- | --- |\n| 实现语言 | TypeScript / JS | Go |\n| 并行能力 | 单线程为主 | 原生并发 |\n| 生态关注点 | 插件、语言服务成熟 | 兼容与插件机制 |\n\n## 待跟进\n\n- 重点关注 `microsoft/typescript-go` 的里程碑和插件方案\n- 大型 monorepo 下本地 `tsc --noEmit` 与 IDE 诊断的体感变化\n\n> 先把 `tsgo` 记在雷达里，等生态工具链跟进后再考虑接入生产项目。",
         "resourceId": "r_ts71",
         "createdAt": "2026-12-25T04:00:00.000Z",
         "updatedAt": "2026-12-25T04:00:00.000Z",
@@ -1067,25 +1067,43 @@
       {
         "id": "r_master_1_n0",
         "title": "进度",
-        "content": "看到第 4 章，Composition API 部分可以跳过。",
+        "content": "看到第 4 章，*Composition API* 基础部分可以快进跳过，重点看工程化与状态管理。\n\n## 观看清单\n\n- [x] Ch.1 项目初始化与目录结构\n- [x] Ch.2 路由与布局拆分\n- [x] Ch.3 Composition API 回顾（1.5x 速过）\n- [ ] Ch.4 数据请求与错误处理\n- [ ] Ch.5 Pinia store 设计与持久化\n\n---\n\n看完 part 1 再接着刷 part 2（`2:25:00`，比 part 1 短不少）。",
         "resourceId": "r_master_1",
         "createdAt": "2026-12-24T04:00:00.000Z",
         "updatedAt": "2026-12-24T04:00:00.000Z",
         "userId": "user-001"
       },
       {
+        "id": "r_unocss_n0",
+        "title": "为什么想试 UnoCSS",
+        "content": "和 Tailwind 不同，UnoCSS 本身更像一套**按需原子化 CSS 引擎**，规则与预设高度可组合。\n\n- 常用预设：`presetWind3`、`presetIcons`、`presetAttributify`\n- 规则定制直接写正则，不需要绕一堆配置层\n- 适合这种零碎实验型小项目，启动快、体积小\n\n```ts\nimport { defineConfig, presetUno } from 'unocss'\n\nexport default defineConfig({\n  presets: [presetUno()],\n})\n```",
+        "resourceId": "r_unocss",
+        "createdAt": "2026-12-23T18:00:00.000Z",
+        "updatedAt": "2026-12-23T18:00:00.000Z",
+        "userId": "user-001"
+      },
+      {
         "id": "r_zod_n0",
         "title": "",
-        "content": "zod 4 的 API 变化：error.custom、更好的 tree shaking。",
+        "content": "# Zod 4 笔记\n\n重点记几个升级时容易碰到的 API 变化：\n\n- 更清晰的 `error.custom` 错误处理方式\n- 更好的 **tree shaking**，对前端包体积更友好\n- 导出 JSON Schema 更加顺手，前后端契约更好复用\n\n```ts\nimport { z } from 'zod'\n\nconst ResourceSchema = z.object({\n  url: z.string().url(),\n  title: z.string().min(1),\n  status: z.enum(['unread', 'in_progress', 'completed', 'archived']),\n})\n```\n\n> 后面给 `loookmark` 导出的 JSON 做 schema 校验时可以直接用。",
         "resourceId": "r_zod",
         "createdAt": "2026-12-08T04:00:00.000Z",
         "updatedAt": "2026-12-08T04:00:00.000Z",
         "userId": "user-001"
       },
       {
+        "id": "r_antfu_prettier_n0",
+        "title": "不用 Prettier 的取舍",
+        "content": "> 格式化本身不是问题，*把审美完全交给零配置黑盒* 才是冲突来源。\n\n## 核心观点\n\n- Prettier 擅长统一团队基线，但经常把刻意排好的换行打散\n- 用 **ESLint Stylistic** 兼顾 lint 与格式规则，一套工具、一套心智模型\n- 在仓库里配好 `.prettierrc` 或 ESLint config，减少无意义 diff\n\n## 自己的结论\n\n- 个人项目：单用 ESLint Stylistic 确实更顺手\n- 多人协作：团队已有 Prettier 就不强行折腾",
+        "resourceId": "r_antfu_prettier",
+        "createdAt": "2026-11-28T04:00:00.000Z",
+        "updatedAt": "2026-11-28T04:00:00.000Z",
+        "userId": "user-001"
+      },
+      {
         "id": "r_vite5_n0",
         "title": "",
-        "content": "Rollup 4 带来的性能提升，dev server 冷启动明显变快。",
+        "content": "## Vite 5 升级备忘\n\n底层切到 **Rollup 4**，冷启动和打包性能都有感知得到的变化。\n\n- 检查 `package.json` 中的 Node 版本要求（不再支持老版本 Node）\n- 清理掉已经弃用的 CJS Node API 调用\n- 搭配 [VoidZero](https://voidzero.dev) 后续路线看，Rolldown 会是下一站\n\n```bash\npnpm up vite@^5\n```",
         "resourceId": "r_vite5",
         "createdAt": "2026-10-29T04:00:00.000Z",
         "updatedAt": "2026-10-29T04:00:00.000Z",
