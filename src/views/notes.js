@@ -10,7 +10,7 @@ const LIST_BTN =
   'flex w-full flex-col items-start gap-0.5 rounded-md border px-3 py-2 text-left transition-colors'
 
 /**
- * Every reflection in one place, written in markdown. `#/notes/<id>` selects one.
+ * Every note in one place, written in markdown. `#/notes/<id>` selects one.
  *
  * The list and the editor live in separate nodes: the list is re-rendered on every data
  * change, the editor only when another note is selected. Saving a note must not touch the
@@ -80,8 +80,8 @@ export function mountNotes(el) {
     none.classList.toggle('hidden', Boolean(list.length))
     $('ul', nav).innerHTML = list.map(listItem).join('')
     $('#notes-count', el).textContent = query
-      ? `${list.length} of ${all.length} reflections`
-      : `${all.length} reflections`
+      ? `${list.length} of ${all.length} notes`
+      : `${all.length} notes`
     // the search box sits outside the list, so typing in it never loses the caret
     const input = $('#notes-search', el)
     if (input && input.value !== query) input.value = query
@@ -104,7 +104,7 @@ export function mountNotes(el) {
           ? `<button data-action="resource" data-id="${r.id}" class="btn max-w-[14rem] shrink-0" title="Open in Library">${icon('external', 'h-3.5 w-3.5')} <span class="truncate">${esc(r.title)}</span></button>`
           : ''
       }
-      <button data-action="delete" data-id="${note.id}" class="icon-btn shrink-0" aria-label="Delete reflection">${icon('trash')}</button>`
+      <button data-action="delete" data-id="${note.id}" class="icon-btn shrink-0" aria-label="Delete note">${icon('trash')}</button>`
     if (focused) {
       const input = $('[data-role="title"]', head)
       input.focus()
@@ -166,13 +166,13 @@ export function mountNotes(el) {
   el.innerHTML = `
     <div class="mb-5">
       <h1 class="text-xl font-semibold tracking-tight">Notes</h1>
-      <p class="mt-0.5 font-mono text-xs text-muted"><span id="notes-count">0 reflections</span> · markdown</p>
+      <p class="mt-0.5 font-mono text-xs text-muted"><span id="notes-count">0 notes</span> · markdown</p>
     </div>
     <div id="notes-empty" class="hidden">
       <div class="flex flex-col items-center gap-2 py-16 text-center">
         ${icon('note', 'h-6 w-6 text-muted')}
-        <p class="text-sm">No reflections yet.</p>
-        <p class="max-w-xs text-xs text-muted">Open a resource in the Library and add one under Reflections.</p>
+        <p class="text-sm">No notes yet.</p>
+        <p class="max-w-xs text-xs text-muted">Open a resource in the Library and add one under Notes.</p>
       </div>
     </div>
     <div class="grid gap-4 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-6">
@@ -182,14 +182,14 @@ export function mountNotes(el) {
           <input id="notes-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search notes" aria-label="Search notes" class="field h-8 w-full pl-8 pr-7 font-mono text-xs" />
           <button id="notes-clear" data-action="clear-search" class="icon-btn absolute right-7 top-0.5 hidden md:right-2" aria-label="Clear search">${icon('x', 'h-3.5 w-3.5')}</button>
         </div>
-        <nav aria-label="Reflections" class="overflow-y-auto">
+        <nav aria-label="Notes" class="overflow-y-auto">
           <ul class="flex gap-2 overflow-x-auto px-4 pb-1 md:flex-col md:gap-1 md:overflow-visible md:px-0 md:pb-0"></ul>
         </nav>
-        <p id="notes-none" class="hidden px-4 py-6 text-xs text-muted md:px-0">No reflection matches.</p>
+        <p id="notes-none" class="hidden px-4 py-6 text-xs text-muted md:px-0">No note matches.</p>
       </div>
       <section class="flex min-w-0 flex-col">
         <div id="notes-header" class="mb-3 flex flex-wrap items-center gap-2"></div>
-        <div id="notes-placeholder" class="hidden py-16 text-center text-sm text-muted">Pick a reflection on the left.</div>
+        <div id="notes-placeholder" class="hidden py-16 text-center text-sm text-muted">Pick a note on the left.</div>
         <div id="note-editor" class="min-h-[28rem] min-w-0 md:min-h-[calc(100vh-13rem)]"></div>
       </section>
     </div>`

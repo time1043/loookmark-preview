@@ -107,7 +107,7 @@ export function mountDrawer(root) {
       </div>
       ${section('Tags', tagsOf(d, res.id).length, tagsHTML(d, res))}
       ${section('Links', linkedOf(d, res.id).length, linksHTML(d, res))}
-      ${section('Reflections', notesOf(d, res.id).length, notesHTML(d, res))}
+      ${section('Notes', notesOf(d, res.id).length, notesHTML(d, res))}
       <footer class="mt-auto flex items-center justify-between border-t border-line pt-3 text-xs text-muted">
         <span class="font-mono">${esc(res.id)}</span>
         <button data-action="delete" class="text-fail opacity-70 transition-opacity hover:opacity-100">Delete</button>
@@ -230,20 +230,20 @@ export function mountDrawer(root) {
               <span class="min-w-0 flex-1 text-[13px] font-medium leading-snug">${esc(n.title || 'Untitled')}</span>
               <span class="shrink-0 font-mono text-[11px] text-muted">${timeAgo(n.createdAt)}</span>
               <button data-action="edit-note" data-note="${n.id}" class="shrink-0 opacity-30 transition-opacity hover:opacity-100 group-hover/note:opacity-70" aria-label="Edit in Notes">${icon('pencil', 'h-3.5 w-3.5')}</button>
-              <button data-action="remove-note" data-note="${n.id}" class="shrink-0 opacity-30 transition-opacity hover:opacity-100 group-hover/note:opacity-70" aria-label="Delete reflection">${icon('x', 'h-3.5 w-3.5')}</button>
+              <button data-action="remove-note" data-note="${n.id}" class="shrink-0 opacity-30 transition-opacity hover:opacity-100 group-hover/note:opacity-70" aria-label="Delete note">${icon('x', 'h-3.5 w-3.5')}</button>
             </div>
             <p class="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-fg/80">${esc(n.content)}</p>
           </li>`,
             )
             .join('')}</ul>`
-        : `<p class="text-xs text-muted">No reflections yet. One line is enough.</p>`
+        : `<p class="text-xs text-muted">No notes yet. One line is enough.</p>`
     }
     <form data-form="note" class="mt-3 flex flex-col gap-1.5">
-      <input data-keep="note-title" placeholder="Title (optional)" autocomplete="off" aria-label="Reflection title" class="field h-8 w-full text-[13px]" />
-      <textarea data-keep="note-content" rows="2" placeholder="What did you take away?" aria-label="Reflection" class="w-full resize-y rounded-md border border-line bg-transparent px-2 py-1.5 text-[13px] outline-none transition-colors placeholder:text-muted/50 focus:border-accent focus:ring-2 focus:ring-accent-soft"></textarea>
+      <input data-keep="note-title" placeholder="Title (optional)" autocomplete="off" aria-label="Note title" class="field h-8 w-full text-[13px]" />
+      <textarea data-keep="note-content" rows="2" placeholder="What did you take away?" aria-label="Note" class="w-full resize-y rounded-md border border-line bg-transparent px-2 py-1.5 text-[13px] outline-none transition-colors placeholder:text-muted/50 focus:border-accent focus:ring-2 focus:ring-accent-soft"></textarea>
       <div class="flex items-center justify-between">
         <span class="font-mono text-[11px] text-muted opacity-70">⌘↵ to add</span>
-        <button type="submit" class="btn">${icon('note')} Add reflection</button>
+        <button type="submit" class="btn">${icon('note')} Add note</button>
       </div>
     </form>`
   }

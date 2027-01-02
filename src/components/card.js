@@ -77,7 +77,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
         <span>·</span>
         <span title="${esc(dateTitle(r))}">${timeAgo(r.createdAt)}</span>
         ${links ? `<span class="inline-flex items-center gap-0.5" title="${links} linked">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
-        ${noteCount ? `<span class="inline-flex items-center gap-0.5" title="${noteCount} reflections">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
+        ${noteCount ? `<span class="inline-flex items-center gap-0.5" title="${noteCount} notes">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
       </p>
       <p class="flex flex-wrap gap-x-2 gap-y-0.5 text-xs leading-4 text-muted">
         ${chips
