@@ -6,9 +6,6 @@ import { debounce, timeAgo } from '../lib/util.js'
 import { toast } from '../lib/toast.js'
 import { createEditor } from '../lib/md-editor.js'
 
-const LIST_BTN =
-  'flex w-full flex-col items-start gap-0.5 rounded-md border px-3 py-2 text-left transition-colors'
-
 /**
  * Every note in one place, written in markdown. `#/notes/<id>` selects one.
  *
@@ -80,16 +77,16 @@ export function mountNotes(el) {
     const r = resourceOf(note)
     const preview = notePreview(note.content)
     return `
-      <li class="group/item relative">
-        <button data-action="open" data-id="${note.id}" aria-current="${selected}" class="${LIST_BTN} ${r ? 'pr-9 ' : ''}${selected ? 'border-accent/40 bg-accent-soft' : 'border-line hover:bg-active'}">
-          <span class="block w-full truncate text-[13px] font-medium leading-snug">${esc(titleOf(note))}</span>
-          <span class="block w-full truncate text-xs text-muted">${esc(r?.title ?? '')}</span>
-          ${preview ? `<span class="mt-0.5 line-clamp-2 w-full text-xs leading-relaxed text-fg/70 md:hidden">${esc(preview)}</span>` : ''}
-          <span class="font-mono text-[11px] text-muted">${timeAgo(note.updatedAt)}</span>
-        </button>
+      <li class="group/item relative flex flex-col gap-1 rounded-md border px-3 py-2.5 transition-colors ${selected ? 'border-accent/40 bg-accent-soft' : 'border-line hover:bg-active'}">
+        <button data-action="open" data-id="${note.id}" aria-current="${selected}" aria-label="${esc(titleOf(note))}" class="absolute inset-0 rounded-md"></button>
+        <div class="pointer-events-none flex items-baseline gap-2">
+          <span class="min-w-0 flex-1 truncate text-[13px] font-medium leading-snug">${esc(titleOf(note))}</span>
+          <span class="shrink-0 font-mono text-[11px] text-muted">${timeAgo(note.updatedAt)}</span>
+        </div>
+        ${preview ? `<p class="pointer-events-none line-clamp-2 text-xs leading-relaxed text-fg/70 md:hidden">${esc(preview)}</p>` : ''}
         ${
           r
-            ? `<button data-action="resource" data-id="${r.id}" title="Open resource in Library" aria-label="Open ${esc(r.title)} in Library" class="icon-btn absolute right-1.5 top-1.5 h-7 w-7 text-muted transition-colors hover:text-accent md:opacity-0 md:group-hover/item:opacity-100 md:focus-visible:opacity-100">${icon('external', 'h-3.5 w-3.5')}</button>`
+            ? `<div class="mt-0.5 flex min-w-0"><button data-action="resource" data-id="${r.id}" title="Open resource in Library" class="relative z-10 inline-flex min-w-0 max-w-full items-center gap-1 text-left text-xs text-muted transition-colors hover:text-accent">${icon('external', 'h-3 w-3 shrink-0')}<span class="min-w-0 truncate">${esc(r.title)}</span></button></div>`
             : ''
         }
       </li>`
