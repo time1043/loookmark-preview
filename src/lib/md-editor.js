@@ -35,7 +35,11 @@ export function loadVditor() {
 }
 
 /**
- * One editor instance bound to a DOM element. Resolves once the editor is ready.
+ * One editor instance inside a DOM element. Resolves once the editor is ready.
+ *
+ * Vditor turns the element it is given into its own root (it adds the `vditor` class and
+ * takes the node over), so the editor is mounted in a child of `el`: `el` stays the view's,
+ * the child is the editor's.
  *
  * @param {HTMLElement} el
  * @param {{ value?: string, placeholder?: string, onChange?: (markdown: string) => void }} [options]
@@ -47,10 +51,12 @@ export async function createEditor(
 ) {
   const Vditor = await loadVditor()
   const dark = document.documentElement.classList.contains('dark')
+  const root = document.createElement('div')
+  el.appendChild(root)
   const editor = await new Promise((resolve, reject) => {
     let instance
     try {
-      instance = new Vditor(el, {
+      instance = new Vditor(root, {
         mode: 'wysiwyg',
         cdn: CDN,
         theme: dark ? 'dark' : 'light',
@@ -79,6 +85,9 @@ export async function createEditor(
     get: () => editor.getValue(),
     set: (markdown) => editor.setValue(markdown),
     focus: () => editor.focus(),
-    destroy: () => editor.destroy(),
+    destroy: () => {
+      editor.destroy()
+      root.remove()
+    },
   }
 }
