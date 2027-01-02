@@ -95,7 +95,7 @@
   font-family: var(--ff-mono);
   font-size: 0.85em;
 }
-#note-editor .vditor-reset pre {
+#note-editor .vditor-reset pre:not(.vditor-ir__marker) {
   margin: 1em 0;
   padding: 0.85em 1em;
   border: 1px solid var(--c-line);
@@ -104,11 +104,27 @@
   white-space: pre;
   overflow-x: auto;
 }
-#note-editor .vditor-reset pre code {
+#note-editor .vditor-reset pre code,
+#note-editor .vditor-reset pre code:not(.hljs):not([class*='language-']) {
+  padding: 0;
+  border-radius: 0;
   font-family: var(--ff-mono);
   font-size: 0.82em;
   line-height: 1.65;
   background: transparent;
+}
+#note-editor .vditor-ir__node--expand > pre.vditor-ir__marker--pre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  white-space: pre;
+  overflow-x: auto;
+}
+#note-editor .vditor-ir__node:not(.vditor-ir__node--expand) > pre.vditor-ir__marker--pre {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 /* blockquote: a quiet bar in the accent colour */
