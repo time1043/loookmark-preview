@@ -77,15 +77,21 @@ export function mountNotes(el) {
 
   const listItem = (note) => {
     const selected = note.id === selectedId()
+    const r = resourceOf(note)
     const preview = notePreview(note.content)
     return `
-      <li>
-        <button data-action="open" data-id="${note.id}" aria-current="${selected}" class="${LIST_BTN} ${selected ? 'border-accent/40 bg-accent-soft' : 'border-line hover:bg-active'}">
+      <li class="group/item relative">
+        <button data-action="open" data-id="${note.id}" aria-current="${selected}" class="${LIST_BTN} ${r ? 'pr-9 ' : ''}${selected ? 'border-accent/40 bg-accent-soft' : 'border-line hover:bg-active'}">
           <span class="block w-full truncate text-[13px] font-medium leading-snug">${esc(titleOf(note))}</span>
-          <span class="block w-full truncate text-xs text-muted">${esc(resourceOf(note)?.title ?? '')}</span>
+          <span class="block w-full truncate text-xs text-muted">${esc(r?.title ?? '')}</span>
           ${preview ? `<span class="mt-0.5 line-clamp-2 w-full text-xs leading-relaxed text-fg/70 md:hidden">${esc(preview)}</span>` : ''}
           <span class="font-mono text-[11px] text-muted">${timeAgo(note.updatedAt)}</span>
         </button>
+        ${
+          r
+            ? `<button data-action="resource" data-id="${r.id}" title="Open resource in Library" aria-label="Open ${esc(r.title)} in Library" class="icon-btn absolute right-1.5 top-1.5 h-7 w-7 text-muted transition-colors hover:text-accent md:opacity-0 md:group-hover/item:opacity-100 md:focus-visible:opacity-100">${icon('external', 'h-3.5 w-3.5')}</button>`
+            : ''
+        }
       </li>`
   }
 
