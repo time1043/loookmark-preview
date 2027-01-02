@@ -176,7 +176,7 @@ export function mountNotes(el) {
       </div>
     </div>
     <div class="grid gap-4 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-6">
-      <div class="-mx-4 md:mx-0 md:sticky md:top-16 md:flex md:max-h-[calc(100vh-5rem)] md:flex-col">
+      <div class="-mx-4 min-w-0 overflow-hidden md:mx-0 md:sticky md:top-16 md:flex md:max-h-[calc(100vh-5rem)] md:flex-col md:overflow-visible">
         <div class="relative px-4 pb-2 md:px-0">
           ${icon('search', 'pointer-events-none absolute left-7 top-2.5 h-3.5 w-3.5 text-muted md:left-2.5')}
           <input id="notes-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search notes" aria-label="Search notes" class="field h-8 w-full pl-8 pr-7 font-mono text-xs" />
@@ -190,7 +190,7 @@ export function mountNotes(el) {
       <section class="flex min-w-0 flex-col">
         <div id="notes-header" class="mb-3 flex flex-wrap items-center gap-2"></div>
         <div id="notes-placeholder" class="hidden py-16 text-center text-sm text-muted">Pick a reflection on the left.</div>
-        <div id="note-editor" class="min-h-[28rem] md:min-h-[calc(100vh-13rem)]"></div>
+        <div id="note-editor" class="min-h-[28rem] min-w-0 md:min-h-[calc(100vh-13rem)]"></div>
       </section>
     </div>`
 
