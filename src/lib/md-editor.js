@@ -1,5 +1,6 @@
 /**
- * Markdown editor for notes: Vditor in wysiwyg mode, where the markdown is rendered as you type.
+ * Markdown editor for notes: Vditor in ir (instant rendering) mode, where markdown is
+ * rendered as you type and syntax markers appear under the cursor.
  * Vditor is a UMD script, so this module is the only place that knows about it; views use
  * `createEditor` and talk markdown.
  *
@@ -57,7 +58,7 @@ export async function createEditor(
     let instance
     try {
       instance = new Vditor(root, {
-        mode: 'wysiwyg',
+        mode: 'ir',
         cdn: CDN,
         theme: dark ? 'dark' : 'light',
         height: '100%',

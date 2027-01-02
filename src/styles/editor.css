@@ -23,7 +23,12 @@
   --blockquote-color: var(--c-accent);
   --blockquote-border-color: var(--c-accent);
   --blockquote-text-color: var(--c-muted);
+  --ir-heading-color: var(--c-accent);
+  --ir-bi-color: var(--c-muted);
   --ir-link-color: var(--c-accent);
+  --ir-title-color: var(--c-muted);
+  --ir-bracket-color: var(--c-accent);
+  --ir-paren-color: var(--c-muted);
   --count-background-color: var(--c-accent-soft);
   --panel-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
 }
@@ -149,9 +154,18 @@
 }
 
 /* links and footnote / toc references, hardcoded blue in Vditor */
-#note-editor .vditor-wysiwyg span[data-type='link-ref'],
-#note-editor .vditor-wysiwyg sup[data-type='footnotes-ref'],
-#note-editor .vditor-wysiwyg span[data-type='toc-h'] {
+#note-editor .vditor-ir__node[data-type='link-ref'],
+#note-editor .vditor-ir__node[data-type='footnotes-ref'],
+#note-editor .vditor-ir span[data-type='toc-h'] {
+  color: var(--c-accent);
+}
+#note-editor .vditor-ir__node--expand .vditor-ir__marker {
+  color: var(--c-muted);
+}
+#note-editor .vditor-ir__node--expand .vditor-ir__marker--heading,
+#note-editor .vditor-ir__node--expand .vditor-ir__marker--info,
+#note-editor .vditor-ir__node--expand .vditor-ir__marker--link,
+#note-editor .vditor-ir__node--expand .vditor-ir__marker--bracket {
   color: var(--c-accent);
 }
 
@@ -186,7 +200,7 @@
 }
 
 /* the ghost text before the first keystroke (Vditor: pre.vditor-reset:empty::before) */
-#note-editor .vditor-wysiwyg pre.vditor-reset:empty::before {
+#note-editor .vditor-ir pre.vditor-reset:empty::before {
   color: var(--c-muted);
   opacity: 0.6;
 }
