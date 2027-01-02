@@ -50,8 +50,8 @@
   background: transparent;
   /* the content is a <pre>: wrap paragraphs like prose, only code blocks scroll sideways */
   white-space: pre-wrap;
-  word-break: break-word;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  line-break: strict;
 }
 
 /* the page's own type rhythm for rendered markdown */
@@ -63,6 +63,11 @@
 #note-editor .vditor-reset h6 {
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+#note-editor .vditor-reset h1,
+#note-editor .vditor-reset h2 {
+  padding-bottom: 0.25em;
+  border-bottom-color: var(--c-line);
 }
 #note-editor .vditor-reset h1 {
   font-size: 1.6em;
@@ -83,7 +88,7 @@
 
 /* code: inline and blocks */
 #note-editor .vditor-reset code:not(.hljs):not([class*='language-']) {
-  padding: 0.15em 0.4em;
+  padding: 0.1em 0.3em;
   border-radius: 0.25rem;
   background: var(--c-active);
   color: var(--c-fg);

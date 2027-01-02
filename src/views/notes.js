@@ -60,10 +60,10 @@ export function mountNotes(el) {
   const listItem = (note) => {
     const selected = note.id === selectedId()
     return `
-      <li class="shrink-0 md:shrink">
+      <li class="w-48 shrink-0 md:w-auto md:shrink">
         <button data-action="open" data-id="${note.id}" aria-current="${selected}" class="${LIST_BTN} ${selected ? 'border-accent/40 bg-accent-soft' : 'border-line hover:bg-active'}">
-          <span class="line-clamp-1 w-full text-[13px] font-medium leading-snug">${esc(titleOf(note))}</span>
-          <span class="line-clamp-1 w-full text-xs text-muted">${esc(resourceOf(note)?.title ?? '')}</span>
+          <span class="block w-full truncate text-[13px] font-medium leading-snug">${esc(titleOf(note))}</span>
+          <span class="block w-full truncate text-xs text-muted">${esc(resourceOf(note)?.title ?? '')}</span>
           <span class="font-mono text-[11px] text-muted">${timeAgo(note.updatedAt)}</span>
         </button>
       </li>`
@@ -101,7 +101,7 @@ export function mountNotes(el) {
       <input data-role="title" value="${esc(note.title)}" placeholder="Untitled" aria-label="Title" class="min-w-0 flex-1 bg-transparent text-lg font-semibold leading-snug tracking-tight outline-none placeholder:text-muted/50" />
       ${
         r
-          ? `<button data-action="resource" data-id="${r.id}" class="btn max-w-[14rem] shrink-0" title="Open in Library">${icon('external', 'h-3.5 w-3.5')} <span class="truncate">${esc(r.title)}</span></button>`
+          ? `<div class="order-last basis-full md:order-none md:basis-auto"><button data-action="resource" data-id="${r.id}" class="btn max-w-full md:max-w-[14rem]" title="Open in Library">${icon('external', 'h-3.5 w-3.5 shrink-0')} <span class="truncate">${esc(r.title)}</span></button></div>`
           : ''
       }
       <button data-action="delete" data-id="${note.id}" class="icon-btn shrink-0" aria-label="Delete note">${icon('trash')}</button>`
@@ -183,12 +183,12 @@ export function mountNotes(el) {
           <button id="notes-clear" data-action="clear-search" class="icon-btn absolute right-7 top-0.5 hidden md:right-2" aria-label="Clear search">${icon('x', 'h-3.5 w-3.5')}</button>
         </div>
         <nav aria-label="Notes" class="overflow-y-auto">
-          <ul class="flex gap-2 overflow-x-auto px-4 pb-1 md:flex-col md:gap-1 md:overflow-visible md:px-0 md:pb-0"></ul>
+          <ul class="scroll-none flex gap-2 overflow-x-auto px-4 pb-1 md:flex-col md:gap-1 md:overflow-visible md:px-0 md:pb-0"></ul>
         </nav>
         <p id="notes-none" class="hidden px-4 py-6 text-xs text-muted md:px-0">No note matches.</p>
       </div>
       <section class="flex min-w-0 flex-col">
-        <div id="notes-header" class="mb-3 flex flex-wrap items-center gap-2"></div>
+        <div id="notes-header" class="mb-3 flex flex-wrap items-center gap-2 md:flex-nowrap"></div>
         <div id="notes-placeholder" class="hidden py-16 text-center text-sm text-muted">Pick a note on the left.</div>
         <div id="note-editor" class="min-h-[28rem] min-w-0 md:min-h-[calc(100vh-13rem)]"></div>
       </section>
