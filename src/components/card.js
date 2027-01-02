@@ -76,7 +76,7 @@ export function cardHTML(d, r, { delay = null, active = false } = {}) {
         ${sourceHTML(r, tags)}
         <span>·</span>
         <span title="${esc(dateTitle(r))}">${timeAgo(r.createdAt)}</span>
-        ${links ? `<span class="inline-flex items-center gap-0.5" title="${links} linked">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
+        ${links ? `<button data-action="graph" data-id="${r.id}" class="inline-flex items-center gap-0.5 transition-colors hover:text-accent" title="View ${links} linked in Graph" aria-label="View ${esc(r.title)} in Graph">${icon('link', 'h-3 w-3')}${links}</button>` : ''}
         ${noteCount ? `<span class="inline-flex items-center gap-0.5" title="${noteCount} notes">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
       </p>
       <p class="flex flex-wrap gap-x-2 gap-y-0.5 text-xs leading-4 text-muted">
@@ -118,7 +118,7 @@ export function rowHTML(d, r, { delay = null, active = false } = {}) {
           <span>·</span>
           <span title="${esc(dateTitle(r))}">${timeAgo(r.createdAt)}</span>
           ${duration ? `<span class="hidden tnum sm:inline">${duration}</span>` : ''}
-          ${links ? `<span class="inline-flex shrink-0 items-center gap-0.5">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
+          ${links ? `<button data-action="graph" data-id="${r.id}" class="inline-flex shrink-0 items-center gap-0.5 transition-colors hover:text-accent" title="View ${links} linked in Graph" aria-label="View ${esc(r.title)} in Graph">${icon('link', 'h-3 w-3')}${links}</button>` : ''}
           ${noteCount ? `<span class="inline-flex shrink-0 items-center gap-0.5">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
         </p>
         <p class="mt-1 hidden flex-wrap gap-x-2 gap-y-0.5 text-xs leading-4 text-muted sm:flex">

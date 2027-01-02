@@ -80,6 +80,7 @@ export function mountLibrary(el) {
   actions(el, {
     ...filterBarActions,
     open: (ds) => navigate({ id: ds.id }, { replace: !!route.get().id }),
+    graph: (ds) => navigate({ view: 'graph', id: null, focus: ds.id }),
     layout: (ds) => setLayout(ds.layout),
   })
 

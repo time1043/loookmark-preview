@@ -112,7 +112,7 @@ export function mountDrawer(root) {
         <button class="${IB}" data-action="copy" aria-label="Copy url">${icon('copy')}</button>
       </div>
       ${section('Tags', tagsOf(d, res.id).length, tagsHTML(d, res))}
-      ${section('Links', linkedOf(d, res.id).length, linksHTML(d, res))}
+      ${section('Links', linkedOf(d, res.id).length, linksHTML(d, res), `<button data-action="view-graph" class="ml-auto inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[11px] normal-case tracking-normal text-muted transition-colors hover:bg-active hover:text-accent" title="View local graph" aria-label="View local graph">${icon('graph', 'h-3.5 w-3.5')}<span>Graph</span></button>`)}
       ${section('Notes', notesOf(d, res.id).length, notesHTML(d, res))}
       <footer class="mt-auto flex items-center justify-between border-t border-line pt-3 text-xs text-muted">
         <span class="font-mono">${esc(res.id)}</span>
@@ -121,9 +121,9 @@ export function mountDrawer(root) {
     </div>`
 
   /** mono label + count, like the panel headers of the Vitest UI */
-  const section = (label, count, body) => `
+  const section = (label, count, body, extra = '') => `
     <section class="border-t border-line pt-4">
-      <h3 class="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted">${label}${count ? ` <span class="tnum opacity-60">${count}</span>` : ''}</h3>
+      <h3 class="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted">${label}${count ? ` <span class="tnum opacity-60">${count}</span>` : ''}${extra}</h3>
       ${body}
     </section>`
 
@@ -377,6 +377,7 @@ export function mountDrawer(root) {
       if (hasResource(subId)) navigate({ subId: ds.id })
       else navigate({ id: ds.id })
     },
+    'view-graph': () => navigate({ view: 'graph', id: null, focus: r().id }),
     link: (ds, btn) => {
       if (btn.closest('#link-results')) {
         const input = $('[data-keep="link"]', content)

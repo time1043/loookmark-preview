@@ -1,6 +1,7 @@
 import { data } from '../store/store.js'
 import { patchUI, ui } from '../store/ui.js'
-import { navigate } from '../lib/router.js'
+import { navigate, route } from '../lib/router.js'
+import { esc } from '../lib/dom.js'
 import { icon } from '../lib/icons.js'
 import { clamp } from '../lib/util.js'
 import { tagText } from '../components/card.js'
@@ -9,7 +10,7 @@ import {
   filterBarHTML,
   toggleTagFilter,
 } from '../components/filter-bar.js'
-import { filterResources } from '../store/select.js'
+import { filterResources, linkedOf, tagsOf } from '../store/select.js'
 
 const NS = 'http://www.w3.org/2000/svg'
 const FILL = {
@@ -157,11 +158,13 @@ export function mountGraph(el) {
     return out
   }
 
+  const focusId = () => (route.get().view === 'graph' ? route.get().focus : null)
   const filterKey = () => {
     const u = ui.get()
-    return `${u.status}|${u.tagIds.join(',')}|${u.q}|${u.graphTags}`
+    return `${u.status}|${u.tagIds.join(',')}|${u.q}|${u.graphTags}|${focusId() ?? ''}`
   }
   let lastFilterKey = filterKey()
+  let lastFocusId = focusId()
 
   /** (Re)build nodes, links and their svg elements, keeping existing positions. */
   function build() {
@@ -169,16 +172,36 @@ export function mountGraph(el) {
     const u = ui.get()
     showTags = u.graphTags
     lastFilterKey = filterKey()
-    filtersEl.innerHTML = filterBarHTML(d, u)
+    const currentFocus = focusId()
+    const focusRes = currentFocus
+      ? d.resources.find((r) => r.id === currentFocus) ?? null
+      : null
+    filtersEl.innerHTML = focusRes
+      ? `<div class="mb-4 flex flex-wrap items-center gap-2">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-muted">focus</span>
+          <button data-action="clear-focus" class="pill border-accent/40 bg-accent-soft text-accent" title="Show full graph">
+            <span class="max-w-[16rem] truncate">${esc(focusRes.title)}</span>
+            ${icon('x', 'h-3 w-3 shrink-0')}
+          </button>
+          <button data-action="clear-focus" class="px-1.5 font-mono text-[11px] text-muted transition-colors hover:text-fg">Show full graph</button>
+        </div>`
+      : filterBarHTML(d, u)
     syncPills()
     if (!initialized) return
 
     const old = new Map(nodes.map((n) => [n.id, n]))
-    const resources = filterResources(d, u)
+    const linkedNeighbors = focusRes ? linkedOf(d, focusRes.id) : []
+    const resources = focusRes
+      ? [focusRes, ...linkedNeighbors.map((x) => x.resource)]
+      : filterResources(d, u)
     const resourceIds = new Set(resources.map((r) => r.id))
+    const focusTagIds = focusRes
+      ? new Set(tagsOf(d, focusRes.id).map((t) => t.id))
+      : null
     const usage = new Map()
     for (const rt of d.resourceTags) {
       if (!resourceIds.has(rt.resourceId)) continue
+      if (focusTagIds && !focusTagIds.has(rt.tagId)) continue
       usage.set(rt.tagId, (usage.get(rt.tagId) ?? 0) + 1)
     }
     const cx = width / 2
@@ -189,6 +212,9 @@ export function mountGraph(el) {
       if (prev) {
         n.x = prev.x
         n.y = prev.y
+      } else if (focusRes && n.id === focusRes.id) {
+        n.x = cx
+        n.y = cy
       } else {
         const a = (i / total) * Math.PI * 2 + Math.random() * 0.4
         n.x = cx + Math.cos(a) * R * ring + (Math.random() - 0.5) * 20
@@ -269,7 +295,8 @@ export function mountGraph(el) {
       g.setAttribute('class', 'graph-node')
       g.dataset.id = n.id
       if (n.kind === 'res') {
-        n.rad = clamp(5 + n.deg * 1.2, 5, 12)
+        const isFocus = Boolean(focusRes && n.id === focusRes.id)
+        n.rad = clamp(5 + n.deg * 1.2, 5, 12) + (isFocus ? 3 : 0)
         const hit = document.createElementNS(NS, 'circle')
         hit.setAttribute('class', 'graph-hit')
         hit.setAttribute('r', Math.max(22, n.rad + 8))
@@ -280,9 +307,22 @@ export function mountGraph(el) {
         circle.setAttribute('stroke-width', n.r.status === 'unread' ? 1.5 : 0)
         const text = document.createElementNS(NS, 'text')
         text.setAttribute('class', 'graph-label')
-        text.setAttribute('y', n.rad + 13)
+        text.setAttribute('y', n.rad + 14)
         text.textContent = shorten(n.r.title)
-        g.append(hit, circle, text)
+        if (isFocus) {
+          const halo = document.createElementNS(NS, 'circle')
+          halo.setAttribute('r', n.rad + 5)
+          halo.setAttribute('fill', 'none')
+          halo.setAttribute('stroke', 'var(--c-accent)')
+          halo.setAttribute('stroke-width', 1)
+          halo.setAttribute('opacity', 0.65)
+          text.setAttribute('fill', 'var(--c-fg)')
+          text.style.fill = 'var(--c-fg)'
+          text.style.fontWeight = '500'
+          g.append(hit, halo, circle, text)
+        } else {
+          g.append(hit, circle, text)
+        }
       } else {
         const text = document.createElementNS(NS, 'text')
         text.setAttribute('class', 'graph-label graph-label-tag')
@@ -298,7 +338,9 @@ export function mountGraph(el) {
       gNodes.append(g)
       n.el = g
     }
-    meta.textContent = `${resources.length} resources · ${tagCount} tags · ${relCount} links`
+    meta.textContent = focusRes
+      ? `1 focus · ${linkedNeighbors.length} linked · ${tagCount} tags`
+      : `${resources.length} resources · ${tagCount} tags · ${relCount} links`
     emptyEl.classList.toggle('hidden', resources.length > 0)
     emptyEl.classList.toggle('flex', resources.length === 0)
     reheat(0.5)
@@ -513,7 +555,7 @@ export function mountGraph(el) {
       dragNode = null
       dragStart = null
       if (clicked?.kind === 'res') navigate({ view: 'graph', id: clicked.id })
-      else if (clicked?.kind === 'tag') toggleTagFilter(clicked.id)
+      else if (clicked?.kind === 'tag' && !focusId()) toggleTagFilter(clicked.id)
       else if (moved) reheat(0.2)
       if (e.pointerType === 'touch') hover(null)
     }
@@ -562,6 +604,9 @@ export function mountGraph(el) {
       case 'toggle-tags':
         patchUI({ graphTags: !ui.get().graphTags })
         break
+      case 'clear-focus':
+        navigate({ view: 'graph', focus: null })
+        break
     }
   }
   el.addEventListener('click', onClick)
@@ -599,6 +644,14 @@ export function mountGraph(el) {
     data.subscribe(build),
     ui.subscribe(() => {
       if (filterKey() !== lastFilterKey) {
+        build()
+        pendingFit = true
+      }
+    }),
+    route.subscribe(() => {
+      const next = focusId()
+      if (next !== lastFocusId) {
+        lastFocusId = next
         build()
         pendingFit = true
       }
