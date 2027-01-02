@@ -137,7 +137,7 @@ export function mountShell(root) {
   document.addEventListener('keydown', onKey)
 
   actions(root, {
-    nav: (ds) => navigate({ view: ds.view, id: null, focus: null }),
+    nav: (ds) => navigate({ view: ds.view, id: null }),
     theme: toggleTheme,
     save: openQuickSave,
     'toggle-search': () => {

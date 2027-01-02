@@ -1,7 +1,7 @@
 import { data } from '../store/store.js'
 import { navigate, route } from '../lib/router.js'
 import { $, actions, esc } from '../lib/dom.js'
-import { ui } from '../store/ui.js'
+import { patchUI, ui } from '../store/ui.js'
 import { icon } from '../lib/icons.js'
 import { toast } from '../lib/toast.js'
 import { copyText } from '../lib/clipboard.js'
@@ -377,7 +377,10 @@ export function mountDrawer(root) {
       if (hasResource(subId)) navigate({ subId: ds.id })
       else navigate({ id: ds.id })
     },
-    'view-graph': () => navigate({ view: 'graph', id: null, focus: r().id }),
+    'view-graph': () => {
+      patchUI({ focusId: r().id, status: 'all', tagIds: [], q: '' })
+      navigate({ view: 'graph', id: null })
+    },
     link: (ds, btn) => {
       if (btn.closest('#link-results')) {
         const input = $('[data-keep="link"]', content)

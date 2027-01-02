@@ -1,5 +1,5 @@
 import { data } from '../store/store.js'
-import { setLayout, ui } from '../store/ui.js'
+import { patchUI, setLayout, ui } from '../store/ui.js'
 import { navigate, route } from '../lib/router.js'
 import { actions } from '../lib/dom.js'
 import { icon } from '../lib/icons.js'
@@ -14,7 +14,7 @@ export function mountLibrary(el) {
   /** the enter animation only replays when the result set changes */
   const key = () => {
     const u = ui.get()
-    return `${u.status}|${u.tagIds.join(',')}|${u.q}|${u.layout}`
+    return `${u.status}|${u.tagIds.join(',')}|${u.focusId ?? ''}|${u.q}|${u.layout}`
   }
 
   const scrollToResource = (id, { instant = false } = {}) => {
@@ -80,7 +80,10 @@ export function mountLibrary(el) {
   actions(el, {
     ...filterBarActions,
     open: (ds) => navigate({ id: ds.id }, { replace: !!route.get().id }),
-    graph: (ds) => navigate({ view: 'graph', id: null, focus: ds.id }),
+    graph: (ds) => {
+      patchUI({ focusId: ds.id, status: 'all', tagIds: [], q: '' })
+      navigate({ view: 'graph', id: null })
+    },
     layout: (ds) => setLayout(ds.layout),
   })
 
@@ -117,7 +120,7 @@ const listHTML = (d, list, animate, activeId) =>
     .join('')}</div>`
 
 function emptyHTML(u) {
-  const filtered = u.status !== 'all' || u.tagIds.length > 0 || u.q
+  const filtered = u.status !== 'all' || u.tagIds.length > 0 || u.q || u.focusId
   return `
     <div class="flex flex-col items-center gap-2 py-24 text-center animate-fade-in">
       ${icon(filtered ? 'search' : 'inbox', 'h-8 w-8 text-muted opacity-50')}
