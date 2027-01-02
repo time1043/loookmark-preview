@@ -98,11 +98,22 @@ export function mountNotes(el) {
     const all = notes()
     const list = matching(all)
     const nav = $('nav', el)
-    const empty = $('#notes-empty', el)
     const none = $('#notes-none', el)
-    nav.classList.toggle('hidden', !all.length)
-    empty.classList.toggle('hidden', Boolean(all.length))
-    none.classList.toggle('hidden', Boolean(list.length))
+    const listEmpty = $('#notes-list-empty', el)
+    const placeholder = $('#notes-placeholder', el)
+    const hasNotes = all.length > 0
+    nav.classList.toggle('hidden', !hasNotes)
+    listEmpty?.classList.toggle('hidden', hasNotes)
+    none.classList.toggle('hidden', !hasNotes || Boolean(list.length))
+    if (placeholder) {
+      placeholder.innerHTML = hasNotes
+        ? `<p class="text-sm text-muted">Pick a note on the left.</p>`
+        : `<div class="flex flex-col items-center gap-2 text-center">
+            ${icon('note', 'h-6 w-6 text-muted')}
+            <p class="text-sm text-fg">No notes yet.</p>
+            <p class="max-w-xs text-xs text-muted">Open a resource in the Library and add one under Notes.</p>
+          </div>`
+    }
     $('ul', nav).innerHTML = list.map(listItem).join('')
     $('#notes-count', el).textContent = query
       ? `${list.length} of ${all.length} notes`
@@ -226,13 +237,6 @@ export function mountNotes(el) {
       <h1 class="text-xl font-semibold tracking-tight">Notes</h1>
       <p class="mt-0.5 font-mono text-xs text-muted"><span id="notes-count">0 notes</span> · markdown</p>
     </div>
-    <div id="notes-empty" class="hidden">
-      <div class="flex flex-col items-center gap-2 py-16 text-center">
-        ${icon('note', 'h-6 w-6 text-muted')}
-        <p class="text-sm">No notes yet.</p>
-        <p class="max-w-xs text-xs text-muted">Open a resource in the Library and add one under Notes.</p>
-      </div>
-    </div>
     <div class="grid gap-4 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-6">
       <div id="notes-list-col" class="min-w-0 md:sticky md:top-16 md:flex md:max-h-[calc(100vh-5rem)] md:flex-col">
         <div class="relative pb-3 md:pb-2">
@@ -243,11 +247,15 @@ export function mountNotes(el) {
         <nav aria-label="Notes" class="overflow-y-auto">
           <ul class="flex flex-col gap-2 md:gap-1"></ul>
         </nav>
+        <div id="notes-list-empty" class="hidden py-6 text-xs text-muted">
+          <p>No notes yet.</p>
+          <p class="mt-1 opacity-80 md:hidden">Open a resource in the Library and add one under Notes.</p>
+        </div>
         <p id="notes-none" class="hidden py-6 text-xs text-muted">No note matches.</p>
       </div>
       <section id="notes-editor-col" class="flex min-w-0 flex-col">
         <div id="notes-header" class="mb-3 flex flex-wrap items-center gap-2 md:flex-nowrap"></div>
-        <div id="notes-placeholder" class="hidden py-16 text-center text-sm text-muted">Pick a note on the left.</div>
+        <div id="notes-placeholder" class="hidden py-16 text-center text-sm text-muted"></div>
         <div id="note-editor" class="min-h-[calc(100dvh-13rem)] min-w-0 md:min-h-[calc(100vh-13rem)]"></div>
       </section>
     </div>`
