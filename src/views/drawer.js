@@ -49,8 +49,14 @@ export function mountDrawer(root) {
   let openedAt = 0
   /** current text of the "link a resource" search */
   let linkQuery = ''
+  const hasResource = (id) =>
+    Boolean(id && data.get().resources.some((x) => x.id === id))
   const r = () => data.get().resources.find((x) => x.id === shownId)
-  const close = () => navigate({ id: null })
+  const close = () => {
+    const { subId } = route.get()
+    if (hasResource(subId)) navigate({ subId: null })
+    else navigate({ id: null })
+  }
 
   const statusHTML = (res) => `
     <div class="flex items-center gap-0.5 rounded-md border border-line p-0.5" role="radiogroup" aria-label="Status">
@@ -365,8 +371,12 @@ export function mountDrawer(root) {
     'remove-tag': (ds) => data.removeTag(r().id, ds.tag),
     'remove-note': (ds) => data.removeNote(r().id, ds.note),
     // the drawer is for quick one-liners; the markdown editor lives on the notes page
-    'edit-note': (ds) => navigate({ view: 'notes', id: ds.note }),
-    open: (ds) => navigate({ id: ds.id }),
+    'edit-note': (ds) => navigate({ view: 'notes', id: ds.note, subId: null }),
+    open: (ds) => {
+      const { subId } = route.get()
+      if (hasResource(subId)) navigate({ subId: ds.id })
+      else navigate({ id: ds.id })
+    },
     link: (ds, btn) => {
       if (btn.closest('#link-results')) {
         const input = $('[data-keep="link"]', content)
@@ -397,13 +407,13 @@ export function mountDrawer(root) {
   })
 
   function sync() {
-    // Open whenever `id` names a resource, on any view (including `#/notes/<resourceId>`).
-    // Note ids in `#/notes/<noteId>` are not in `resources`, so the drawer stays closed.
-    const { id } = route.get()
-    if (id && data.get().resources.some((x) => x.id === id)) {
+    // Open whenever `subId` (e.g. `#/notes/<noteId>/<resourceId>`) or `id` names a resource.
+    const { id, subId } = route.get()
+    const resourceId = hasResource(subId) ? subId : hasResource(id) ? id : null
+    if (resourceId) {
       const opening = !shownId
-      const switching = shownId && shownId !== id
-      shownId = id
+      const switching = shownId && shownId !== resourceId
+      shownId = resourceId
       if (switching) linkQuery = ''
       render()
       if (opening) {

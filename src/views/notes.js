@@ -255,7 +255,12 @@ export function mountNotes(el) {
   actions(el, {
     open: (ds) => navigate({ view: 'notes', id: ds.id }),
     back: () => navigate({ view: 'notes', id: null }),
-    resource: (ds) => navigate({ view: 'notes', id: ds.id }),
+    resource: (ds) => {
+      const { id } = route.get()
+      const inNote = Boolean(id && data.get().notes.some((n) => n.id === id))
+      if (inNote) navigate({ view: 'notes', id, subId: ds.id })
+      else navigate({ view: 'notes', id: ds.id, subId: null })
+    },
     delete: (ds) => {
       const note = data.get().notes.find((n) => n.id === ds.id)
       if (!note) return
