@@ -107,9 +107,10 @@ export function mountShell(root) {
   }, 120)
 
   const onKey = (e) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(
-      document.activeElement?.tagName,
-    )
+    const active = document.activeElement
+    const typing =
+      /^(INPUT|TEXTAREA|SELECT)$/.test(active?.tagName) ||
+      Boolean(active?.isContentEditable)
     if (e.key === '/' && !typing) {
       e.preventDefault()
       patchUI({ searchOpen: true })
