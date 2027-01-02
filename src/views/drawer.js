@@ -217,24 +217,40 @@ export function mountDrawer(root) {
       <p class="mt-2 font-mono text-[11px] text-muted opacity-70">@people&nbsp;&nbsp;#topic&nbsp;&nbsp;:source&nbsp;&nbsp;.format</p>`
   }
 
+  /** Plain-text snippet of markdown content for compact previews in the drawer. */
+  const notePreview = (md) =>
+    String(md ?? '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(
+        /^[\t ]*(?:#{1,6}\s+|>+\s*|[-*+]\s+\[[ xX]\]\s*|[-*+]\s+|\d+\.\s+|---+\s*$)/gm,
+        '',
+      )
+      .replace(/^[\t ]*\|?(?:[\t ]*:?-{3,}:?[\t ]*\|)+[\t ]*:?-{3,}:?[\t ]*\|?[\t ]*$/gm, '')
+      .replace(/[*_~`|]+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+
   const notesHTML = (d, res) => {
     const notes = notesOf(d, res.id)
     return `
     ${
       notes.length
         ? `<ul class="flex flex-col gap-2">${notes
-            .map(
-              (n) => `
-          <li class="group/note rounded-md border border-line bg-soft p-3">
+            .map((n) => {
+              const preview = notePreview(n.content)
+              return `
+          <li class="group/note rounded-md border border-line bg-soft p-3 transition-colors hover:bg-active">
             <div class="flex items-center gap-2">
-              <span class="min-w-0 flex-1 text-[13px] font-medium leading-snug">${esc(n.title || 'Untitled')}</span>
+              <button data-action="edit-note" data-note="${n.id}" class="min-w-0 flex-1 truncate text-left text-[13px] font-medium leading-snug transition-colors hover:text-accent">${esc(n.title || 'Untitled')}</button>
               <span class="shrink-0 font-mono text-[11px] text-muted">${timeAgo(n.createdAt)}</span>
               <button data-action="edit-note" data-note="${n.id}" class="shrink-0 opacity-30 transition-opacity hover:opacity-100 group-hover/note:opacity-70" aria-label="Edit in Notes">${icon('pencil', 'h-3.5 w-3.5')}</button>
               <button data-action="remove-note" data-note="${n.id}" class="shrink-0 opacity-30 transition-opacity hover:opacity-100 group-hover/note:opacity-70" aria-label="Delete note">${icon('x', 'h-3.5 w-3.5')}</button>
             </div>
-            <p class="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-fg/80">${esc(n.content)}</p>
-          </li>`,
-            )
+            ${preview ? `<p class="mt-1 line-clamp-2 text-[13px] leading-relaxed text-fg/80">${esc(preview)}</p>` : ''}
+          </li>`
+            })
             .join('')}</ul>`
         : `<p class="text-xs text-muted">No notes yet. One line is enough.</p>`
     }
