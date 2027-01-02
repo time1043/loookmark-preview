@@ -20,6 +20,8 @@ export function mountNotes(el) {
   let shownId = null
   /** content as last saved, so a re-render can tell whether the editor is out of date */
   let savedContent = ''
+  /** whether the view has rendered at least once (for direct `#/notes/<resourceId>` loads) */
+  let rendered = false
   /** words the list is narrowed down to; lives and dies with this view */
   let query = ''
 
@@ -125,7 +127,7 @@ export function mountNotes(el) {
       <input data-role="title" value="${esc(note.title)}" placeholder="Untitled" aria-label="Title" class="min-w-0 flex-1 bg-transparent text-lg font-semibold leading-snug tracking-tight outline-none placeholder:text-muted/50" />
       ${
         r
-          ? `<div class="order-last min-w-0 basis-full md:order-none md:basis-auto"><button data-action="resource" data-id="${r.id}" class="btn min-w-0 max-w-full md:max-w-[14rem]" title="Open in Library">${icon('external', 'h-3.5 w-3.5 shrink-0')} <span class="min-w-0 truncate">${esc(r.title)}</span></button></div>`
+          ? `<div class="order-last min-w-0 basis-full md:order-none md:basis-auto"><button data-action="resource" data-id="${r.id}" class="btn min-w-0 max-w-full md:max-w-[14rem]" title="Open resource">${icon('external', 'h-3.5 w-3.5 shrink-0')} <span class="min-w-0 truncate">${esc(r.title)}</span></button></div>`
           : ''
       }
       <button data-action="delete" data-id="${note.id}" class="icon-btn shrink-0" aria-label="Delete note">${icon('trash')}</button>`
@@ -169,10 +171,30 @@ export function mountNotes(el) {
   }
 
   function sync() {
-    let note = data.get().notes.find((n) => n.id === selectedId()) ?? null
+    const id = selectedId()
+    const isResource = Boolean(
+      id && data.get().resources.some((r) => r.id === id),
+    )
+    if (isResource) {
+      // `#/notes/<resourceId>` opens the resource drawer over Notes.
+      // Render the list on a direct load; otherwise keep the current view behind it.
+      if (!rendered) {
+        rendered = true
+        $('#notes-page-header', el)?.classList.remove('hidden')
+        $('#notes-list-col', el)?.classList.remove('hidden')
+        const editorCol = $('#notes-editor-col', el)
+        editorCol?.classList.add('hidden')
+        editorCol?.classList.add('md:flex')
+        renderList()
+        renderHeader(null)
+        show(null)
+      }
+      return
+    }
+    let note = data.get().notes.find((n) => n.id === id) ?? null
     // On desktop, auto-select the most recently changed note instead of showing an empty editor.
     // On mobile, `#/notes` is the list page and `#/notes/<id>` is the editor page.
-    if (mq.matches && !note && !selectedId()) {
+    if (mq.matches && !note && !id) {
       const first = matching(notes())[0]
       if (first) {
         navigate({ view: 'notes', id: first.id }, { replace: true })
@@ -190,6 +212,7 @@ export function mountNotes(el) {
     editorCol?.classList.toggle('hidden', !inDetail)
     editorCol?.classList.toggle('md:flex', !inDetail)
 
+    rendered = true
     renderList()
     renderHeader(note)
     if (note?.id === shownId) return
@@ -232,7 +255,7 @@ export function mountNotes(el) {
   actions(el, {
     open: (ds) => navigate({ view: 'notes', id: ds.id }),
     back: () => navigate({ view: 'notes', id: null }),
-    resource: (ds) => navigate({ view: 'library', id: ds.id }),
+    resource: (ds) => navigate({ view: 'notes', id: ds.id }),
     delete: (ds) => {
       const note = data.get().notes.find((n) => n.id === ds.id)
       if (!note) return

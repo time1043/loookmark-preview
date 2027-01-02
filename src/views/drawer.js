@@ -397,13 +397,13 @@ export function mountDrawer(root) {
   })
 
   function sync() {
-    // `id` names a resource except in the notes view, where it names a note
-    const { view, id } = route.get()
-    const resourceId = view === 'notes' ? null : id
-    if (resourceId && data.get().resources.some((x) => x.id === resourceId)) {
+    // Open whenever `id` names a resource, on any view (including `#/notes/<resourceId>`).
+    // Note ids in `#/notes/<noteId>` are not in `resources`, so the drawer stays closed.
+    const { id } = route.get()
+    if (id && data.get().resources.some((x) => x.id === id)) {
       const opening = !shownId
-      const switching = shownId && shownId !== resourceId
-      shownId = resourceId
+      const switching = shownId && shownId !== id
+      shownId = id
       if (switching) linkQuery = ''
       render()
       if (opening) {
