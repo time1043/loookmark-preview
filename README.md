@@ -34,21 +34,26 @@ Markdown 编辑器（Vditor）是唯一带进仓库的第三方代码：放在 `
 
 | 视图        | 对应场景                             | 做什么                                                    |
 | ----------- | ------------------------------------ | --------------------------------------------------------- |
-| **Library** | 消费：有空了，看什么                 | 封面墙 / 列表，按状态、标签、搜索筛选，点开右侧抽屉       |
+| **Library** | 消费：有空了，看什么                 | 封面墙 / 列表（含 `↗` 直达外链与时长角标），按状态、标签、搜索筛选（实时分面计数），点开右侧抽屉 |
 | **Graph**   | 资源彼此之间有联系                   | 资源 ↔ 标签 ↔ 资源 的关系图，可拖、可缩放，点节点打开抽屉 |
 | **Tags**    | 扁平化，不用文件夹树                 | 四类标签的总览与使用次数，点一下跳到 Library 筛选结果     |
-| **Notes**   | 写下来的东西                         | 所有反思在一处，用 Markdown 编辑器写，边写边渲染          |
+| **Notes**   | 写下来的东西                         | 所有笔记在一处，用 Markdown 编辑器写，边写边渲染（手机端列表 / 编辑两级页面） |
 | **Review**  | 统计历史：现在聚焦什么，这周做了什么 | 状态分布、Now / This week、12 周活动柱状图、Top topics    |
 
 右上角 **Save**（或按 `N`）是收集入口：贴 url、补几个标签、回车，几秒钟存一条。`···` 菜单里有 JSON 导入（贴一个 url，或选文件）、导出、重置演示数据和清空数据。
 
 搜索框和标签过滤是一套：里面输入带前缀的标签（`#vue` `@evan` `.video` `:github`）会直接变成过滤条里的标签，和点卡片上的标签一样；删掉这个标签，搜索框里对应的词也一起没了。前缀后面打到能唯一确定一个标签就够（`@evan` → `@EvanYou`），剩下的文字按标题 / URL 搜索。
 
-### 反思和 Notes 页
+### 笔记（Note）和 Notes 页
 
-每条资源都可以挂几条反思（`notes` 表，一条反思必须属于一条资源）。抽屉里是随手记一行的地方；想认真写，点反思旁边的铅笔进 Notes 页。
+每条资源都可以挂几条笔记（`notes` 表，一条笔记必须属于一条资源）。抽屉里用于随手记一行，已有笔记只展示去掉 Markdown 语法后的 2 行纯文本摘要；想认真写或看完整排版，点笔记标题或右侧铅笔进 Notes 页。
 
-Notes 页左边是所有反思的列表，可以按标题、内容、关联资源搜索；右边是一个编辑器，**写 Markdown，直接看到渲染结果**，没有源码 / 预览分栏，也没有保存按钮：内容在最后一次按键 400ms 后自动保存，标题是打进去就存。编辑器是 [Vditor](https://github.com/Vanessa219/vditor) 的所见即所得模式，手打 `**加粗**`、`` `代码` ``、`- [ ] 待办` 会即时变成格式；配色跟着页面的明暗主题走。
+Notes 页桌面端是左右分栏（左侧所有笔记列表，可按标题、内容、关联资源搜索；右侧编辑器），手机端拆成两级页面（`#/notes` 竖向列表含 2 行摘要，`#/notes/<noteId>` 沉浸编辑页带返回键）。列表项底部自带 `↗ <资源标题>` 按钮可就地打开资源抽屉：
+
+- `#/notes/<resourceId>`：Notes 列表上打开资源抽屉（关闭回 `#/notes`）
+- `#/notes/<noteId>/<resourceId>`：Notes 编辑页上打开资源抽屉（关闭回 `#/notes/<noteId>`）
+
+编辑器是 [Vditor](https://github.com/Vanessa219/vditor) 的**即时渲染（`ir`）模式**，**写 Markdown，直接看到渲染结果**，没有源码 / 预览分栏，也没有保存按钮：内容在最后一次按键 400ms 后自动保存，标题是打进去就存。光标点到某一行时会显现语法标记（如标题行的 `## `，删掉即可退回正文）；配色跟着页面的明暗主题走。
 
 ## 数据模型
 
@@ -64,13 +69,13 @@ Notes 页左边是所有反思的列表，可以按标题、内容、关联资�
 @evanyou      → people
 #vue          → topic
 .video        → format   (video · post · article · repo)
-:bilibili     → source   (bilibili · youtube · x · github · blog)
+:bilibili     → source   (bilibili · up · youtube · youtuber · x · github · blog)
 vue           → 默认 topic
 ```
 
-同一个名字可以是不同类型下的两个标签，库里的唯一键是 用户 + 类型 + 名字。资源之间是无向的 `ResourceRelation`（有序对 `resourceAId < resourceBId`），图里用不带箭头的线表示。
+同一个名字可以是不同类型下的两个标签，库里的唯一键是 用户 + 类型 + 名字。`source` 标签保留保存顺序，因此 YouTube 频道和 B 站 UP 空间会分别自动把 `:YouTuber` 放在 `:YouTube` 前面、`:UP` 放在 `:Bilibili` 前面（普通视频链接不加）。资源之间是无向的 `ResourceRelation`（有序对 `resourceAId < resourceBId`），图里用不带箭头的线表示。
 
-`Resource.createdAt` 是存进来的时间，卡片上的「4d」和列表排序都按它算；`publishedAt` 是资源本身的发布时间（抽屉里显示），仓库、频道这类没有发布时间的为 `null`。
+`Resource.createdAt` 是存进来的时间，卡片上的「4d」和列表排序都按它算（悬停可同时看 `Saved` 与 `Published`）；`publishedAt` 是资源本身的发布时间（抽屉中按 `saved` / `updated` 和可选的 `published` 两行展示；GitHub 仓库取 `created_at`，频道、主页类为 `null`）；`durationSeconds` 只读展示在卡片/抽屉封面左上角角标（如 `▶ 25:47`）和桌面端列表元信息行。
 
 ## 目录
 
@@ -94,10 +99,10 @@ scripts/vendor-vditor.mjs  下载 Vditor 到 vendor/
 
 ## 快捷键
 
-`/` 搜索 · `N` 保存一条 · `Esc` 关闭抽屉 / 弹窗 · 搜索框里 `Esc` 先清空，已空时再按一次失焦 · 抽屉里 `⌘/Ctrl + Enter` 添加反思
+`/` 搜索 · `N` 保存一条（输入框及 Markdown 编辑器内自动禁用） · `Esc` 关闭抽屉 / 弹窗 · 搜索框里 `Esc` 先清空，已空时再按一次失焦 · 抽屉里 `⌘/Ctrl + Enter` 添加笔记
 
 ## 原型里是假的、正式版要做的
 
-- 标题、封面和发布时间：现在只有 GitHub 仓库会自动拿到封面，其余靠演示数据或占位，新存的资源 `publishedAt` 都是 `null`。正式版由 Chrome 扩展（clipper）抓 `og:title` / `og:image`，bilibili 走接口。
+- 标题、封面、时长和发布时间：现在只有 GitHub 仓库会自动拿到封面，其余靠演示数据或占位，新存的资源 `publishedAt` 和 `durationSeconds` 都是 `null`（演示数据里已核实并填入 GitHub 仓库的 `created_at`）。正式版由 Chrome 扩展（clipper）抓 `og:title` / `og:image`，bilibili 走接口。
 - 数据在 `localStorage`，换设备不同步；正式版换 Supabase。装成 PWA 之后数据也只在那台设备、那个浏览器里。
 - 编辑器里贴图片：图片会变成 base64 直接嵌进笔记内容，没有上传。截图这样的图很快就会把 `localStorage` 撑满，正式版由 clipper 存到对象存储、笔记里只放链接。
