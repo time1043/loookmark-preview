@@ -85,7 +85,8 @@ export function tagUsage(d) {
   return usage
 }
 
-export function countsByStatus(d) {
+/** Status counts across `resources` (defaults to the whole library). */
+export function countsByStatus(d, resources = d.resources) {
   /** @type {Record<string, number>} */
   const counts = {
     all: 0,
@@ -94,7 +95,7 @@ export function countsByStatus(d) {
     completed: 0,
     archived: 0,
   }
-  for (const r of d.resources) {
+  for (const r of resources) {
     counts[r.status]++
     if (r.status !== 'archived') counts.all++
   }
@@ -139,6 +140,26 @@ export function parseQuery(d, q) {
   return { tags, text: words.filter(Boolean).join(' ') }
 }
 
+/** Resources matching tag and search filters across every status. */
+export function matchResources(d, { tagIds = [], q = '' } = {}) {
+  const { tags, text } = parseQuery(d, q)
+  const needle = text.toLowerCase()
+  const required = [...new Set([...tagIds, ...tags.map((x) => x.tag.id)])]
+  return d.resources.filter((r) => {
+    if (
+      required.length &&
+      !required.every((tagId) =>
+        d.resourceTags.some(
+          (rt) => rt.resourceId === r.id && rt.tagId === tagId,
+        ),
+      )
+    )
+      return false
+    if (needle && !matchesQuery(d, r, needle)) return false
+    return true
+  })
+}
+
 /**
  * The library list. "all" means everything except archived,
  * newest saved first. Tags picked in the UI and tags typed into the
@@ -148,25 +169,10 @@ export function filterResources(
   d,
   { status = 'all', tagIds = [], q = '' } = {},
 ) {
-  const { tags, text } = parseQuery(d, q)
-  const needle = text.toLowerCase()
-  const required = [...new Set([...tagIds, ...tags.map((x) => x.tag.id)])]
-  return d.resources
-    .filter((r) => {
-      if (status === 'all' ? r.status === 'archived' : r.status !== status)
-        return false
-      if (
-        required.length &&
-        !required.every((tagId) =>
-          d.resourceTags.some(
-            (rt) => rt.resourceId === r.id && rt.tagId === tagId,
-          ),
-        )
-      )
-        return false
-      if (needle && !matchesQuery(d, r, needle)) return false
-      return true
-    })
+  return matchResources(d, { tagIds, q })
+    .filter((r) =>
+      status === 'all' ? r.status !== 'archived' : r.status === status,
+    )
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
 

@@ -1,7 +1,7 @@
 import { icon } from '../lib/icons.js'
 import { esc } from '../lib/dom.js'
 import { hostnameOf } from '../lib/url.js'
-import { dateLong, timeAgo } from '../lib/util.js'
+import { dateLong, formatDuration, timeAgo } from '../lib/util.js'
 import { firstTagOf, linkedOf, notesOf, tagsOf } from '../store/select.js'
 import { FORMAT_ICON, overlayBadge, statusBadge } from './meta.js'
 import { coverHTML } from './cover.js'
@@ -47,6 +47,7 @@ export function cardHTML(d, r, { delay = null } = {}) {
     (t) => t.tagTypeId === 'topic' || t.tagTypeId === 'people',
   )
   const isVideo = firstTagOf(d, r.id, 'format')?.name === 'Video'
+  const duration = formatDuration(r.durationSeconds)
   const links = linkedOf(d, r.id).length
   const noteCount = notesOf(d, r.id).length
   const dim =
@@ -58,13 +59,18 @@ export function cardHTML(d, r, { delay = null } = {}) {
 
   return `
     <article class="group flex min-w-0 flex-col gap-2${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
-      <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="relative aspect-video w-full overflow-hidden rounded-md border border-line bg-active text-left transition-colors duration-200 group-hover:border-fg/30">
-        <div class="absolute inset-0${dim}">${coverHTML(d, r, { thumb: true })}</div>
-        ${isVideo ? `<span class="absolute left-1.5 top-1.5">${overlayBadge(icon('play', 'h-3 w-3'))}</span>` : ''}
-        <span class="absolute right-1.5 top-1.5">${statusBadge(r.status)}</span>
-      </button>
-      <h3 class="line-clamp-2 text-[13px] font-medium leading-snug">
-        <button data-action="open" data-id="${r.id}" class="text-left transition-colors hover:text-accent">${esc(r.title)}</button>
+      <div class="relative aspect-video w-full overflow-hidden rounded-md border border-line bg-active transition-colors duration-200 group-hover:border-fg/30">
+        <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="absolute inset-0 h-full w-full text-left">
+          <div class="absolute inset-0${dim}">${coverHTML(d, r, { thumb: true })}</div>
+          ${isVideo || duration ? `<span class="absolute left-1.5 top-1.5">${overlayBadge(`${isVideo ? icon('play', 'h-3 w-3') : ''}${duration ? `<span class="tnum">${duration}</span>` : ''}`)}</span>` : ''}
+          <span class="absolute right-1.5 top-1.5">${statusBadge(r.status)}</span>
+        </button>
+        <a href="${esc(r.url)}" target="_blank" rel="noopener" title="Open link" aria-label="Open ${esc(r.title)} in new tab" class="absolute bottom-1.5 right-1.5 inline-flex h-[22px] w-[22px] items-center justify-center rounded bg-bg/85 text-fg/80 backdrop-blur transition-all hover:bg-bg hover:text-accent md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100">
+          ${icon('external', 'h-3 w-3')}
+        </a>
+      </div>
+      <h3 class="text-[13px] font-medium leading-snug">
+        <button data-action="open" data-id="${r.id}" class="block max-w-full text-left transition-colors hover:text-accent"><span class="line-clamp-2">${esc(r.title)}</span></button>
       </h3>
       <p class="flex items-center gap-1.5 font-mono text-[11px] leading-4 text-muted">
         ${sourceHTML(r, tags)}
@@ -94,29 +100,32 @@ export function rowHTML(d, r, { delay = null } = {}) {
   )
   const links = linkedOf(d, r.id).length
   const noteCount = notesOf(d, r.id).length
+  const duration = formatDuration(r.durationSeconds)
   const dim = r.status === 'archived' ? ' opacity-50 grayscale' : ''
 
   return `
-    <div class="group flex items-center gap-3 px-3 py-2 transition-colors hover:bg-active${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
-      <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="relative aspect-video w-28 shrink-0 overflow-hidden rounded border border-line bg-active">
+    <div class="group flex items-center gap-2.5 px-3 py-2 transition-colors hover:bg-active sm:gap-3${delay != null ? ' animate-slide-enter' : ''}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>
+      <button data-action="open" data-id="${r.id}" aria-label="${esc(r.title)}" class="relative aspect-video w-24 shrink-0 overflow-hidden rounded border border-line bg-active sm:w-28">
         <div class="absolute inset-0${dim}">${coverHTML(d, r, { thumb: true, iconSize: 'h-4 w-4' })}</div>
+        <span class="absolute right-1 top-1 sm:hidden">${statusBadge(r.status)}</span>
       </button>
       <div class="min-w-0 flex-1">
-        <h3 class="truncate text-[13px] font-medium leading-snug">
-          <button data-action="open" data-id="${r.id}" class="text-left transition-colors hover:text-accent">${esc(r.title)}</button>
+        <h3 class="text-[13px] font-medium leading-snug">
+          <button data-action="open" data-id="${r.id}" class="block max-w-full text-left transition-colors hover:text-accent"><span class="line-clamp-2">${esc(r.title)}</span></button>
         </h3>
-        <p class="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] leading-4 text-muted">
+        <p class="mt-0.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap font-mono text-[11px] leading-4 text-muted">
           ${sourceHTML(r, tags)}
           <span>·</span>
           <span title="${esc(dateTitle(r))}">${timeAgo(r.createdAt)}</span>
-          ${links ? `<span class="inline-flex items-center gap-0.5">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
-          ${noteCount ? `<span class="inline-flex items-center gap-0.5">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
+          ${duration ? `<span class="hidden tnum sm:inline">${duration}</span>` : ''}
+          ${links ? `<span class="inline-flex shrink-0 items-center gap-0.5">${icon('link', 'h-3 w-3')}${links}</span>` : ''}
+          ${noteCount ? `<span class="inline-flex shrink-0 items-center gap-0.5">${icon('note', 'h-3 w-3')}${noteCount}</span>` : ''}
         </p>
         <p class="mt-1 hidden flex-wrap gap-x-2 gap-y-0.5 text-xs leading-4 text-muted sm:flex">
           ${chips.map((t) => `<button data-action="tag" data-tag="${t.id}" class="transition-colors hover:text-accent${t.tagTypeId === 'people' ? ' text-fg/70' : ''}">${esc(tagText(t, d.tagTypes))}</button>`).join('')}
         </p>
       </div>
-      <span class="w-14 shrink-0 text-right">${statusBadge(r.status, { label: true })}</span>
-      ${icon('chevronRight', 'h-4 w-4 shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-60')}
+      <span class="hidden w-14 shrink-0 text-right sm:inline-block">${statusBadge(r.status, { label: true })}</span>
+      <a href="${esc(r.url)}" target="_blank" rel="noopener" title="Open link" aria-label="Open ${esc(r.title)} in new tab" class="icon-btn shrink-0 transition-opacity hover:text-accent md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100">${icon('external', 'h-3.5 w-3.5')}</a>
     </div>`
 }

@@ -61,6 +61,17 @@ export function dateLong(iso) {
   }).format(new Date(iso))
 }
 
+/** "25:47" or "9:30:11" style duration from seconds. */
+export function formatDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return ''
+  const total = Math.floor(seconds)
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  const pad = (n) => String(n).padStart(2, '0')
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`
+}
+
 export function debounce(fn, ms = 150) {
   let t
   return (...args) => {

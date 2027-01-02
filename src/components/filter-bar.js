@@ -1,7 +1,12 @@
 import { esc } from '../lib/dom.js'
 import { icon } from '../lib/icons.js'
 import { STATUSES } from '../data/schema.js'
-import { countsByStatus, parseQuery, tagById } from '../store/select.js'
+import {
+  countsByStatus,
+  matchResources,
+  parseQuery,
+  tagById,
+} from '../store/select.js'
 import { data } from '../store/store.js'
 import { patchUI, ui } from '../store/ui.js'
 import { tagText } from './card.js'
@@ -65,8 +70,13 @@ export function clearTagFilters() {
 
 /** Shared status + multi-tag filter bar used by parallel views (Library, Graph). */
 export function filterBarHTML(d, u) {
-  const counts = countsByStatus(d)
+  const matched = matchResources(d, u)
+  const counts = countsByStatus(d, matched)
   const selectedTags = activeTagFilter(d, u)
+  const hasText = Boolean(parseQuery(d, u.q).text)
+  const showResultCount = selectedTags.length > 0 || hasText
+  const resultCount = counts[u.status]
+  const matchLabel = `${resultCount} ${resultCount === 1 ? 'match' : 'matches'}`
   const pills = FILTERS.map((s) => {
     const active = s === u.status
     return `<button data-action="status" data-status="${s}" class="pill ${active ? 'border-fg/40 bg-fg/10 text-fg' : 'text-muted'}">
@@ -77,14 +87,15 @@ export function filterBarHTML(d, u) {
   }).join('')
 
   return `
-    <div class="-mx-4 ${selectedTags.length ? 'mb-2' : 'mb-4'} flex items-center gap-1 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0 md:pb-0">
+    <div class="scroll-none -mx-4 ${showResultCount ? 'mb-2' : 'mb-4'} flex items-center gap-1 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0 md:pb-0">
       ${pills}
     </div>
     ${
-      selectedTags.length
+      showResultCount
         ? `<div class="mb-4 flex flex-wrap items-center gap-1.5">
             ${selectedTags.map((tag) => `<button data-action="remove-tag" data-tag="${tag.id}" class="pill border-accent/40 bg-accent-soft text-accent">${esc(tagText(tag, d.tagTypes))} ${icon('x', 'h-3 w-3')}</button>`).join('')}
             ${selectedTags.length > 1 ? `<button data-action="clear-tags" class="px-1.5 font-mono text-[11px] text-muted transition-colors hover:text-fg">Clear tags</button>` : ''}
+            <span class="tnum${selectedTags.length ? ' ml-1' : ''} font-mono text-[11px] text-muted">${matchLabel}</span>
           </div>`
         : ''
     }`
